@@ -1,8 +1,9 @@
 from decimal import Decimal
+from fractions import Fraction
 
 import pytest
 
-from billing.money import UnknownCurrencyError, exponent, format_amount, round_amount
+from billing.money import UnknownCurrencyError, exponent, format_amount, round_amount, round_exact
 
 
 @pytest.mark.parametrize(
@@ -22,6 +23,20 @@ def test_round_amount(amount, currency, expected):
     result = round_amount(Decimal(amount), currency)
     assert result == Decimal(expected)
     assert str(result) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "currency", "expected"),
+    [
+        (Fraction(29, 2), "USD", "14.50"),
+        (Fraction(-1, 200), "USD", "-0.01"),
+        (Fraction(420, 29), "USD", "14.48"),
+        (Fraction(5, 2), "JPY", "3"),
+        (Fraction(1, 3), "KWD", "0.333"),
+    ],
+)
+def test_round_exact(value, currency, expected):
+    assert str(round_exact(value, currency)) == expected
 
 
 @pytest.mark.parametrize(

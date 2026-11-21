@@ -5,7 +5,8 @@ proration reports from the monthly exports.
 
 * **Statements** — reads a statement export (CSV, one row per line item),
   prices each line, applies per-line tax, and prints category subtotals,
-  account totals and a grand total.
+  account totals and a grand total (plus converted totals for
+  accounts that report in another currency).
 * **Proration** — reads a proration request (JSON: a billing period plus any
   mid-period plan changes) and prints the charge for each stretch of the
   period billed at one plan.
@@ -27,6 +28,9 @@ python -m billing.cli prorate tests/fixtures/proration_leap_feb_upgrade.json
 python -m billing.cli prorate tests/fixtures/proration_quarter_multi.json --format csv
 ```
 
+`render` converts totals with the exchange rates in `data/fx_rates.json`
+(`--rates PATH` to use another file).
+
 Both commands print the report to stdout and exit with status 0. Input
 errors are reported on stderr with exit status 2.
 
@@ -43,6 +47,7 @@ CSV with a header row and these columns:
 | `unit_price`  | decimal; credits are lines with a negative unit price          |
 | `currency`    | ISO code: `USD`, `EUR`, `JPY` or `KWD` (one per export)        |
 | `tax_code`    | `STD`, `RED`, `SALES` or `EXEMPT`                              |
+| `reporting_currency` | optional; currency the account's totals are also reported in (same on all of an account's rows) |
 
 ### Proration request format
 
@@ -74,6 +79,7 @@ under the header `PLAN START END DAYS AMOUNT` (CSV:
 ```sh
 make test            # run the test suite
 make update-goldens  # regenerate tests/goldens/ from the current code
+make refresh-rates   # download current exchange rates into data/fx_rates.json
 ```
 
 The golden files in `tests/goldens/` are the reviewed, expected reports for
@@ -84,10 +90,13 @@ each fixture in `tests/fixtures/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ```
 billing/models.py      data classes
 billing/money.py       currency exponents, rounding, formatting
+billing/fx.py          exchange rates and currency conversion
 billing/loader.py      CSV / JSON input parsing and validation
 billing/statement.py   line pricing, tax, subtotals and totals
 billing/proration.py   prorated charges for plan changes
 billing/render.py      text and CSV reports
 billing/cli.py         command-line entry point
 scripts/update_goldens.py
+scripts/refresh_rates.py
+data/fx_rates.json     exchange rates (refreshed monthly)
 ```

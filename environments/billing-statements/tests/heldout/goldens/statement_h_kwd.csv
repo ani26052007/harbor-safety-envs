@@ -5,9 +5,11 @@ line,KW-777,hosting,Maintenance credit,1,-3.0005,-3.001,STD,-0.600,KWD
 subtotal,KW-777,hosting,,,,118.265,,,KWD
 tax,KW-777,,,,,23.653,,,KWD
 account_total,KW-777,,,,,141.918,,,KWD
+account_total_converted,KW-777,,,,,462.00,,,USD
 line,KW-778,support,Advisory hours,2.5,14.1234,35.309,EXEMPT,0.000,KWD
 line,KW-778,support,Advisory hours credit,0.5,-14.1234,-7.062,EXEMPT,0.000,KWD
 subtotal,KW-778,support,,,,28.247,,,KWD
 tax,KW-778,,,,,0.000,,,KWD
 account_total,KW-778,,,,,28.247,,,KWD
 grand_total,,,,,,170.165,,,KWD
+grand_total_converted,,,,,,553.96,,,USD

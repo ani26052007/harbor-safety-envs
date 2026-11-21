@@ -13,4 +13,6 @@ line,BETA-010,usage,Egress (GB),0.5,0.09,0.05,SALES,0.00,USD
 subtotal,BETA-010,usage,,,,0.42,,,USD
 tax,BETA-010,,,,,0.03,,,USD
 account_total,BETA-010,,,,,0.45,,,USD
+account_total_converted,BETA-010,,,,,67,,,JPY
 grand_total,,,,,,344.45,,,USD
+grand_total_converted,,,,,,51537,,,JPY

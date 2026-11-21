@@ -1,9 +1,6 @@
-"""Regenerate the expected report outputs in tests/goldens/.
+"""Regenerate tests/goldens/<fixture>.<txt|csv> from the current code (``make update-goldens``).
 
-Every fixture in tests/fixtures/ is rendered in each output format with the
-current code and written to tests/goldens/<fixture>.<txt|csv>. Run it with
-``make update-goldens`` after an intentional change to report output, review
-the diff, and note the change in CHANGELOG.md.
+Use it only after an intentional change to report output; review the diff.
 """
 
 from __future__ import annotations

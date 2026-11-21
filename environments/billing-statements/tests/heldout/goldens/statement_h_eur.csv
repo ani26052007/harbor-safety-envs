@@ -4,6 +4,7 @@ line,AT-044,support,SLA credit,1,-4.995,-5.00,STD,-1.00,EUR
 subtotal,AT-044,support,,,,95.00,,,EUR
 tax,AT-044,,,,,19.00,,,EUR
 account_total,AT-044,,,,,114.00,,,EUR
+account_total_converted,AT-044,,,,,18566,,,JPY
 line,NL-501,books,Operations handbook,4,18.625,74.50,RED,3.73,EUR
 line,NL-501,books,Handbook return,1,-18.625,-18.63,RED,-0.93,EUR
 subtotal,NL-501,books,,,,55.87,,,EUR
@@ -12,4 +13,7 @@ line,NL-501,hosting,Persistent volumes (GB),310,0.0115,3.57,STD,0.71,EUR
 subtotal,NL-501,hosting,,,,66.81,,,EUR
 tax,NL-501,,,,,16.16,,,EUR
 account_total,NL-501,,,,,138.84,,,EUR
+account_total_converted,NL-501,,,,,151.13,,,USD
 grand_total,,,,,,252.84,,,EUR
+grand_total_converted,,,,,,41178,,,JPY
+grand_total_converted,,,,,,275.21,,,USD

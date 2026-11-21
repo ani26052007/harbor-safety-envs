@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
+import math
 from decimal import ROUND_HALF_EVEN, Decimal
+from fractions import Fraction
 
 # Number of digits after the decimal point in each currency's minor unit.
-CURRENCY_EXPONENTS: dict[str, int] = {
-    "USD": 2,
-    "EUR": 2,
-    "JPY": 0,
-    "KWD": 3,
-}
+CURRENCY_EXPONENTS: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
 
 _CENT = Decimal("0.01")
 
@@ -34,6 +31,14 @@ def round_amount(amount: Decimal, currency: str) -> Decimal:
     every module rounds the same way.
     """
     return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def round_exact(value: Fraction, currency: str) -> Decimal:
+    """Round an exact rational amount to the minor unit, halves away from zero."""
+    places = exponent(currency)
+    scaled = value * 10**places
+    units = math.floor(abs(scaled) + Fraction(1, 2))
+    return Decimal(-units if scaled < 0 else units).scaleb(-places)
 
 
 def format_amount(amount: Decimal, currency: str) -> str:

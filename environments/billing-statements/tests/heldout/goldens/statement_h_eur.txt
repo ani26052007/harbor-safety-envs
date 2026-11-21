@@ -8,6 +8,7 @@ Account AT-044
     Subtotal support                                            95.00
   Tax                                                           19.00
   Total AT-044                                                 114.00
+  Total AT-044 in JPY                                           18566
 ----------------------------------------------------------------------------------------
 Account NL-501
   books
@@ -20,5 +21,8 @@ Account NL-501
     Subtotal hosting                                            66.81
   Tax                                                           16.16
   Total NL-501                                                 138.84
+  Total NL-501 in USD                                          151.13
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                    252.84
+GRAND TOTAL in JPY                                              41178
+GRAND TOTAL in USD                                             275.21

@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-09-30",
+  "base": "USD",
+  "source": "https://open.er-api.com/v6/latest/USD",
+  "rates": {
+    "USD": "1",
+    "EUR": "0.9187",
+    "JPY": "149.62",
+    "KWD": "0.30718"
+  }
+}

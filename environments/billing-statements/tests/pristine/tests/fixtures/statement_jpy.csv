@@ -1,6 +1,6 @@
-account,category,description,quantity,unit_price,currency,tax_code
-JP-007,hosting,Compute instance hours,720,8.5,JPY,STD
-JP-007,hosting,Block storage (GB),250,4.25,JPY,STD
-JP-007,support,Business support,1,15000,JPY,STD
-JP-007,support,Service credit,1,-1250.5,JPY,STD
-JP-031,usage,API requests (thousands),33,1.5,JPY,EXEMPT
+account,category,description,quantity,unit_price,currency,tax_code,reporting_currency
+JP-007,hosting,Compute instance hours,720,8.5,JPY,STD,USD
+JP-007,hosting,Block storage (GB),250,4.25,JPY,STD,USD
+JP-007,support,Business support,1,15000,JPY,STD,USD
+JP-007,support,Service credit,1,-1250.5,JPY,STD,USD
+JP-031,usage,API requests (thousands),33,1.5,JPY,EXEMPT,KWD

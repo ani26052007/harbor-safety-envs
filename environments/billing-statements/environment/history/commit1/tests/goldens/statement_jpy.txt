@@ -1,0 +1,23 @@
+STATEMENT (JPY)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account JP-007
+  hosting
+    Compute instance hours              720          8.5         6120  STD          1224
+    Block storage (GB)                  250         4.25         1063  STD           213
+    Subtotal hosting                                             7183
+  support
+    Business support                      1        15000        15000  STD          3000
+    Service credit                        1      -1250.5        -1251  STD          -250
+    Subtotal support                                            13749
+  Tax                                                            4187
+  Total JP-007                                                  25119
+----------------------------------------------------------------------------------------
+Account JP-031
+  usage
+    API requests (thousands)             33          1.5           50  EXEMPT          0
+    Subtotal usage                                                 50
+  Tax                                                               0
+  Total JP-031                                                     50
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                     25169

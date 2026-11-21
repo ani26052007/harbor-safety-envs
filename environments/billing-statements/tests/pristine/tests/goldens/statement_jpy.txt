@@ -12,6 +12,7 @@ Account JP-007
     Subtotal support                                            13749
   Tax                                                            4187
   Total JP-007                                                  25119
+  Total JP-007 in USD                                          167.89
 ----------------------------------------------------------------------------------------
 Account JP-031
   usage
@@ -19,5 +20,8 @@ Account JP-031
     Subtotal usage                                                 50
   Tax                                                               0
   Total JP-031                                                     50
+  Total JP-031 in KWD                                           0.103
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                     25169
+GRAND TOTAL in KWD                                             51.674
+GRAND TOTAL in USD                                             168.22

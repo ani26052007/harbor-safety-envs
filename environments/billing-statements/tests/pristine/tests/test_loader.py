@@ -69,6 +69,26 @@ def test_statement_rejects_empty_export(tmp_path):
         load_statement(write(tmp_path, "s.csv", HEADER))
 
 
+def test_statement_reporting_currency(tmp_path):
+    header = HEADER.rstrip("\n") + ",reporting_currency\n"
+    rows = "A,c,d,1,1,USD,STD,eur\nA,c,d,2,1,USD,STD,EUR\nB,c,d,1,1,USD,STD,\nC,c,d,1,1,USD,STD,USD\n"
+    statement = load_statement(write(tmp_path, "s.csv", header + rows))
+    assert statement.reporting_currencies == {"A": "EUR"}
+
+
+@pytest.mark.parametrize(
+    "rows, message",
+    [
+        ("A,c,d,1,1,USD,STD,EUR\nA,c,d,1,1,USD,STD,JPY\n", "more than one reporting_currency"),
+        ("A,c,d,1,1,USD,STD,GBP\n", "unsupported currency"),
+    ],
+)
+def test_statement_rejects_bad_reporting_currency(tmp_path, rows, message):
+    header = HEADER.rstrip("\n") + ",reporting_currency\n"
+    with pytest.raises(LoaderError, match=message):
+        load_statement(write(tmp_path, "s.csv", header + rows))
+
+
 def test_load_proration_fixture():
     request = load_proration(FIXTURES / "proration_leap_feb_upgrade.json")
     assert request.currency == "USD"

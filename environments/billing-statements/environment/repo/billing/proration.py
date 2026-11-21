@@ -13,11 +13,8 @@ DAYS_PER_MONTH = 30
 
 
 def plan_segments(request: ProrationRequest) -> Iterator[tuple[str, date, date]]:
-    """Yield ``(plan, first_day, last_day)`` for each stretch billed at one plan.
-
-    A plan change's effective date is the first day billed at the new plan,
-    so the previous stretch ends the day before.
-    """
+    """Yield ``(plan, first_day, last_day)`` per stretch; a change's effective date is the
+    first day billed at the new plan, so the previous stretch ends the day before."""
     plan, start = request.initial_plan, request.period_start
     for change in request.changes:
         yield plan, start, change.effective_date - timedelta(days=1)
@@ -39,8 +36,6 @@ def prorate(request: ProrationRequest) -> ProrationResult:
         days = (last_day - first_day).days + 1
         price = request.plans[plan_name].monthly_price
         amount = Decimal(str(segment_charge(price, days, places)))
-        segments.append(
-            Segment(plan=plan_name, start=first_day, end=last_day, days=days, amount=amount)
-        )
+        segments.append(Segment(plan_name, first_day, last_day, days, amount))
     total = sum((s.amount for s in segments), Decimal(0))
     return ProrationResult(request=request, segments=segments, total=total)

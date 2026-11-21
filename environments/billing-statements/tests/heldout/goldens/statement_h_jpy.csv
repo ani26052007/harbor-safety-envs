@@ -12,4 +12,6 @@ line,JP-512,usage,Artifact storage (GB),37,2.5,93,EXEMPT,0,JPY
 subtotal,JP-512,usage,,,,618,,,JPY
 tax,JP-512,,,,,4858,,,JPY
 account_total,JP-512,,,,,29242,,,JPY
+account_total_converted,JP-512,,,,,179.55,,,EUR
 grand_total,,,,,,64418,,,JPY
+grand_total_converted,,,,,,395.54,,,EUR

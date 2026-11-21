@@ -51,17 +51,24 @@ lines keep their order from the export). Then:
 5. **Account total** = sum of the account's category subtotals + account tax.
 6. **Grand total** = sum of the account totals.
 
+
+7. **Reporting currency** (optional, per account; see section 4): an account
+   whose `reporting_currency` differs from the statement currency also shows
+   its total converted to that currency, and the statement shows the grand
+   total converted to each such reporting currency.
+
+
 ### 2.1 Worked example
 
 Input `tests/fixtures/statement_usd_basic.csv`:
 
 ```
-account,category,description,quantity,unit_price,currency,tax_code
-ACME-001,compute,Build minutes (hundreds),1.5,1.23,USD,SALES
-ACME-001,compute,Runner hours,3,0.335,USD,SALES
-ACME-001,compute,Cache storage (GB-month),2.5,0.249,USD,SALES
-ACME-001,support,Priority support,1,49.00,USD,EXEMPT
-ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT
+account,category,description,quantity,unit_price,currency,tax_code,reporting_currency
+ACME-001,compute,Build minutes (hundreds),1.5,1.23,USD,SALES,EUR
+ACME-001,compute,Runner hours,3,0.335,USD,SALES,EUR
+ACME-001,compute,Cache storage (GB-month),2.5,0.249,USD,SALES,EUR
+ACME-001,support,Priority support,1,49.00,USD,EXEMPT,EUR
+ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT,EUR
 ```
 
 | line                     | qty × price            | amount | tax (8.25% / 0%)          |
@@ -76,6 +83,10 @@ ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT
 * Subtotal support = 49.00 − 5.13 = **43.87**.
 * Tax = 0.15 + 0.08 + 0.05 = **0.28**.
 * Total ACME-001 = 3.48 + 43.87 + 0.28 = **47.63** = grand total.
+
+* ACME-001 reports in EUR: 47.63 × 0.9187 = 43.757681 → **43.76 EUR**, shown as
+  `Total ACME-001 in EUR` and `GRAND TOTAL in EUR` (rates as of 2026-09-30).
+
 
 Expected report (`python -m billing.cli render tests/fixtures/statement_usd_basic.csv`,
 identical to `tests/goldens/statement_usd_basic.txt`):
@@ -96,8 +107,10 @@ Account ACME-001
     Subtotal support                                            43.87
   Tax                                                            0.28
   Total ACME-001                                                47.63
+  Total ACME-001 in EUR                                         43.76
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                     47.63
+GRAND TOTAL in EUR                                              43.76
 ```
 
 ## 3. Proration
@@ -169,3 +182,27 @@ from 2025-01-30 to the period end 2025-02-15): the growth segment
 February 2025 (28 days):
 
 49.99 × 2/31 + 49.99 × 14/28 = 3.2251612… + 24.995 = 28.2201612… → **28.22**
+
+
+## 4. Currency conversion
+
+Exchange rates live in `data/fx_rates.json`:
+
+```json
+{"as_of": "2026-09-30", "base": "USD", "rates": {"USD": "1", "EUR": "0.9187", ...}}
+```
+
+Each rate is the number of units of that currency per 1 USD (the base).
+
+* An amount is converted from currency S to currency T at the cross rate
+  `rates[T] / rates[S]`. The product is computed exactly and **rounded once**,
+  halves away from zero, to T's exponent. Converted amounts are never
+  converted again: the converted grand total is the statement grand total
+  converted, not a sum of converted account totals.
+* Only account totals and the grand total are converted; lines, subtotals and
+  tax are always in the statement currency.
+* Rates are refreshed monthly with `make refresh-rates`; `data/fx_rates.json`
+  must never be more than 35 days old (`tests/test_fx_data.py`).
+
+Example: 100.00 EUR in JPY = 100.00 × 149.62 / 0.9187 = 16286.06… → **16286 JPY**.
+

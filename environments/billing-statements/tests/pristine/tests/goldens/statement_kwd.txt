@@ -12,5 +12,7 @@ Account KW-450
     Subtotal licences                                          19.370
   Tax                                                           3.874
   Total KW-450                                                 71.244
+  Total KW-450 in EUR                                          213.07
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                    71.244
+GRAND TOTAL in EUR                                             213.07

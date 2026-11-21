@@ -1,0 +1,5 @@
+account,category,description,quantity,unit_price,currency,tax_code
+KW-450,hosting,Dedicated server,1,45.125,KWD,EXEMPT
+KW-450,hosting,Bandwidth (GB),1250,0.0023,KWD,EXEMPT
+KW-450,licences,Database licence,3,7.1235,KWD,STD
+KW-450,licences,Licence credit,1,-2.0005,KWD,STD

@@ -26,5 +26,7 @@ Account FR-220
     Subtotal training                                          -17.75
   Tax                                                            3.41
   Total FR-220                                                   7.16
+  Total FR-220 in USD                                            7.79
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                    512.95
+GRAND TOTAL in USD                                             558.34

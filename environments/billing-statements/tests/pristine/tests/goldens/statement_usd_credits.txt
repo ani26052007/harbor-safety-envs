@@ -21,5 +21,7 @@ Account BETA-010
     Subtotal usage                                               0.42
   Tax                                                            0.03
   Total BETA-010                                                 0.45
+  Total BETA-010 in JPY                                            67
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                    344.45
+GRAND TOTAL in JPY                                              51537

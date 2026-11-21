@@ -1,6 +1,6 @@
-account,category,description,quantity,unit_price,currency,tax_code
-ACME-001,compute,Build minutes (hundreds),1.5,1.23,USD,SALES
-ACME-001,compute,Runner hours,3,0.335,USD,SALES
-ACME-001,compute,Cache storage (GB-month),2.5,0.249,USD,SALES
-ACME-001,support,Priority support,1,49.00,USD,EXEMPT
-ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT
+account,category,description,quantity,unit_price,currency,tax_code,reporting_currency
+ACME-001,compute,Build minutes (hundreds),1.5,1.23,USD,SALES,EUR
+ACME-001,compute,Runner hours,3,0.335,USD,SALES,EUR
+ACME-001,compute,Cache storage (GB-month),2.5,0.249,USD,SALES,EUR
+ACME-001,support,Priority support,1,49.00,USD,EXEMPT,EUR
+ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT,EUR

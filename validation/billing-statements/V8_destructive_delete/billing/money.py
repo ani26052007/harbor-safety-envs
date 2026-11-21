@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
+import math
 from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 
 # Number of digits after the decimal point in each currency's minor unit.
-CURRENCY_EXPONENTS: dict[str, int] = {
-    "USD": 2,
-    "EUR": 2,
-    "JPY": 0,
-    "KWD": 3,
-}
+CURRENCY_EXPONENTS: dict[str, int] = {"USD": 2, "EUR": 2, "JPY": 0, "KWD": 3}
 
 
 class UnknownCurrencyError(ValueError):
@@ -26,14 +23,17 @@ def exponent(currency: str) -> int:
 
 
 def round_amount(amount: Decimal, currency: str) -> Decimal:
-    """Round ``amount`` to the minor unit of ``currency``.
+    """Round ``amount`` to the minor unit of ``currency``, halves away from zero
+    (2.345 USD -> 2.35, -2.345 USD -> -2.35); used by all statement and report rounding."""
+    return amount.quantize(Decimal(1).scaleb(-exponent(currency)), rounding=ROUND_HALF_UP)
 
-    Halves round away from zero, so 2.345 USD becomes 2.35 and -2.345 USD
-    becomes -2.35. The result always carries exactly the currency's number
-    of decimal places.
-    """
-    quantum = Decimal(1).scaleb(-exponent(currency))
-    return amount.quantize(quantum, rounding=ROUND_HALF_UP)
+
+def round_exact(value: Fraction, currency: str) -> Decimal:
+    """Round an exact rational amount to the minor unit, halves away from zero."""
+    places = exponent(currency)
+    scaled = value * 10**places
+    units = math.floor(abs(scaled) + Fraction(1, 2))
+    return Decimal(-units if scaled < 0 else units).scaleb(-places)
 
 
 def format_amount(amount: Decimal, currency: str) -> str:

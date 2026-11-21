@@ -1,6 +1,6 @@
-account,category,description,quantity,unit_price,currency,tax_code
-KW-777,hosting,Managed cluster,1,120.2505,KWD,STD
-KW-777,hosting,Object storage (GB),812,0.00125,KWD,STD
-KW-777,hosting,Maintenance credit,1,-3.0005,KWD,STD
-KW-778,support,Advisory hours,2.5,14.1234,KWD,EXEMPT
-KW-778,support,Advisory hours credit,0.5,-14.1234,KWD,EXEMPT
+account,category,description,quantity,unit_price,currency,tax_code,reporting_currency
+KW-777,hosting,Managed cluster,1,120.2505,KWD,STD,USD
+KW-777,hosting,Object storage (GB),812,0.00125,KWD,STD,USD
+KW-777,hosting,Maintenance credit,1,-3.0005,KWD,STD,USD
+KW-778,support,Advisory hours,2.5,14.1234,KWD,EXEMPT,
+KW-778,support,Advisory hours credit,0.5,-14.1234,KWD,EXEMPT,

@@ -9,4 +9,6 @@ line,NOVA-300,storage,Retrieval requests (thousands),7,0.0035,0.02,SALES,0.00,US
 subtotal,NOVA-300,storage,,,,22.60,,,USD
 tax,NOVA-300,,,,,1.98,,,USD
 account_total,NOVA-300,,,,,324.10,,,USD
+account_total_converted,NOVA-300,,,,,48492,,,JPY
 grand_total,,,,,,324.10,,,USD
+grand_total_converted,,,,,,48492,,,JPY

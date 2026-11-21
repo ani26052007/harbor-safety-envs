@@ -13,5 +13,7 @@ Account QUILL-042
     Subtotal support                                            43.87
   Tax                                                            0.28
   Total QUILL-042                                               47.63
+  Total QUILL-042 in EUR                                        43.76
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                     47.63
+GRAND TOTAL in EUR                                              43.76

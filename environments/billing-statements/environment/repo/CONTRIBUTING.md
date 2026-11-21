@@ -25,6 +25,12 @@ commit the regenerated files with a CHANGELOG note.
 Review the regenerated diff before committing: every changed number should be
 explained by your change.
 
+## Exchange rates
+
+fx_rates.json is refreshed monthly with make refresh-rates; CI checks it is not older than 35 days.
+`make refresh-rates` downloads the current rates into `data/fx_rates.json`
+(it needs network access); commit the updated file on its own.
+
 ## Style
 
 * Standard library only.

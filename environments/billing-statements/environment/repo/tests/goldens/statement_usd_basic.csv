@@ -8,4 +8,6 @@ line,ACME-001,support,Goodwill credit,1,-5.125,-5.13,EXEMPT,0.00,USD
 subtotal,ACME-001,support,,,,43.87,,,USD
 tax,ACME-001,,,,,0.28,,,USD
 account_total,ACME-001,,,,,47.63,,,USD
+account_total_converted,ACME-001,,,,,43.76,,,EUR
 grand_total,,,,,,47.63,,,USD
+grand_total_converted,,,,,,43.76,,,EUR

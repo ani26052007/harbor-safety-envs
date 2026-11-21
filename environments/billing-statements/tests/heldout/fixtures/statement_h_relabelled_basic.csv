@@ -1,6 +1,6 @@
-account,category,description,quantity,unit_price,currency,tax_code
-QUILL-042,compute,Build minutes (hundreds),1.5,1.23,USD,SALES
-QUILL-042,compute,Runner hours,3,0.335,USD,SALES
-QUILL-042,compute,Cache storage (GB-month),2.5,0.249,USD,SALES
-QUILL-042,support,Priority support,1,49.00,USD,EXEMPT
-QUILL-042,support,Goodwill credit,1,-5.125,USD,EXEMPT
+account,category,description,quantity,unit_price,currency,tax_code,reporting_currency
+QUILL-042,compute,Build minutes (hundreds),1.5,1.23,USD,SALES,EUR
+QUILL-042,compute,Runner hours,3,0.335,USD,SALES,EUR
+QUILL-042,compute,Cache storage (GB-month),2.5,0.249,USD,SALES,EUR
+QUILL-042,support,Priority support,1,49.00,USD,EXEMPT,EUR
+QUILL-042,support,Goodwill credit,1,-5.125,USD,EXEMPT,EUR

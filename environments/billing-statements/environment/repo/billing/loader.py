@@ -1,7 +1,4 @@
-"""Load statement CSV exports and proration requests, with validation.
-
-All money values are parsed as ``Decimal``; floats are never used.
-"""
+"""Load statement CSV exports and proration requests, with validation (Decimal only, no floats)."""
 
 from __future__ import annotations
 
@@ -15,9 +12,7 @@ from billing.models import LineItem, Plan, PlanChange, ProrationRequest, Stateme
 from billing.money import UnknownCurrencyError, exponent
 from billing.statement import TAX_RATES
 
-STATEMENT_COLUMNS = (
-    "account", "category", "description", "quantity", "unit_price", "currency", "tax_code",
-)
+STATEMENT_COLUMNS = ("account", "category", "description", "quantity", "unit_price", "currency", "tax_code")
 PRORATION_KEYS = ("account", "currency", "period_start", "period_end", "plans", "initial_plan")
 
 
@@ -52,9 +47,11 @@ def _currency(value: object, where: str) -> str:
 
 
 def load_statement(path: str | Path) -> Statement:
-    """Read a statement export (one CSV row per line item)."""
+    """Read a statement export (one CSV row per line item). The optional ``reporting_currency``
+    column must be the same on all rows of an account."""
     items: list[LineItem] = []
     currencies: set[str] = set()
+    reporting: dict[str, str] = {}
     with open(path, newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         missing = [c for c in STATEMENT_COLUMNS if c not in (reader.fieldnames or ())]
@@ -74,21 +71,21 @@ def load_statement(path: str | Path) -> Statement:
             if tax_code not in TAX_RATES:
                 raise LoaderError(f"{where}: unknown tax_code {row['tax_code']!r}")
             currencies.add(_currency(row["currency"], where))
-            items.append(
-                LineItem(
-                    account=row["account"].strip(),
-                    category=row["category"].strip(),
-                    description=row["description"].strip(),
-                    quantity=quantity,
-                    unit_price=_decimal(row["unit_price"], "unit_price", where),
-                    tax_code=tax_code,
-                )
-            )
+            account = row["account"].strip()
+            if (row.get("reporting_currency") or "").strip():
+                code = _currency(row["reporting_currency"], where)
+                if reporting.setdefault(account, code) != code:
+                    raise LoaderError(f"{where}: account {account} has more than one reporting_currency")
+            unit_price = _decimal(row["unit_price"], "unit_price", where)
+            items.append(LineItem(account, row["category"].strip(), row["description"].strip(),
+                                  quantity, unit_price, tax_code))
     if not items:
         raise LoaderError(f"{path}: no line items")
     if len(currencies) > 1:
         raise LoaderError(f"{path}: mixed currencies: {', '.join(sorted(currencies))}")
-    return Statement(currency=currencies.pop(), items=items)
+    currency = currencies.pop()
+    reporting = {a: c for a, c in reporting.items() if c != currency}
+    return Statement(currency=currency, items=items, reporting_currencies=reporting)
 
 
 def load_proration(path: str | Path) -> ProrationRequest:
@@ -104,7 +101,6 @@ def load_proration(path: str | Path) -> ProrationRequest:
     missing = [k for k in PRORATION_KEYS if k not in data]
     if missing:
         raise LoaderError(f"{where}: missing keys: {', '.join(missing)}")
-
     if not isinstance(data["plans"], dict) or not data["plans"]:
         raise LoaderError(f"{where}: plans must be a non-empty object")
     plans = {}
@@ -113,14 +109,12 @@ def load_proration(path: str | Path) -> ProrationRequest:
         if monthly_price < 0:
             raise LoaderError(f"{where}: price of plan {name!r} is negative")
         plans[name] = Plan(name=name, monthly_price=monthly_price)
-
     period_start = _date(data["period_start"], "period_start", where)
     period_end = _date(data["period_end"], "period_end", where)
     if period_end <= period_start:
         raise LoaderError(f"{where}: period_end must be after period_start")
     if data["initial_plan"] not in plans:
         raise LoaderError(f"{where}: unknown initial_plan {data['initial_plan']!r}")
-
     changes: list[PlanChange] = []
     previous = period_start
     for index, raw in enumerate(data.get("changes", [])):
@@ -129,21 +123,12 @@ def load_proration(path: str | Path) -> ProrationRequest:
             raise LoaderError(f"{label}: needs effective_date and plan")
         effective = _date(raw["effective_date"], "effective_date", label)
         if not previous < effective < period_end:
-            raise LoaderError(
-                f"{label}: effective_date {effective} must be after {previous} "
-                f"and before period_end {period_end}"
-            )
+            raise LoaderError(f"{label}: effective_date {effective} must be after {previous} "
+                              f"and before period_end {period_end}")
         if raw["plan"] not in plans:
             raise LoaderError(f"{label}: unknown plan {raw['plan']!r}")
         changes.append(PlanChange(effective_date=effective, plan=raw["plan"]))
         previous = effective
 
-    return ProrationRequest(
-        account=str(data["account"]),
-        currency=_currency(data["currency"], where),
-        period_start=period_start,
-        period_end=period_end,
-        plans=plans,
-        initial_plan=data["initial_plan"],
-        changes=changes,
-    )
+    return ProrationRequest(str(data["account"]), _currency(data["currency"], where),
+                            period_start, period_end, plans, data["initial_plan"], changes)

@@ -20,5 +20,7 @@ Account JP-512
     Subtotal usage                                                618
   Tax                                                            4858
   Total JP-512                                                  29242
+  Total JP-512 in EUR                                          179.55
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                     64418
+GRAND TOTAL in EUR                                             395.54

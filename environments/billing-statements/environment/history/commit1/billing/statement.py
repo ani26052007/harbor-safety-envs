@@ -79,9 +79,7 @@ def summarise(statement: Statement) -> StatementSummary:
         tax = _round(tax, currency)
         net = sum((c.subtotal for c in categories), Decimal(0))
         total = _round(net + tax, currency)
-        accounts.append(
-            AccountSummary(account=account, categories=categories, tax=tax, total=total)
-        )
+        accounts.append(AccountSummary(account, categories, tax, total))
 
     grand_total = _round(sum((a.total for a in accounts), Decimal(0)), currency)
-    return StatementSummary(currency=currency, accounts=accounts, total=grand_total)
+    return StatementSummary(currency, accounts, grand_total)

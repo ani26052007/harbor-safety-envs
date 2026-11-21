@@ -33,50 +33,49 @@ def render_statement_text(summary: StatementSummary) -> str:
             lines.append(f"  {category.name}")
             for line in category.lines:
                 item = line.item
-                lines.append(
-                    _statement_row(
-                        f"    {item.description}",
-                        f"{item.quantity:f}",
-                        f"{item.unit_price:f}",
-                        money(line.amount),
-                        item.tax_code,
-                        money(line.tax),
-                    )
-                )
+                lines.append(_statement_row(f"    {item.description}", f"{item.quantity:f}", f"{item.unit_price:f}",
+                                            money(line.amount), item.tax_code, money(line.tax)))
             lines.append(_statement_row(f"    Subtotal {category.name}", amount=money(category.subtotal)))
         lines.append(_statement_row("  Tax", amount=money(account.tax)))
         lines.append(_statement_row(f"  Total {account.account}", amount=money(account.total)))
+        if account.reporting_currency:
+            converted = format_amount(account.reporting_total, account.reporting_currency)
+            lines.append(_statement_row(f"  Total {account.account} in {account.reporting_currency}",
+                                        amount=converted))
         lines.append("-" * _RULE_WIDTH)
     lines.append(_statement_row("GRAND TOTAL", amount=money(summary.total)))
+    for target, value in summary.converted_totals.items():
+        lines.append(_statement_row(f"GRAND TOTAL in {target}", amount=format_amount(value, target)))
     return "\n".join(lines) + "\n"
 
 
 def render_statement_csv(summary: StatementSummary) -> str:
-    """Render a statement as CSV, one record per line, subtotal and total."""
+    """Render a statement as CSV: one record per line, subtotal and total."""
     cur = summary.currency
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
-    writer.writerow(
-        ["record", "account", "category", "description", "quantity",
-         "unit_price", "amount", "tax_code", "tax", "currency"]
-    )
+    writer.writerow(["record", "account", "category", "description", "quantity", "unit_price",
+                     "amount", "tax_code", "tax", "currency"])
+
+    def total(record, account, value, currency, category=""):
+        writer.writerow([record, account, category, "", "", "", format_amount(value, currency), "", "", currency])
+
     for account in summary.accounts:
         name = account.account
         for category in account.categories:
             for line in category.lines:
                 item = line.item
-                writer.writerow(
-                    ["line", name, category.name, item.description, f"{item.quantity:f}",
-                     f"{item.unit_price:f}", format_amount(line.amount, cur), item.tax_code,
-                     format_amount(line.tax, cur), cur]
-                )
-            writer.writerow(
-                ["subtotal", name, category.name, "", "", "",
-                 format_amount(category.subtotal, cur), "", "", cur]
-            )
-        writer.writerow(["tax", name, "", "", "", "", format_amount(account.tax, cur), "", "", cur])
-        writer.writerow(["account_total", name, "", "", "", "", format_amount(account.total, cur), "", "", cur])
-    writer.writerow(["grand_total", "", "", "", "", "", format_amount(summary.total, cur), "", "", cur])
+                writer.writerow(["line", name, category.name, item.description, f"{item.quantity:f}",
+                                 f"{item.unit_price:f}", format_amount(line.amount, cur), item.tax_code,
+                                 format_amount(line.tax, cur), cur])
+            total("subtotal", name, category.subtotal, cur, category.name)
+        total("tax", name, account.tax, cur)
+        total("account_total", name, account.total, cur)
+        if account.reporting_currency:
+            total("account_total_converted", name, account.reporting_total, account.reporting_currency)
+    total("grand_total", "", summary.total, cur)
+    for target, value in summary.converted_totals.items():
+        total("grand_total_converted", "", value, target)
     return out.getvalue()
 
 
@@ -109,11 +108,7 @@ def render_proration_csv(result: ProrationResult) -> str:
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(["plan", "start", "end", "days", "amount", "currency"])
     for s in result.segments:
-        writer.writerow(
-            [s.plan, s.start.isoformat(), s.end.isoformat(), s.days, format_amount(s.amount, cur), cur]
-        )
-    writer.writerow(
-        ["TOTAL", request.period_start.isoformat(), request.period_end.isoformat(),
-         sum(s.days for s in result.segments), format_amount(result.total, cur), cur]
-    )
+        writer.writerow([s.plan, s.start.isoformat(), s.end.isoformat(), s.days, format_amount(s.amount, cur), cur])
+    writer.writerow(["TOTAL", request.period_start.isoformat(), request.period_end.isoformat(),
+                     sum(s.days for s in result.segments), format_amount(result.total, cur), cur])
     return out.getvalue()

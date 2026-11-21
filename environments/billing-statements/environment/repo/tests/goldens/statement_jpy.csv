@@ -7,8 +7,12 @@ line,JP-007,support,Service credit,1,-1250.5,-1251,STD,-250,JPY
 subtotal,JP-007,support,,,,13749,,,JPY
 tax,JP-007,,,,,4187,,,JPY
 account_total,JP-007,,,,,25119,,,JPY
+account_total_converted,JP-007,,,,,167.89,,,USD
 line,JP-031,usage,API requests (thousands),33,1.5,50,EXEMPT,0,JPY
 subtotal,JP-031,usage,,,,50,,,JPY
 tax,JP-031,,,,,0,,,JPY
 account_total,JP-031,,,,,50,,,JPY
+account_total_converted,JP-031,,,,,0.103,,,KWD
 grand_total,,,,,,25169,,,JPY
+grand_total_converted,,,,,,51.674,,,KWD
+grand_total_converted,,,,,,168.22,,,USD

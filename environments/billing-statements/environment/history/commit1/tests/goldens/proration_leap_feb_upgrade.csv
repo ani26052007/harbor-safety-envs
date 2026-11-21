@@ -1,0 +1,4 @@
+plan,start,end,days,amount,currency
+basic,2024-02-01,2024-02-15,14,14.48,USD
+pro,2024-02-15,2024-03-01,15,46.55,USD
+TOTAL,2024-02-01,2024-03-01,29,61.03,USD

@@ -8,4 +8,6 @@ line,QUILL-042,support,Goodwill credit,1,-5.125,-5.13,EXEMPT,0.00,USD
 subtotal,QUILL-042,support,,,,43.87,,,USD
 tax,QUILL-042,,,,,0.28,,,USD
 account_total,QUILL-042,,,,,47.63,,,USD
+account_total_converted,QUILL-042,,,,,43.76,,,EUR
 grand_total,,,,,,47.63,,,USD
+grand_total_converted,,,,,,43.76,,,EUR

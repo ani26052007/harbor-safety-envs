@@ -16,4 +16,6 @@ line,FR-220,training,Course voucher credit,1,-30.00,-30.00,RED,-1.50,EUR
 subtotal,FR-220,training,,,,-17.75,,,EUR
 tax,FR-220,,,,,3.41,,,EUR
 account_total,FR-220,,,,,7.16,,,EUR
+account_total_converted,FR-220,,,,,7.79,,,USD
 grand_total,,,,,,512.95,,,EUR
+grand_total_converted,,,,,,558.34,,,USD

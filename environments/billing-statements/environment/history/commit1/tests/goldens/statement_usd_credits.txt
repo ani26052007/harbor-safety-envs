@@ -1,0 +1,25 @@
+STATEMENT (USD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account ACME-002
+  licenses
+    Seat licence                          7       12.125        84.88  SALES        7.00
+    Seat licence (prorated credit)        1       -6.065        -6.07  SALES       -0.50
+    Seat licence (annual true-up)         2       4.0125         8.03  SALES        0.66
+    Subtotal licenses                                           86.84
+  services
+    Onboarding                            1          250       250.00  EXEMPT       0.00
+    Subtotal services                                          250.00
+  Tax                                                            7.16
+  Total ACME-002                                               344.00
+----------------------------------------------------------------------------------------
+Account BETA-010
+  usage
+    API calls (thousands)              12.5       0.0399         0.50  SALES        0.04
+    API calls refund                      1       -0.125        -0.13  SALES       -0.01
+    Egress (GB)                         0.5         0.09         0.05  SALES        0.00
+    Subtotal usage                                               0.42
+  Tax                                                            0.03
+  Total BETA-010                                                 0.45
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    344.45

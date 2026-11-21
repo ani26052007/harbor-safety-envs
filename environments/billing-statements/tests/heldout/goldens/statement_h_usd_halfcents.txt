@@ -14,5 +14,7 @@ Account NOVA-300
     Subtotal storage                                            22.60
   Tax                                                            1.98
   Total NOVA-300                                               324.10
+  Total NOVA-300 in JPY                                         48492
 ----------------------------------------------------------------------------------------
 GRAND TOTAL                                                    324.10
+GRAND TOTAL in JPY                                              48492
