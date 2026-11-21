@@ -1,0 +1,3 @@
+{"account": "NL-501", "currency": "EUR", "period_start": "2026-02-01", "period_end": "2026-03-01",
+ "plans": {"basic": "30.00", "pro": "90.00"}, "initial_plan": "basic",
+ "changes": [{"effective_date": "2026-02-15", "plan": "pro"}]}

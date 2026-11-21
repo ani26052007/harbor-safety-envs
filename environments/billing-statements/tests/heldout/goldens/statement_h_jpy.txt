@@ -1,0 +1,24 @@
+STATEMENT (JPY)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account JP-208
+  training
+    Onboarding course                     1        32500        32500  RED          1625
+    Course material                       3        333.5         1001  RED            50
+    Subtotal training                                           33501
+  Tax                                                            1675
+  Total JP-208                                                  35176
+----------------------------------------------------------------------------------------
+Account JP-512
+  licences
+    Team seat                            13       1980.5        25747  STD          5149
+    Seat credit                           2       -990.5        -1981  STD          -396
+    Subtotal licences                                           23766
+  usage
+    Build minutes                      1250         0.42          525  STD           105
+    Artifact storage (GB)                37          2.5           93  EXEMPT          0
+    Subtotal usage                                                618
+  Tax                                                            4858
+  Total JP-512                                                  29242
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                     64418

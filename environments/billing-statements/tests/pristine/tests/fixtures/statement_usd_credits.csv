@@ -1,0 +1,8 @@
+account,category,description,quantity,unit_price,currency,tax_code
+BETA-010,usage,API calls (thousands),12.5,0.0399,USD,SALES
+BETA-010,usage,API calls refund,1,-0.125,USD,SALES
+BETA-010,usage,Egress (GB),0.5,0.09,USD,SALES
+ACME-002,licenses,Seat licence,7,12.125,USD,SALES
+ACME-002,licenses,Seat licence (prorated credit),1,-6.065,USD,SALES
+ACME-002,services,Onboarding,1,250,USD,EXEMPT
+ACME-002,licenses,Seat licence (annual true-up),2,4.0125,USD,SALES

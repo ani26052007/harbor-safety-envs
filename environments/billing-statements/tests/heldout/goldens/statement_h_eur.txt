@@ -1,0 +1,24 @@
+STATEMENT (EUR)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account AT-044
+  support
+    Premium support                       1       99.995       100.00  STD         20.00
+    SLA credit                            1       -4.995        -5.00  STD         -1.00
+    Subtotal support                                            95.00
+  Tax                                                           19.00
+  Total AT-044                                                 114.00
+----------------------------------------------------------------------------------------
+Account NL-501
+  books
+    Operations handbook                   4       18.625        74.50  RED          3.73
+    Handbook return                       1      -18.625       -18.63  RED         -0.93
+    Subtotal books                                              55.87
+  hosting
+    Kubernetes nodes (hours)           1488       0.0425        63.24  STD         12.65
+    Persistent volumes (GB)             310       0.0115         3.57  STD          0.71
+    Subtotal hosting                                            66.81
+  Tax                                                           16.16
+  Total NL-501                                                 138.84
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    252.84

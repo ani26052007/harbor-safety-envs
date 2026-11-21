@@ -1,0 +1,27 @@
+STATEMENT (USD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account ORCA-120
+  consulting
+    Architecture review                 1.5       180.00       270.00  EXEMPT       0.00
+    Subtotal consulting                                        270.00
+  usage
+    Queries (millions)                  3.3         1.85         6.11  SALES        0.50
+    Queries (millions)                  0.7         1.85         1.30  SALES        0.11
+    Promotional credit                    1       -0.005        -0.01  EXEMPT       0.00
+    Subtotal usage                                               7.40
+  Tax                                                            0.61
+  Total ORCA-120                                               278.01
+----------------------------------------------------------------------------------------
+Account ZETA-900
+  addons
+    SSO add-on                            1       15.125        15.13  SALES        1.25
+    Subtotal addons                                             15.13
+  seats
+    Analyst seat                         11       24.995       274.95  SALES       22.68
+    Seat credit (left mid-cycle)          3       -8.335       -25.01  SALES       -2.06
+    Subtotal seats                                             249.94
+  Tax                                                           21.87
+  Total ZETA-900                                               286.94
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    564.95

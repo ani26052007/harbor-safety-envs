@@ -1,0 +1,9 @@
+account,category,description,quantity,unit_price,currency,tax_code
+DE-100,hosting,Managed database,1,149.99,EUR,STD
+DE-100,hosting,Backup storage (GB),37.5,0.023,EUR,STD
+DE-100,training,Workshop seat,3,95.50,EUR,RED
+DE-100,support,Extended support,1,19.95,EUR,STD
+FR-220,hosting,Object storage (GB),120.5,0.021,EUR,STD
+FR-220,hosting,Load balancer hours,744,0.0255,EUR,STD
+FR-220,training,E-learning licence,1,12.25,EUR,RED
+FR-220,training,Course voucher credit,1,-30.00,EUR,RED

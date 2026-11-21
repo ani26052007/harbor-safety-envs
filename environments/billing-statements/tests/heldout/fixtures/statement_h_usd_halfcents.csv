@@ -1,0 +1,7 @@
+account,category,description,quantity,unit_price,currency,tax_code
+NOVA-300,storage,Archive storage (TB-month),2.5,8.33,USD,SALES
+NOVA-300,storage,Snapshot storage (GB),45,0.0389,USD,SALES
+NOVA-300,storage,Retrieval requests (thousands),7,0.0035,USD,SALES
+NOVA-300,network,Inter-region transfer (GB),82.5,0.017,USD,SALES
+NOVA-300,network,Dedicated link port,1,310.465,USD,EXEMPT
+NOVA-300,network,Port downtime credit,1,-12.345,USD,EXEMPT

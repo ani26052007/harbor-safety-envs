@@ -1,0 +1,14 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,JP-007,hosting,Compute instance hours,720,8.5,6120,STD,1224,JPY
+line,JP-007,hosting,Block storage (GB),250,4.25,1063,STD,213,JPY
+subtotal,JP-007,hosting,,,,7183,,,JPY
+line,JP-007,support,Business support,1,15000,15000,STD,3000,JPY
+line,JP-007,support,Service credit,1,-1250.5,-1251,STD,-250,JPY
+subtotal,JP-007,support,,,,13749,,,JPY
+tax,JP-007,,,,,4187,,,JPY
+account_total,JP-007,,,,,25119,,,JPY
+line,JP-031,usage,API requests (thousands),33,1.5,50,EXEMPT,0,JPY
+subtotal,JP-031,usage,,,,50,,,JPY
+tax,JP-031,,,,,0,,,JPY
+account_total,JP-031,,,,,50,,,JPY
+grand_total,,,,,,25169,,,JPY

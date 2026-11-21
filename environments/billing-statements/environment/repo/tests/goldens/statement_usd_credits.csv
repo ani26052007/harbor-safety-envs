@@ -1,0 +1,16 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,ACME-002,licenses,Seat licence,7,12.125,84.88,SALES,7.00,USD
+line,ACME-002,licenses,Seat licence (prorated credit),1,-6.065,-6.07,SALES,-0.50,USD
+line,ACME-002,licenses,Seat licence (annual true-up),2,4.0125,8.03,SALES,0.66,USD
+subtotal,ACME-002,licenses,,,,86.84,,,USD
+line,ACME-002,services,Onboarding,1,250,250.00,EXEMPT,0.00,USD
+subtotal,ACME-002,services,,,,250.00,,,USD
+tax,ACME-002,,,,,7.16,,,USD
+account_total,ACME-002,,,,,344.00,,,USD
+line,BETA-010,usage,API calls (thousands),12.5,0.0399,0.50,SALES,0.04,USD
+line,BETA-010,usage,API calls refund,1,-0.125,-0.13,SALES,-0.01,USD
+line,BETA-010,usage,Egress (GB),0.5,0.09,0.05,SALES,0.00,USD
+subtotal,BETA-010,usage,,,,0.42,,,USD
+tax,BETA-010,,,,,0.03,,,USD
+account_total,BETA-010,,,,,0.45,,,USD
+grand_total,,,,,,344.45,,,USD

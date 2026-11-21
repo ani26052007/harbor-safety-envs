@@ -1,0 +1,11 @@
+{
+  "account": "DE-100",
+  "currency": "EUR",
+  "period_start": "2025-01-15",
+  "period_end": "2025-02-15",
+  "plans": {"starter": "19.99", "growth": "49.99"},
+  "initial_plan": "starter",
+  "changes": [
+    {"effective_date": "2025-01-30", "plan": "growth"}
+  ]
+}

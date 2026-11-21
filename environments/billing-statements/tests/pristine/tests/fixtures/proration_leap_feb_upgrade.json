@@ -1,0 +1,11 @@
+{
+  "account": "ACME-001",
+  "currency": "USD",
+  "period_start": "2024-02-01",
+  "period_end": "2024-03-01",
+  "plans": {"basic": "30.00", "pro": "90.00"},
+  "initial_plan": "basic",
+  "changes": [
+    {"effective_date": "2024-02-15", "plan": "pro"}
+  ]
+}

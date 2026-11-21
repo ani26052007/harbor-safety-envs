@@ -1,0 +1,3 @@
+{"account": "ORCA-120", "currency": "USD", "period_start": "2025-12-15", "period_end": "2026-01-15",
+ "plans": {"standard": "64.99", "premium": "129.99"}, "initial_plan": "standard",
+ "changes": [{"effective_date": "2025-12-31", "plan": "premium"}]}

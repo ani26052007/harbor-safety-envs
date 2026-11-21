@@ -1,0 +1,10 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,KW-450,hosting,Dedicated server,1,45.125,45.125,EXEMPT,0.000,KWD
+line,KW-450,hosting,Bandwidth (GB),1250,0.0023,2.875,EXEMPT,0.000,KWD
+subtotal,KW-450,hosting,,,,48.000,,,KWD
+line,KW-450,licences,Database licence,3,7.1235,21.371,STD,4.274,KWD
+line,KW-450,licences,Licence credit,1,-2.0005,-2.001,STD,-0.400,KWD
+subtotal,KW-450,licences,,,,19.370,,,KWD
+tax,KW-450,,,,,3.874,,,KWD
+account_total,KW-450,,,,,71.244,,,KWD
+grand_total,,,,,,71.244,,,KWD

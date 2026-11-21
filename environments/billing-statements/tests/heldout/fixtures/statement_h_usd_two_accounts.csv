@@ -1,0 +1,8 @@
+account,category,description,quantity,unit_price,currency,tax_code
+ZETA-900,seats,Analyst seat,11,24.995,USD,SALES
+ZETA-900,seats,Seat credit (left mid-cycle),3,-8.335,USD,SALES
+ORCA-120,usage,Queries (millions),3.3,1.85,USD,SALES
+ORCA-120,usage,Queries (millions),0.7,1.85,USD,SALES
+ORCA-120,usage,Promotional credit,1,-0.005,USD,EXEMPT
+ORCA-120,consulting,Architecture review,1.5,180.00,USD,EXEMPT
+ZETA-900,addons,SSO add-on,1,15.125,USD,SALES

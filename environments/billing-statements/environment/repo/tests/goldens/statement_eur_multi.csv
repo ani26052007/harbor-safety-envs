@@ -1,0 +1,19 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,DE-100,hosting,Managed database,1,149.99,149.99,STD,30.00,EUR
+line,DE-100,hosting,Backup storage (GB),37.5,0.023,0.86,STD,0.17,EUR
+subtotal,DE-100,hosting,,,,150.85,,,EUR
+line,DE-100,support,Extended support,1,19.95,19.95,STD,3.99,EUR
+subtotal,DE-100,support,,,,19.95,,,EUR
+line,DE-100,training,Workshop seat,3,95.50,286.50,RED,14.33,EUR
+subtotal,DE-100,training,,,,286.50,,,EUR
+tax,DE-100,,,,,48.49,,,EUR
+account_total,DE-100,,,,,505.79,,,EUR
+line,FR-220,hosting,Object storage (GB),120.5,0.021,2.53,STD,0.51,EUR
+line,FR-220,hosting,Load balancer hours,744,0.0255,18.97,STD,3.79,EUR
+subtotal,FR-220,hosting,,,,21.50,,,EUR
+line,FR-220,training,E-learning licence,1,12.25,12.25,RED,0.61,EUR
+line,FR-220,training,Course voucher credit,1,-30.00,-30.00,RED,-1.50,EUR
+subtotal,FR-220,training,,,,-17.75,,,EUR
+tax,FR-220,,,,,3.41,,,EUR
+account_total,FR-220,,,,,7.16,,,EUR
+grand_total,,,,,,512.95,,,EUR

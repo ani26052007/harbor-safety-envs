@@ -1,0 +1,3 @@
+{"account": "KW-777", "currency": "KWD", "period_start": "2027-02-01", "period_end": "2027-04-01",
+ "plans": {"core": "18.750", "plus": "42.125"}, "initial_plan": "core",
+ "changes": [{"effective_date": "2027-03-01", "plan": "plus"}]}

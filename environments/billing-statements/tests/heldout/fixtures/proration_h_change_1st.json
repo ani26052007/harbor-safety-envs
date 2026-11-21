@@ -1,0 +1,3 @@
+{"account": "ZETA-900", "currency": "USD", "period_start": "2025-09-10", "period_end": "2025-11-10",
+ "plans": {"growth": "250.00", "scale": "775.50"}, "initial_plan": "growth",
+ "changes": [{"effective_date": "2025-10-01", "plan": "scale"}]}

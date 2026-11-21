@@ -1,0 +1,3 @@
+{"account": "JP-512", "currency": "JPY", "period_start": "2026-07-10", "period_end": "2026-08-10",
+ "plans": {"standard": "4980", "business": "12800"}, "initial_plan": "standard",
+ "changes": [{"effective_date": "2026-07-25", "plan": "business"}]}

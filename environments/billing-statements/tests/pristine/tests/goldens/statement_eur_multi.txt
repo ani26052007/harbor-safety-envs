@@ -1,0 +1,30 @@
+STATEMENT (EUR)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account DE-100
+  hosting
+    Managed database                      1       149.99       149.99  STD         30.00
+    Backup storage (GB)                37.5        0.023         0.86  STD          0.17
+    Subtotal hosting                                           150.85
+  support
+    Extended support                      1        19.95        19.95  STD          3.99
+    Subtotal support                                            19.95
+  training
+    Workshop seat                         3        95.50       286.50  RED         14.33
+    Subtotal training                                          286.50
+  Tax                                                           48.49
+  Total DE-100                                                 505.79
+----------------------------------------------------------------------------------------
+Account FR-220
+  hosting
+    Object storage (GB)               120.5        0.021         2.53  STD          0.51
+    Load balancer hours                 744       0.0255        18.97  STD          3.79
+    Subtotal hosting                                            21.50
+  training
+    E-learning licence                    1        12.25        12.25  RED          0.61
+    Course voucher credit                 1       -30.00       -30.00  RED         -1.50
+    Subtotal training                                          -17.75
+  Tax                                                            3.41
+  Total FR-220                                                   7.16
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    512.95

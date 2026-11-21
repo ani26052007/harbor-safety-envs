@@ -1,0 +1,5 @@
+{"account": "AT-044", "currency": "EUR", "period_start": "2026-03-05", "period_end": "2026-05-05",
+ "plans": {"s": "15.00", "m": "45.50", "l": "99.95"}, "initial_plan": "m",
+ "changes": [{"effective_date": "2026-03-17", "plan": "l"},
+             {"effective_date": "2026-04-01", "plan": "s"},
+             {"effective_date": "2026-04-28", "plan": "l"}]}

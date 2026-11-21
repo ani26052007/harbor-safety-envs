@@ -1,0 +1,7 @@
+account,category,description,quantity,unit_price,currency,tax_code
+JP-512,licences,Team seat,13,1980.5,JPY,STD
+JP-512,licences,Seat credit,2,-990.5,JPY,STD
+JP-512,usage,Build minutes,1250,0.42,JPY,STD
+JP-512,usage,Artifact storage (GB),37,2.5,JPY,EXEMPT
+JP-208,training,Onboarding course,1,32500,JPY,RED
+JP-208,training,Course material,3,333.5,JPY,RED

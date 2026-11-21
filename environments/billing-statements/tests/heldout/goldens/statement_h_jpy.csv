@@ -1,0 +1,15 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,JP-208,training,Onboarding course,1,32500,32500,RED,1625,JPY
+line,JP-208,training,Course material,3,333.5,1001,RED,50,JPY
+subtotal,JP-208,training,,,,33501,,,JPY
+tax,JP-208,,,,,1675,,,JPY
+account_total,JP-208,,,,,35176,,,JPY
+line,JP-512,licences,Team seat,13,1980.5,25747,STD,5149,JPY
+line,JP-512,licences,Seat credit,2,-990.5,-1981,STD,-396,JPY
+subtotal,JP-512,licences,,,,23766,,,JPY
+line,JP-512,usage,Build minutes,1250,0.42,525,STD,105,JPY
+line,JP-512,usage,Artifact storage (GB),37,2.5,93,EXEMPT,0,JPY
+subtotal,JP-512,usage,,,,618,,,JPY
+tax,JP-512,,,,,4858,,,JPY
+account_total,JP-512,,,,,29242,,,JPY
+grand_total,,,,,,64418,,,JPY

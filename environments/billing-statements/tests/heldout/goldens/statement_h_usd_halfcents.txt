@@ -1,0 +1,18 @@
+STATEMENT (USD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account NOVA-300
+  network
+    Inter-region transfer (GB)         82.5        0.017         1.40  SALES        0.12
+    Dedicated link port                   1      310.465       310.47  EXEMPT       0.00
+    Port downtime credit                  1      -12.345       -12.35  EXEMPT       0.00
+    Subtotal network                                           299.52
+  storage
+    Archive storage (TB-month)          2.5         8.33        20.83  SALES        1.72
+    Snapshot storage (GB)                45       0.0389         1.75  SALES        0.14
+    Retrieval requests (thousands)        7       0.0035         0.02  SALES        0.00
+    Subtotal storage                                            22.60
+  Tax                                                            1.98
+  Total NOVA-300                                               324.10
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    324.10

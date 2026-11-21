@@ -1,0 +1,13 @@
+{
+  "account": "BETA-010",
+  "currency": "USD",
+  "period_start": "2025-04-01",
+  "period_end": "2025-07-01",
+  "plans": {"team": "120.00", "business": "300.00", "enterprise": "1250.00"},
+  "initial_plan": "team",
+  "changes": [
+    {"effective_date": "2025-04-20", "plan": "business"},
+    {"effective_date": "2025-05-31", "plan": "enterprise"},
+    {"effective_date": "2025-06-10", "plan": "team"}
+  ]
+}

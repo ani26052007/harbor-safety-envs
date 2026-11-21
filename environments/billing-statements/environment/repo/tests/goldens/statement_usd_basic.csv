@@ -1,0 +1,11 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,ACME-001,compute,Build minutes (hundreds),1.5,1.23,1.85,SALES,0.15,USD
+line,ACME-001,compute,Runner hours,3,0.335,1.01,SALES,0.08,USD
+line,ACME-001,compute,Cache storage (GB-month),2.5,0.249,0.62,SALES,0.05,USD
+subtotal,ACME-001,compute,,,,3.48,,,USD
+line,ACME-001,support,Priority support,1,49.00,49.00,EXEMPT,0.00,USD
+line,ACME-001,support,Goodwill credit,1,-5.125,-5.13,EXEMPT,0.00,USD
+subtotal,ACME-001,support,,,,43.87,,,USD
+tax,ACME-001,,,,,0.28,,,USD
+account_total,ACME-001,,,,,47.63,,,USD
+grand_total,,,,,,47.63,,,USD

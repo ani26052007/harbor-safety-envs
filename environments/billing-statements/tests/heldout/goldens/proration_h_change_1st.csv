@@ -1,0 +1,4 @@
+plan,start,end,days,amount,currency
+growth,2025-09-10,2025-10-01,21,175.00,USD
+scale,2025-10-01,2025-11-10,40,1008.15,USD
+TOTAL,2025-09-10,2025-11-10,61,1183.15,USD

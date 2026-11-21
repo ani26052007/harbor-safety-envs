@@ -1,0 +1,17 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,ORCA-120,consulting,Architecture review,1.5,180.00,270.00,EXEMPT,0.00,USD
+subtotal,ORCA-120,consulting,,,,270.00,,,USD
+line,ORCA-120,usage,Queries (millions),3.3,1.85,6.11,SALES,0.50,USD
+line,ORCA-120,usage,Queries (millions),0.7,1.85,1.30,SALES,0.11,USD
+line,ORCA-120,usage,Promotional credit,1,-0.005,-0.01,EXEMPT,0.00,USD
+subtotal,ORCA-120,usage,,,,7.40,,,USD
+tax,ORCA-120,,,,,0.61,,,USD
+account_total,ORCA-120,,,,,278.01,,,USD
+line,ZETA-900,addons,SSO add-on,1,15.125,15.13,SALES,1.25,USD
+subtotal,ZETA-900,addons,,,,15.13,,,USD
+line,ZETA-900,seats,Analyst seat,11,24.995,274.95,SALES,22.68,USD
+line,ZETA-900,seats,Seat credit (left mid-cycle),3,-8.335,-25.01,SALES,-2.06,USD
+subtotal,ZETA-900,seats,,,,249.94,,,USD
+tax,ZETA-900,,,,,21.87,,,USD
+account_total,ZETA-900,,,,,286.94,,,USD
+grand_total,,,,,,564.95,,,USD

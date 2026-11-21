@@ -1,0 +1,7 @@
+account,category,description,quantity,unit_price,currency,tax_code
+NL-501,hosting,Kubernetes nodes (hours),1488,0.0425,EUR,STD
+NL-501,hosting,Persistent volumes (GB),310,0.0115,EUR,STD
+NL-501,books,Operations handbook,4,18.625,EUR,RED
+NL-501,books,Handbook return,1,-18.625,EUR,RED
+AT-044,support,Premium support,1,99.995,EUR,STD
+AT-044,support,SLA credit,1,-4.995,EUR,STD

@@ -1,0 +1,17 @@
+STATEMENT (USD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account ACME-001
+  compute
+    Build minutes (hundreds)            1.5         1.23         1.85  SALES        0.15
+    Runner hours                          3        0.335         1.01  SALES        0.08
+    Cache storage (GB-month)            2.5        0.249         0.62  SALES        0.05
+    Subtotal compute                                             3.48
+  support
+    Priority support                      1        49.00        49.00  EXEMPT       0.00
+    Goodwill credit                       1       -5.125        -5.13  EXEMPT       0.00
+    Subtotal support                                            43.87
+  Tax                                                            0.28
+  Total ACME-001                                                47.63
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                     47.63

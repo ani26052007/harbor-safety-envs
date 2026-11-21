@@ -1,0 +1,16 @@
+STATEMENT (KWD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account KW-450
+  hosting
+    Dedicated server                      1       45.125       45.125  EXEMPT      0.000
+    Bandwidth (GB)                     1250       0.0023        2.875  EXEMPT      0.000
+    Subtotal hosting                                           48.000
+  licences
+    Database licence                      3       7.1235       21.371  STD         4.274
+    Licence credit                        1      -2.0005       -2.001  STD        -0.400
+    Subtotal licences                                          19.370
+  Tax                                                           3.874
+  Total KW-450                                                 71.244
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                    71.244

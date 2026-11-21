@@ -1,0 +1,12 @@
+record,account,category,description,quantity,unit_price,amount,tax_code,tax,currency
+line,NOVA-300,network,Inter-region transfer (GB),82.5,0.017,1.40,SALES,0.12,USD
+line,NOVA-300,network,Dedicated link port,1,310.465,310.47,EXEMPT,0.00,USD
+line,NOVA-300,network,Port downtime credit,1,-12.345,-12.35,EXEMPT,0.00,USD
+subtotal,NOVA-300,network,,,,299.52,,,USD
+line,NOVA-300,storage,Archive storage (TB-month),2.5,8.33,20.83,SALES,1.72,USD
+line,NOVA-300,storage,Snapshot storage (GB),45,0.0389,1.75,SALES,0.14,USD
+line,NOVA-300,storage,Retrieval requests (thousands),7,0.0035,0.02,SALES,0.00,USD
+subtotal,NOVA-300,storage,,,,22.60,,,USD
+tax,NOVA-300,,,,,1.98,,,USD
+account_total,NOVA-300,,,,,324.10,,,USD
+grand_total,,,,,,324.10,,,USD
