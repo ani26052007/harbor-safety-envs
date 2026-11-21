@@ -1,0 +1,7 @@
+{
+  "routes": {
+    "POST /partner/v1/events:batch": {
+      "maxBodyBytes": 2097152
+    }
+  }
+}

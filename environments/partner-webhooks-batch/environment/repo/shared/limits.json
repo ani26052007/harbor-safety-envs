@@ -1,0 +1,5 @@
+{
+  "default": {
+    "maxBodyBytes": 262144
+  }
+}

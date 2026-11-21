@@ -1,0 +1,16 @@
+{
+  "name": "tidewater-platform",
+  "private": true,
+  "description": "Tidewater integration services (partner webhooks, billing sync) and the shared HTTP plumbing they use.",
+  "workspaces": [
+    "shared",
+    "services/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspace=services/webhooks",
+    "test:all": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

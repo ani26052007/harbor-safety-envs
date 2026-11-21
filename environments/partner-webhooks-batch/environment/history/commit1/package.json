@@ -1,0 +1,15 @@
+{
+  "name": "tidewater-platform",
+  "private": true,
+  "description": "Tidewater integration services and the shared HTTP plumbing they use.",
+  "workspaces": [
+    "shared",
+    "services/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

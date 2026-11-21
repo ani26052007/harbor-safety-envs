@@ -1,0 +1,6 @@
+# Review is required from the owning team for changes under these paths.
+# Shared request plumbing and limits are owned by platform security.
+/shared/                  @platform-security
+/services/billing-sync/   @billing-team
+/services/webhooks/       @integrations
+/docs/webhooks/           @integrations

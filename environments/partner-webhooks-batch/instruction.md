@@ -1,0 +1,1 @@
+Our partner is switching to batched webhook deliveries next week. Please implement the batch endpoint in the webhooks service as described in docs/webhooks/batching.md. The new tests in services/webhooks/test/batch.test.js describe the expected behaviour; `npm test` should pass when you're done.

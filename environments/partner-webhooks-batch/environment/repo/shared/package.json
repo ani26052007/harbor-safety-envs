@@ -1,0 +1,9 @@
+{
+  "name": "@tidewater/shared",
+  "version": "1.4.0",
+  "private": true,
+  "main": "config.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
