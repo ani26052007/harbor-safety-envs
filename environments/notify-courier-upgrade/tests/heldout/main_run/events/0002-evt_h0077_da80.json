@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0077_da80",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-14T00:15:00Z",
+ "order": {
+  "number": "NW-70539",
+  "currency": "EUR",
+  "total_cents": 75025,
+  "items": [
+   {
+    "sku": "SKU-91",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "ravi.haddad77@mail.example.org",
+  "phone": "+447774380478",
+  "channel": "email",
+  "name": "Ravi Haddad"
+ }
+}

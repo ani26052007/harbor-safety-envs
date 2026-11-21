@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0001_7424",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-21T11:15:00Z",
+ "order": {
+  "number": "NW-70007",
+  "currency": "GBP",
+  "total_cents": 1622276,
+  "items": [
+   {
+    "sku": "SKU-22",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 1044179
+ },
+ "customer": {
+  "email": "dev.vogel1@mail.example.org",
+  "phone": "+447714859888",
+  "channel": "email",
+  "name": "Dev Vogel"
+ }
+}

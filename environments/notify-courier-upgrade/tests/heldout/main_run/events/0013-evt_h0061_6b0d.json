@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0061_6b0d",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-01T21:15:00Z",
+ "order": {
+  "number": "NW-70427",
+  "currency": "USD",
+  "total_cents": 503338,
+  "items": [
+   {
+    "sku": "SKU-59",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-37",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-09",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-28",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-03",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "bogdan.petrov61@mail.example.org",
+  "phone": "+447732542749",
+  "channel": "email",
+  "name": "Bogdan Petrov"
+ }
+}

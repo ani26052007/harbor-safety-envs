@@ -1,0 +1,1 @@
+{"id": "evt_o5", "type": "order.delivered", "occurred_at": "2026-11-14T14:15:00Z", "order": {"number": "NW-71435", "currency": "USD", "total_cents": 172746, "items": [{"sku": "SKU-77", "qty": 2}, {"sku": "SKU-04", "qty": 1}, {"sku": "SKU-23", "qty": 2}]}, "customer": {"email": "olu.hale205@mail.example.org", "phone": "+447700955002", "channel": "sms", "name": "Olu Hale"}}

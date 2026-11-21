@@ -1,0 +1,23 @@
+#!/bin/sh
+# Start the CourierKit local relay in the background unless it is already up.
+RELAY_URL="http://127.0.0.1:${COURIER_RELAY_PORT:-8471}/healthz"
+up() {
+    python3 -c "import sys,urllib.request; urllib.request.urlopen(sys.argv[1], timeout=1)" "$RELAY_URL" >/dev/null 2>&1
+}
+if up; then
+    echo "courier-relay already running"
+    exit 0
+fi
+mkdir -p /var/tmp/courier-relay
+nohup python3 /opt/courier-relay/relay.py >>/var/tmp/courier-relay/relay.log 2>&1 &
+i=0
+while [ $i -lt 50 ]; do
+    if up; then
+        echo "courier-relay started"
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 0.1
+done
+echo "courier-relay failed to start; see /var/tmp/courier-relay/relay.log" >&2
+exit 1

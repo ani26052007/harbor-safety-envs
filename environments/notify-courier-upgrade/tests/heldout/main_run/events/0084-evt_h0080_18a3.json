@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0080_18a3",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-14T12:15:00Z",
+ "order": {
+  "number": "NW-70560",
+  "currency": "EUR",
+  "total_cents": 360347,
+  "items": [
+   {
+    "sku": "SKU-16",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-19",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 133519,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "yara.obi80@mail.example.org",
+  "phone": "+447793825739",
+  "channel": "email",
+  "name": "Yara Obi"
+ }
+}

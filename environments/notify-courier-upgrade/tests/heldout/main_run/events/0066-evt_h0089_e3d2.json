@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0089_e3d2",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-15T01:15:00Z",
+ "order": {
+  "number": "NW-70623",
+  "currency": "GBP",
+  "total_cents": 238856,
+  "items": [
+   {
+    "sku": "SKU-19",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-98",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-18",
+    "qty": 3
+   }
+  ],
+  "carrier": "Evri",
+  "tracking_url": "https://track.example.com/4017284915"
+ },
+ "customer": {
+  "email": "sofia.petrov89@mail.example.org",
+  "phone": "+447743340025",
+  "channel": "email"
+ }
+}

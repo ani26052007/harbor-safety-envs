@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0030_f2d0",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-03T11:15:00Z",
+ "order": {
+  "number": "NW-70210",
+  "currency": "GBP",
+  "total_cents": 13160,
+  "items": [
+   {
+    "sku": "SKU-68",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-84",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-27",
+    "qty": 1
+   }
+  ],
+  "tracking_url": "https://track.example.com/1576705805"
+ },
+ "customer": {
+  "email": "kenji.iyer30@mail.example.org",
+  "phone": "+447763698460",
+  "channel": "sms",
+  "name": "Kenji Iyer"
+ }
+}

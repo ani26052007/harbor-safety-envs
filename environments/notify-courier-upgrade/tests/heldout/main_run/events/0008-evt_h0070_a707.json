@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0070_a707",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-19T06:15:00Z",
+ "order": {
+  "number": "NW-70490",
+  "currency": "GBP",
+  "total_cents": 2128683,
+  "items": [
+   {
+    "sku": "SKU-46",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.ortega70@mail.example.org",
+  "phone": "+447721498718",
+  "channel": "sms",
+  "name": "Kenji Ortega"
+ }
+}

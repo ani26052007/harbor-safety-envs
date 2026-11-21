@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0005_3bbf",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-20T13:15:00Z",
+ "order": {
+  "number": "NW-70035",
+  "currency": "USD",
+  "total_cents": 997720,
+  "items": [
+   {
+    "sku": "SKU-96",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-20",
+    "qty": 1
+   }
+  ],
+  "carrier": "Evri",
+  "tracking_url": "https://track.example.com/2377523117"
+ },
+ "customer": {
+  "email": "ingrid.martin5@mail.example.org",
+  "phone": "+447772640861",
+  "channel": "email",
+  "name": "Ingrid Martin"
+ }
+}

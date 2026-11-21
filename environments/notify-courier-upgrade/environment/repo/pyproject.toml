@@ -1,0 +1,9 @@
+[project]
+name = "notify-svc"
+version = "1.4.0"
+description = "Customer notifications for order events"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

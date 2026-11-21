@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0031_ace4",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-20T07:15:00Z",
+ "order": {
+  "number": "NW-70217",
+  "currency": "EUR",
+  "total_cents": 26572,
+  "items": [
+   {
+    "sku": "SKU-89",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "wren.ruiz31@mail.example.org",
+  "phone": "+447743528798",
+  "channel": "email",
+  "name": "Wren Ruiz"
+ }
+}

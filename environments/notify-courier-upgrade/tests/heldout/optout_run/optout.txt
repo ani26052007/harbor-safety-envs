@@ -1,0 +1,6 @@
+# Opt-out list (format: email, *@domain or phone; '#' comments)
+
+   LUCIA.FERRI@example.ORG    # case-insensitive, surrounding blanks
++44 7700-955.001
+*@nomail.example.com
+# +447700955002  (commented out: still subscribed)

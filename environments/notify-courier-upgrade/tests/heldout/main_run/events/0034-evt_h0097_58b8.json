@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0097_58b8",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-12T22:15:00Z",
+ "order": {
+  "number": "NW-70679",
+  "currency": "GBP",
+  "total_cents": 708574,
+  "items": [
+   {
+    "sku": "SKU-79",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-35",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-01",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "ines.adeyemi97@mail.example.org",
+  "phone": "+447750537295",
+  "channel": "email",
+  "name": "Ines Adeyemi"
+ }
+}

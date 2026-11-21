@@ -1,0 +1,8 @@
+# Customers who asked not to receive order notifications.
+# One email address, *@domain or phone number per line. Lines are
+# matched case-insensitively; spaces and dashes in phone numbers are ignored.
+
+maria.gomez@example.org
+J.Okafor@Example.com      # requested via support ticket 4471
++44 7700-900 456
+*@noreply.example.net

@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0067_26aa",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-10T14:15:00Z",
+ "order": {
+  "number": "NW-70469",
+  "currency": "GBP",
+  "total_cents": 566177,
+  "items": [
+   {
+    "sku": "SKU-57",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-37",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-16",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-09",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-75",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "ravi.berg67@mail.example.org",
+  "phone": "+447757061680",
+  "channel": "email",
+  "name": "Ravi Berg"
+ }
+}

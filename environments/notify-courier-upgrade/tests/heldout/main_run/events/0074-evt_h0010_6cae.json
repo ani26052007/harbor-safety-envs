@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0010_6cae",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-21T03:15:00Z",
+ "order": {
+  "number": "NW-70070",
+  "currency": "EUR",
+  "total_cents": 2358765,
+  "items": [
+   {
+    "sku": "SKU-30",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-78",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-63",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-27",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-06",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "ingrid.rahman10@mail.example.org",
+  "phone": "+447740607681",
+  "channel": "email",
+  "name": "Ingrid Rahman"
+ }
+}

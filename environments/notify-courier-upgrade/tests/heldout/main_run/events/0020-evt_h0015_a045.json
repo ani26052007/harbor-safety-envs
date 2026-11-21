@@ -1,0 +1,32 @@
+{
+ "id": "evt_h0015_a045",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-19T08:15:00Z",
+ "order": {
+  "number": "NW-70105",
+  "currency": "EUR",
+  "total_cents": 1640217,
+  "items": [
+   {
+    "sku": "SKU-89",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-03",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-06",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 515114,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "dev.karimi15@mail.example.org",
+  "phone": "+447786507797",
+  "channel": "email",
+  "name": "Dev Karimi"
+ }
+}

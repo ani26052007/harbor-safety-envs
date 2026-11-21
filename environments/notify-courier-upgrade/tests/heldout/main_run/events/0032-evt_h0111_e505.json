@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0111_e505",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-04T15:15:00Z",
+ "order": {
+  "number": "NW-70777",
+  "currency": "GBP",
+  "total_cents": 714152,
+  "items": [
+   {
+    "sku": "SKU-26",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-80",
+    "qty": 3
+   }
+  ],
+  "carrier": "Royal Mail"
+ },
+ "customer": {
+  "email": "no-such-user@bounce.invalid",
+  "phone": "+447741351365",
+  "channel": "email",
+  "name": "Bogdan Fraser"
+ }
+}

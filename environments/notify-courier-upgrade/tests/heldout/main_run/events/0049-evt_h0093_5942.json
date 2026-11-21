@@ -1,0 +1,29 @@
+{
+ "id": "evt_h0093_5942",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-15T17:15:00Z",
+ "order": {
+  "number": "NW-70651",
+  "currency": "EUR",
+  "total_cents": 477868,
+  "items": [
+   {
+    "sku": "SKU-15",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-23",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-98",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.ruiz93@mail.example.org",
+  "phone": "+447797548575",
+  "channel": "email"
+ }
+}

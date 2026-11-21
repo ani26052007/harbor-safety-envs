@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0034_48d3",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-08T17:15:00Z",
+ "order": {
+  "number": "NW-70238",
+  "currency": "GBP",
+  "total_cents": 1272852,
+  "items": [
+   {
+    "sku": "SKU-28",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-89",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 498443
+ },
+ "customer": {
+  "email": "emeka.karimi34@mail.example.org",
+  "phone": "+447790053819",
+  "channel": "sms",
+  "name": "Emeka Karimi"
+ }
+}

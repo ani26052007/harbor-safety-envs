@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0036_4af5",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-15T21:15:00Z",
+ "order": {
+  "number": "NW-70252",
+  "currency": "EUR",
+  "total_cents": 2205710,
+  "items": [
+   {
+    "sku": "SKU-19",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-50",
+    "qty": 3
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/4714153510"
+ },
+ "customer": {
+  "email": "bogdan.martin36@mail.example.org",
+  "phone": "+447733323765",
+  "channel": "email",
+  "name": "Bogdan Martin"
+ }
+}

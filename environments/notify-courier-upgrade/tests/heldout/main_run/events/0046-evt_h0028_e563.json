@@ -1,0 +1,40 @@
+{
+ "id": "evt_h0028_e563",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-11T15:15:00Z",
+ "order": {
+  "number": "NW-70196",
+  "currency": "USD",
+  "total_cents": 1012453,
+  "items": [
+   {
+    "sku": "SKU-12",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-59",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-81",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-24",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-26",
+    "qty": 3
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/6266190227"
+ },
+ "customer": {
+  "email": "yara.iyer28@mail.example.org",
+  "phone": "+447748045131",
+  "channel": "email",
+  "name": "Yara Iyer"
+ }
+}

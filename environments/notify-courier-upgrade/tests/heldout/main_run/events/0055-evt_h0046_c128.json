@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0046_c128",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-16T06:15:00Z",
+ "order": {
+  "number": "NW-70322",
+  "currency": "GBP",
+  "total_cents": 624179,
+  "items": [
+   {
+    "sku": "SKU-92",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-49",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-55",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-38",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-69",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "aisha.hale46@mail.example.org",
+  "phone": "+447788239328",
+  "channel": "email",
+  "name": "Aisha Hale"
+ }
+}

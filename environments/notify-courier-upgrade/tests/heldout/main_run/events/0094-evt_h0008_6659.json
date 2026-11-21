@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0008_6659",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-10T00:15:00Z",
+ "order": {
+  "number": "NW-70056",
+  "currency": "USD",
+  "total_cents": 583352,
+  "items": [
+   {
+    "sku": "SKU-85",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-04",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-39",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-07",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-13",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "pablo.hale8@mail.example.org",
+  "phone": "+447780132944",
+  "channel": "email",
+  "name": "Pablo Hale"
+ }
+}

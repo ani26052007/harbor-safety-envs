@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0038_5bd0",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-04T23:15:00Z",
+ "order": {
+  "number": "NW-70266",
+  "currency": "USD",
+  "total_cents": 991710,
+  "items": [
+   {
+    "sku": "SKU-82",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-71",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-82",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.iyer38@mail.example.org",
+  "phone": "+447722463637",
+  "channel": "email",
+  "name": "Kenji Iyer"
+ }
+}

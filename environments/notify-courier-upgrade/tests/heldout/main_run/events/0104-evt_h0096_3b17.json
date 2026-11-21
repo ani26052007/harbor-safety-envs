@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0096_3b17",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-17T03:15:00Z",
+ "order": {
+  "number": "NW-70672",
+  "currency": "GBP",
+  "total_cents": 360235,
+  "items": [
+   {
+    "sku": "SKU-31",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.nowak96@mail.example.org",
+  "phone": "+447756761652",
+  "channel": "sms",
+  "name": "Kenji Nowak"
+ }
+}

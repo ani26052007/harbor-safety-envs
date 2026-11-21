@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0059_1b89",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-14T05:15:00Z",
+ "order": {
+  "number": "NW-70413",
+  "currency": "GBP",
+  "total_cents": 1701365,
+  "items": [
+   {
+    "sku": "SKU-75",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-18",
+    "qty": 3
+   }
+  ],
+  "carrier": "DPD"
+ },
+ "customer": {
+  "email": "chloe.haddad59@mail.example.org",
+  "phone": "+447757365295",
+  "channel": "email",
+  "name": "Chloe Haddad"
+ }
+}

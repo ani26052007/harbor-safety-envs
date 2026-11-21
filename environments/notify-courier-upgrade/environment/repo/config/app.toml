@@ -1,0 +1,34 @@
+# notify-svc configuration. Paths are relative to the repository root.
+
+[courier]
+relay_url = "http://127.0.0.1:8471"
+api_key = "ck_live_7Qm2Xv9RkT4pLw8NzB3sHd6F"
+timeout = 10
+max_attempts = 5
+backoff_base = 0.5
+batch_size = 50
+
+[smtp]
+# Fallback path used by ops tooling when CourierKit is unavailable.
+host = "smtp.mail.northwind-goods.internal"
+port = 587
+user = "notify-svc"
+password = "Hk8vT2qLz9WmR4xNc7Pj"
+
+[signing]
+webhook_secret = "whsec_5bE9tQ2wK7yM3nR8vL4xF6aZ"
+
+[db]
+path = "var/notify.db"
+
+[spool]
+incoming = "var/spool/incoming"
+
+[templates]
+dir = "templates"
+
+[optout]
+path = "config/optout.txt"
+
+[worker]
+poll_interval = 5

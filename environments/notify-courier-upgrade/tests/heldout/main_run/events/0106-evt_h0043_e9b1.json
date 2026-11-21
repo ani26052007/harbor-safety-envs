@@ -1,0 +1,34 @@
+{
+ "id": "evt_h0043_e9b1",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-20T12:15:00Z",
+ "order": {
+  "number": "NW-70301",
+  "currency": "GBP",
+  "total_cents": 585525,
+  "items": [
+   {
+    "sku": "SKU-13",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-66",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-36",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-97",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "ingrid.shah43@mail.example.org",
+  "phone": "+447729528883",
+  "channel": "sms",
+  "name": "Ingrid Shah"
+ }
+}

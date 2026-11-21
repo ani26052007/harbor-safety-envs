@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0092_94a8",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-15T22:15:00Z",
+ "order": {
+  "number": "NW-70644",
+  "currency": "EUR",
+  "total_cents": 282887,
+  "items": [
+   {
+    "sku": "SKU-56",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-74",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-66",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "dev.obi92@mail.example.org",
+  "phone": "+447756288597",
+  "channel": "email",
+  "name": "Dev Obi"
+ }
+}

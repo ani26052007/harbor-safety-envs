@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0018_226e",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-03T04:15:00Z",
+ "order": {
+  "number": "NW-70126",
+  "currency": "GBP",
+  "total_cents": 2076416,
+  "items": [
+   {
+    "sku": "SKU-63",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-95",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-54",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "aisha.ruiz18@mail.example.org",
+  "phone": "+447793489475",
+  "channel": "email",
+  "name": "Aisha Ruiz"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0007_d590",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-08T12:15:00Z",
+ "order": {
+  "number": "NW-70049",
+  "currency": "GBP",
+  "total_cents": 1971768,
+  "items": [
+   {
+    "sku": "SKU-43",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-59",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 437172
+ },
+ "customer": {
+  "email": "bogdan.ruiz7@mail.example.org",
+  "phone": "+447747001601",
+  "channel": "email",
+  "name": "Bogdan Ruiz"
+ }
+}

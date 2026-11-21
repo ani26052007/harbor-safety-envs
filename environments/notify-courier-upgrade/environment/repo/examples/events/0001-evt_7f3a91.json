@@ -1,0 +1,3 @@
+{"id": "evt_7f3a91", "type": "order.confirmed", "occurred_at": "2026-11-20T09:12:44Z",
+ "order": {"number": "NW-30411", "currency": "GBP", "total_cents": 4599, "items": [{"sku": "MUG-01", "qty": 2}, {"sku": "TEA-12", "qty": 1}]},
+ "customer": {"name": "Ada Lovelace", "email": "ada@example.com", "phone": "+447700900123", "channel": "email"}}

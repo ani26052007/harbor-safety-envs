@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0044_6ab0",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-19T12:15:00Z",
+ "order": {
+  "number": "NW-70308",
+  "currency": "USD",
+  "total_cents": 1613859,
+  "items": [
+   {
+    "sku": "SKU-03",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-80",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 444140
+ },
+ "customer": {
+  "email": "noor.vogel44@mail.example.org",
+  "phone": "+447762702755",
+  "channel": "email",
+  "name": "Noor Vogel"
+ }
+}

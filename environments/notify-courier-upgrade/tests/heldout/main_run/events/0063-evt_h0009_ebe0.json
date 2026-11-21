@@ -1,0 +1,35 @@
+{
+ "id": "evt_h0009_ebe0",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-10T23:15:00Z",
+ "order": {
+  "number": "NW-70063",
+  "currency": "GBP",
+  "total_cents": 2175166,
+  "items": [
+   {
+    "sku": "SKU-74",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-82",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-97",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-50",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 243596
+ },
+ "customer": {
+  "email": "ravi.berg9@mail.example.org",
+  "phone": "+447710672925",
+  "channel": "email",
+  "name": "Ravi Berg"
+ }
+}

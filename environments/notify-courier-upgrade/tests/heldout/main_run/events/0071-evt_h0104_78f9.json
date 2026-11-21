@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0104_78f9",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-10T22:15:00Z",
+ "order": {
+  "number": "NW-70728",
+  "currency": "GBP",
+  "total_cents": 2109451,
+  "items": [
+   {
+    "sku": "SKU-57",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-48",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 475927,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "KAI.NAKAMURA@mail.example.org",
+  "phone": "+447752840193",
+  "channel": "email",
+  "name": "Kenji Duarte"
+ }
+}

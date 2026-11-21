@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0045_43d3",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-17T04:15:00Z",
+ "order": {
+  "number": "NW-70315",
+  "currency": "GBP",
+  "total_cents": 1612324,
+  "items": [
+   {
+    "sku": "SKU-77",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 467000
+ },
+ "customer": {
+  "email": "ingrid.martin45@mail.example.org",
+  "phone": "+447711064893",
+  "channel": "email"
+ }
+}

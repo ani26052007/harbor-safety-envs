@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0023_1340",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-17T23:15:00Z",
+ "order": {
+  "number": "NW-70161",
+  "currency": "GBP",
+  "total_cents": 39944,
+  "items": [
+   {
+    "sku": "SKU-03",
+    "qty": 2
+   }
+  ],
+  "carrier": "UPS"
+ },
+ "customer": {
+  "email": "wren.ruiz23@mail.example.org",
+  "phone": "+447726373291",
+  "channel": "email",
+  "name": "Wren Ruiz"
+ }
+}

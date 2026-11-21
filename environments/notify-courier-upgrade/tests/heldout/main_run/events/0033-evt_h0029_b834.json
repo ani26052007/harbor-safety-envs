@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0029_b834",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-13T09:15:00Z",
+ "order": {
+  "number": "NW-70203",
+  "currency": "GBP",
+  "total_cents": 466478,
+  "items": [
+   {
+    "sku": "SKU-95",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-41",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-22",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "yara.ruiz29@mail.example.org",
+  "phone": "+447769474365",
+  "channel": "email",
+  "name": "Yara Ruiz"
+ }
+}

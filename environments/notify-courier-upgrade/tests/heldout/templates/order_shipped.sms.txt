@@ -1,0 +1,1 @@
+Northwind: order {{ order.number }} has shipped{% if order.tracking_url %}. Track: {{ order.tracking_url }}{% endif %}

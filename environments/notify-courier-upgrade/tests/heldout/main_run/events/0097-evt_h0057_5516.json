@@ -1,0 +1,35 @@
+{
+ "id": "evt_h0057_5516",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-01T20:15:00Z",
+ "order": {
+  "number": "NW-70399",
+  "currency": "GBP",
+  "total_cents": 2261959,
+  "items": [
+   {
+    "sku": "SKU-82",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-73",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-94",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-65",
+    "qty": 3
+   }
+  ],
+  "carrier": "UPS"
+ },
+ "customer": {
+  "email": "tomasz.haddad57@mail.example.org",
+  "phone": "+447799772127",
+  "channel": "sms",
+  "name": "Tomasz Haddad"
+ }
+}

@@ -1,0 +1,652 @@
+{
+ "duplicate_of": "evt_h0051_f62d",
+ "events": {
+  "evt_h0001_7424": {
+   "body": "Subject: Refund for order NW-70007\n\nHi Dev,\n\nWe have refunded GBP 10,441.79 for order NW-70007.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.vogel1@mail.example.org"
+  },
+  "evt_h0002_6c90": {
+   "body": "Subject: Refund for order NW-70014\n\nHi Dev,\n\nWe have refunded GBP 12,220.25 for order NW-70014.\n\nReason: Order cancelled\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.iyer2@mail.example.org"
+  },
+  "evt_h0003_e6ae": {
+   "body": "Subject: Refund for order NW-70021\n\nHi Freya,\n\nWe have refunded GBP 6,024.28 for order NW-70021.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "freya.duarte3@mail.example.org"
+  },
+  "evt_h0004_9003": {
+   "body": "Subject: Order NW-70028 is on its way\n\nHi Bogdan,\n\nGood news: your order NW-70028 has shipped with Evri.\n\nTrack your parcel: https://track.example.com/2808424362\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.costa4@mail.example.org"
+  },
+  "evt_h0005_3bbf": {
+   "body": "Subject: Order NW-70035 is on its way\n\nHi Ingrid,\n\nGood news: your order NW-70035 has shipped with Evri.\n\nTrack your parcel: https://track.example.com/2377523117\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ingrid.martin5@mail.example.org"
+  },
+  "evt_h0006_d0a0": {
+   "body": "Northwind: order NW-70042 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447762213505"
+  },
+  "evt_h0007_d590": {
+   "body": "Subject: Refund for order NW-70049\n\nHi Bogdan,\n\nWe have refunded GBP 4,371.72 for order NW-70049.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.ruiz7@mail.example.org"
+  },
+  "evt_h0008_6659": {
+   "body": "Subject: Order NW-70056 confirmed\n\nHi Pablo,\n\nThanks for your order NW-70056. We have received it and will let you know as soon as it ships.\n\nItems: 5\nTotal: USD 5,833.52\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "pablo.hale8@mail.example.org"
+  },
+  "evt_h0009_ebe0": {
+   "body": "Subject: Refund for order NW-70063\n\nHi Ravi,\n\nWe have refunded GBP 2,435.96 for order NW-70063.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.berg9@mail.example.org"
+  },
+  "evt_h0010_6cae": {
+   "body": "Subject: Order NW-70070 confirmed\n\nHi Ingrid,\n\nThanks for your order NW-70070. We have received it and will let you know as soon as it ships.\n\nItems: 5\nTotal: EUR 23,587.65\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ingrid.rahman10@mail.example.org"
+  },
+  "evt_h0011_72d4": {
+   "body": "Northwind: USD 238.08 refunded for order NW-70077.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447798662749"
+  },
+  "evt_h0012_ee06": {
+   "body": "Subject: Order NW-70084 is on its way\n\nHi there,\n\nGood news: your order NW-70084 has shipped with Royal Mail.\n\nTrack your parcel: https://track.example.com/4075906538\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "pablo.ruiz12@mail.example.org"
+  },
+  "evt_h0013_e5f0": {
+   "body": "Northwind: order NW-70091 confirmed (GBP 8,106.54). We'll text you when it ships.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447756951670"
+  },
+  "evt_h0014_4497": {
+   "body": "Subject: Refund for order NW-70098\n\nHi Tomasz,\n\nWe have refunded EUR 4,845.69 for order NW-70098.\n\nReason: Item arrived damaged\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "tomasz.adeyemi14@mail.example.org"
+  },
+  "evt_h0015_a045": {
+   "body": "Subject: Refund for order NW-70105\n\nHi Dev,\n\nWe have refunded EUR 5,151.14 for order NW-70105.\n\nReason: Order cancelled\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.karimi15@mail.example.org"
+  },
+  "evt_h0016_77f7": {
+   "body": "Subject: Order NW-70112 is on its way\n\nHi Aisha,\n\nGood news: your order NW-70112 has shipped with Evri.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "aisha.hale16@mail.example.org"
+  },
+  "evt_h0017_b5c1": {
+   "body": "Subject: Order NW-70119 delivered\n\nHi Ravi,\n\nYour order NW-70119 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.shah17@mail.example.org"
+  },
+  "evt_h0018_226e": {
+   "body": "Subject: Order NW-70126 delivered\n\nHi Aisha,\n\nYour order NW-70126 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "aisha.ruiz18@mail.example.org"
+  },
+  "evt_h0019_52c3": {
+   "body": "Subject: Order NW-70133 is on its way\n\nHi Pablo,\n\nGood news: your order NW-70133 has shipped with Evri.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "pablo.obi19@mail.example.org"
+  },
+  "evt_h0020_340a": {
+   "body": "Northwind: EUR 6,055.77 refunded for order NW-70140.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447782573981"
+  },
+  "evt_h0021_e4d3": {
+   "body": "Subject: Order NW-70147 delivered\n\nHi Freya,\n\nYour order NW-70147 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "freya.obi21@mail.example.org"
+  },
+  "evt_h0022_a9f8": {
+   "body": "Subject: Refund for order NW-70154\n\nHi Ines,\n\nWe have refunded GBP 166.44 for order NW-70154.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ines.duarte22@mail.example.org"
+  },
+  "evt_h0023_1340": {
+   "body": "Subject: Order NW-70161 is on its way\n\nHi Wren,\n\nGood news: your order NW-70161 has shipped with UPS.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "wren.ruiz23@mail.example.org"
+  },
+  "evt_h0024_2360": {
+   "body": "Subject: Order NW-70168 is on its way\n\nHi Lena,\n\nGood news: your order NW-70168 has shipped with Royal Mail.\n\nTrack your parcel: https://track.example.com/1932130206\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "lena.tanaka24@mail.example.org"
+  },
+  "evt_h0025_22c0": {
+   "body": "Subject: Order NW-70175 confirmed\n\nHi Tomasz,\n\nThanks for your order NW-70175. We have received it and will let you know as soon as it ships.\n\nItems: 5\nTotal: GBP 21,457.38\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "tomasz.karimi25@mail.example.org"
+  },
+  "evt_h0026_e1d2": {
+   "body": "Northwind: order NW-70182 has shipped. Track: https://track.example.com/4690689173\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447720897801"
+  },
+  "evt_h0027_d29c": {
+   "body": "Subject: Order NW-70189 delivered\n\nHi Olu,\n\nYour order NW-70189 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "olu.ruiz27@mail.example.org"
+  },
+  "evt_h0028_e563": {
+   "body": "Subject: Order NW-70196 is on its way\n\nHi Yara,\n\nGood news: your order NW-70196 has shipped with Royal Mail.\n\nTrack your parcel: https://track.example.com/6266190227\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.iyer28@mail.example.org"
+  },
+  "evt_h0029_b834": {
+   "body": "Subject: Order NW-70203 confirmed\n\nHi Yara,\n\nThanks for your order NW-70203. We have received it and will let you know as soon as it ships.\n\nItems: 3\nTotal: GBP 4,664.78\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.ruiz29@mail.example.org"
+  },
+  "evt_h0030_f2d0": {
+   "body": "Northwind: order NW-70210 has shipped. Track: https://track.example.com/1576705805\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447763698460"
+  },
+  "evt_h0031_ace4": {
+   "body": "Subject: Order NW-70217 confirmed\n\nHi Wren,\n\nThanks for your order NW-70217. We have received it and will let you know as soon as it ships.\n\nItems: 1\nTotal: EUR 265.72\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "wren.ruiz31@mail.example.org"
+  },
+  "evt_h0032_9339": {
+   "body": "Subject: Refund for order NW-70224\n\nHi Mateo,\n\nWe have refunded EUR 289.77 for order NW-70224.\n\nReason: Order cancelled\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "mateo.lindqvist32@mail.example.org"
+  },
+  "evt_h0033_28a9": {
+   "body": "Subject: Refund for order NW-70231\n\nHi Olu,\n\nWe have refunded USD 12,720.16 for order NW-70231.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "olu.haddad33@mail.example.org"
+  },
+  "evt_h0034_48d3": {
+   "body": "Northwind: GBP 4,984.43 refunded for order NW-70238.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447790053819"
+  },
+  "evt_h0035_5fb3": {
+   "body": "Subject: Order NW-70245 delivered\n\nHi Kenji,\n\nYour order NW-70245 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.ruiz35@mail.example.org"
+  },
+  "evt_h0036_4af5": {
+   "body": "Subject: Order NW-70252 is on its way\n\nHi Bogdan,\n\nGood news: your order NW-70252 has shipped with Royal Mail.\n\nTrack your parcel: https://track.example.com/4714153510\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.martin36@mail.example.org"
+  },
+  "evt_h0037_c7fa": {
+   "body": "Northwind: order NW-70259 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447795052559"
+  },
+  "evt_h0038_5bd0": {
+   "body": "Subject: Order NW-70266 confirmed\n\nHi Kenji,\n\nThanks for your order NW-70266. We have received it and will let you know as soon as it ships.\n\nItems: 3\nTotal: USD 9,917.10\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.iyer38@mail.example.org"
+  },
+  "evt_h0039_96d4": {
+   "body": "Subject: Order NW-70273 confirmed\n\nHi Chloe,\n\nThanks for your order NW-70273. We have received it and will let you know as soon as it ships.\n\nItems: 1\nTotal: GBP 24,311.61\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "chloe.adeyemi39@mail.example.org"
+  },
+  "evt_h0040_c113": {
+   "body": "Northwind: order NW-70280 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447798216562"
+  },
+  "evt_h0041_fee4": {
+   "body": "Northwind: order NW-70287 has shipped\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447770559781"
+  },
+  "evt_h0042_3897": {
+   "body": "Subject: Refund for order NW-70294\n\nHi Ines,\n\nWe have refunded USD 764.20 for order NW-70294.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ines.iyer42@mail.example.org"
+  },
+  "evt_h0043_e9b1": {
+   "body": "Northwind: order NW-70301 confirmed (GBP 5,855.25). We'll text you when it ships.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447729528883"
+  },
+  "evt_h0044_6ab0": {
+   "body": "Subject: Refund for order NW-70308\n\nHi Noor,\n\nWe have refunded USD 4,441.40 for order NW-70308.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "noor.vogel44@mail.example.org"
+  },
+  "evt_h0045_43d3": {
+   "body": "Subject: Refund for order NW-70315\n\nHi there,\n\nWe have refunded GBP 4,670.00 for order NW-70315.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ingrid.martin45@mail.example.org"
+  },
+  "evt_h0046_c128": {
+   "body": "Subject: Order NW-70322 delivered\n\nHi Aisha,\n\nYour order NW-70322 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "aisha.hale46@mail.example.org"
+  },
+  "evt_h0047_ecf7": {
+   "body": "Subject: Refund for order NW-70329\n\nHi Freya,\n\nWe have refunded USD 800.98 for order NW-70329.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "freya.ruiz47@mail.example.org"
+  },
+  "evt_h0048_384f": {
+   "body": "Subject: Order NW-70336 is on its way\n\nHi Tomasz,\n\nGood news: your order NW-70336 has shipped with Evri.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "tomasz.petrov48@mail.example.org"
+  },
+  "evt_h0049_8dfb": {
+   "body": "Northwind: EUR 10,917.03 refunded for order NW-70343.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447733022613"
+  },
+  "evt_h0050_c507": {
+   "body": "Northwind: order NW-70350 has shipped\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447790696231"
+  },
+  "evt_h0051_f62d": {
+   "body": "Subject: Order NW-70357 is on its way\n\nHi Dev,\n\nGood news: your order NW-70357 has shipped with Evri.\n\nTrack your parcel: https://track.example.com/9959960663\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.lindqvist51@mail.example.org"
+  },
+  "evt_h0052_1588": {
+   "body": "Subject: Order NW-70364 is on its way\n\nHi Dev,\n\nGood news: your order NW-70364 has shipped with Royal Mail.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.fraser52@mail.example.org"
+  },
+  "evt_h0053_a285": {
+   "body": "Subject: Order NW-70371 delivered\n\nHi there,\n\nYour order NW-70371 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "aisha.martin53@mail.example.org"
+  },
+  "evt_h0054_3d43": {
+   "body": "Northwind: order NW-70378 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447770478518"
+  },
+  "evt_h0055_ad40": {
+   "body": "Northwind: order NW-70385 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447777909005"
+  },
+  "evt_h0056_722f": {
+   "body": "Subject: Order NW-70392 is on its way\n\nHi Yara,\n\nGood news: your order NW-70392 has shipped with Evri.\n\nTrack your parcel: https://track.example.com/1197673945\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.obi56@mail.example.org"
+  },
+  "evt_h0057_5516": {
+   "body": "Northwind: order NW-70399 has shipped\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447799772127"
+  },
+  "evt_h0058_0a4c": {
+   "body": "Northwind: order NW-70406 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447731020935"
+  },
+  "evt_h0059_1b89": {
+   "body": "Subject: Order NW-70413 is on its way\n\nHi Chloe,\n\nGood news: your order NW-70413 has shipped with DPD.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "chloe.haddad59@mail.example.org"
+  },
+  "evt_h0060_7711": {
+   "body": "Subject: Order NW-70420 is on its way\n\nHi Yara,\n\nGood news: your order NW-70420 has shipped with UPS.\n\nTrack your parcel: https://track.example.com/6644202462\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.petrov60@mail.example.org"
+  },
+  "evt_h0061_6b0d": {
+   "body": "Subject: Order NW-70427 delivered\n\nHi Bogdan,\n\nYour order NW-70427 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.petrov61@mail.example.org"
+  },
+  "evt_h0062_756e": {
+   "body": "Subject: Refund for order NW-70434\n\nHi Chloe,\n\nWe have refunded USD 633.99 for order NW-70434.\n\nReason: Item arrived damaged\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "chloe.costa62@mail.example.org"
+  },
+  "evt_h0063_ffc5": {
+   "body": "Subject: Order NW-70441 is on its way\n\nHi there,\n\nGood news: your order NW-70441 has shipped with DPD.\n\nTrack your parcel: https://track.example.com/3725943733\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.costa63@mail.example.org"
+  },
+  "evt_h0064_e084": {
+   "body": "Subject: Refund for order NW-70448\n\nHi Kenji,\n\nWe have refunded GBP 2,972.07 for order NW-70448.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.fraser64@mail.example.org"
+  },
+  "evt_h0065_6d5b": {
+   "body": "Subject: Order NW-70455 is on its way\n\nHi Noor,\n\nGood news: your order NW-70455 has shipped with our courier.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "noor.vogel65@mail.example.org"
+  },
+  "evt_h0066_5a8f": {
+   "body": "Subject: Refund for order NW-70462\n\nHi there,\n\nWe have refunded EUR 5,488.75 for order NW-70462.\n\nReason: Order cancelled\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ines.obi66@mail.example.org"
+  },
+  "evt_h0067_26aa": {
+   "body": "Subject: Order NW-70469 delivered\n\nHi Ravi,\n\nYour order NW-70469 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.berg67@mail.example.org"
+  },
+  "evt_h0068_56f6": {
+   "body": "Subject: Order NW-70476 delivered\n\nHi Hamish,\n\nYour order NW-70476 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "hamish.haddad68@mail.example.org"
+  },
+  "evt_h0069_f924": {
+   "body": "Northwind: EUR 568.01 refunded for order NW-70483.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447798360476"
+  },
+  "evt_h0070_a707": {
+   "body": "Northwind: order NW-70490 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447721498718"
+  },
+  "evt_h0071_9bac": {
+   "body": "Subject: Order NW-70497 confirmed\n\nHi Sofia,\n\nThanks for your order NW-70497. We have received it and will let you know as soon as it ships.\n\nItems: 1\nTotal: GBP 13,503.17\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "sofia.nowak71@mail.example.org"
+  },
+  "evt_h0072_7f8b": {
+   "body": "Subject: Refund for order NW-70504\n\nHi Sofia,\n\nWe have refunded USD 5,582.07 for order NW-70504.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "sofia.adeyemi72@mail.example.org"
+  },
+  "evt_h0073_75d8": {
+   "body": "Subject: Order NW-70511 is on its way\n\nHi there,\n\nGood news: your order NW-70511 has shipped with our courier.\n\nTrack your parcel: https://track.example.com/5864603503\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "sofia.nowak73@mail.example.org"
+  },
+  "evt_h0074_9dff": {
+   "body": "Subject: Refund for order NW-70518\n\nHi Kenji,\n\nWe have refunded EUR 1,998.46 for order NW-70518.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.adeyemi74@mail.example.org"
+  },
+  "evt_h0075_85a5": {
+   "body": "Subject: Order NW-70525 delivered\n\nHi Freya,\n\nYour order NW-70525 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "freya.obi75@mail.example.org"
+  },
+  "evt_h0076_9dd0": {
+   "body": "Subject: Refund for order NW-70532\n\nHi Yara,\n\nWe have refunded GBP 15,399.25 for order NW-70532.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.adeyemi76@mail.example.org"
+  },
+  "evt_h0077_da80": {
+   "body": "Subject: Order NW-70539 delivered\n\nHi Ravi,\n\nYour order NW-70539 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.haddad77@mail.example.org"
+  },
+  "evt_h0078_4e01": {
+   "body": "Subject: Refund for order NW-70546\n\nHi Hamish,\n\nWe have refunded GBP 22,979.05 for order NW-70546.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "hamish.lindqvist78@mail.example.org"
+  },
+  "evt_h0079_e49d": {
+   "body": "Subject: Order NW-70553 is on its way\n\nHi Bogdan,\n\nGood news: your order NW-70553 has shipped with Royal Mail.\n\nTrack your parcel: https://track.example.com/3193207337\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.petrov79@mail.example.org"
+  },
+  "evt_h0080_18a3": {
+   "body": "Subject: Refund for order NW-70560\n\nHi Yara,\n\nWe have refunded EUR 1,335.19 for order NW-70560.\n\nReason: Order cancelled\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "yara.obi80@mail.example.org"
+  },
+  "evt_h0081_6333": {
+   "body": "Subject: Refund for order NW-70567\n\nHi Noor,\n\nWe have refunded GBP 1,977.55 for order NW-70567.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "noor.petrov81@mail.example.org"
+  },
+  "evt_h0082_f57b": {
+   "body": "Northwind: order NW-70574 has shipped. Track: https://track.example.com/5176750770\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447721791654"
+  },
+  "evt_h0083_dfea": {
+   "body": "Northwind: order NW-70581 confirmed (EUR 21,291.64). We'll text you when it ships.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447724141358"
+  },
+  "evt_h0084_a4f7": {
+   "body": "Subject: Order NW-70588 is on its way\n\nHi Bogdan,\n\nGood news: your order NW-70588 has shipped with DPD.\n\nTrack your parcel: https://track.example.com/4222546099\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.lindqvist84@mail.example.org"
+  },
+  "evt_h0085_720a": {
+   "body": "Subject: Refund for order NW-70595\n\nHi Bogdan,\n\nWe have refunded EUR 1,364.64 for order NW-70595.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "bogdan.rahman85@mail.example.org"
+  },
+  "evt_h0086_be24": {
+   "body": "Subject: Order NW-70602 delivered\n\nHi Ravi,\n\nYour order NW-70602 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ravi.vogel86@mail.example.org"
+  },
+  "evt_h0087_770e": {
+   "body": "Northwind: order NW-70609 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447746713959"
+  },
+  "evt_h0088_6e27": {
+   "body": "Subject: Order NW-70616 delivered\n\nHi there,\n\nYour order NW-70616 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.karimi88@mail.example.org"
+  },
+  "evt_h0089_e3d2": {
+   "body": "Subject: Order NW-70623 is on its way\n\nHi there,\n\nGood news: your order NW-70623 has shipped with Evri.\n\nTrack your parcel: https://track.example.com/4017284915\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "sofia.petrov89@mail.example.org"
+  },
+  "evt_h0090_ab8a": {
+   "body": "Subject: Order NW-70630 is on its way\n\nHi Emeka,\n\nGood news: your order NW-70630 has shipped with Royal Mail.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "emeka.lindqvist90@mail.example.org"
+  },
+  "evt_h0091_c925": {
+   "body": "Northwind: order NW-70637 has shipped\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447797736331"
+  },
+  "evt_h0092_94a8": {
+   "body": "Subject: Order NW-70644 delivered\n\nHi Dev,\n\nYour order NW-70644 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "dev.obi92@mail.example.org"
+  },
+  "evt_h0093_5942": {
+   "body": "Subject: Order NW-70651 delivered\n\nHi there,\n\nYour order NW-70651 was delivered. We hope you enjoy it!\n\nIf anything is wrong with your order, just reply to this email.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "kenji.ruiz93@mail.example.org"
+  },
+  "evt_h0094_1304": {
+   "body": "Northwind: order NW-70658 confirmed (EUR 20,525.34). We'll text you when it ships.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447766839038"
+  },
+  "evt_h0095_eebb": {
+   "body": "Northwind: order NW-70665 has shipped\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447766024893"
+  },
+  "evt_h0096_3b17": {
+   "body": "Northwind: order NW-70672 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "sent",
+   "to": "+447756761652"
+  },
+  "evt_h0097_58b8": {
+   "body": "Subject: Order NW-70679 confirmed\n\nHi Ines,\n\nThanks for your order NW-70679. We have received it and will let you know as soon as it ships.\n\nItems: 3\nTotal: GBP 7,085.74\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "ines.adeyemi97@mail.example.org"
+  },
+  "evt_h0098_684e": {
+   "body": "Subject: Refund for order NW-70686\n\nHi Chloe,\n\nWe have refunded GBP 21,085.16 for order NW-70686.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "sent",
+   "to": "chloe.fraser98@mail.example.org"
+  },
+  "evt_h0101_4de6": {
+   "body": null,
+   "channel": "email",
+   "status": "suppressed",
+   "to": "Signe.Halvorsen@Example.COM"
+  },
+  "evt_h0102_b451": {
+   "body": null,
+   "channel": "sms",
+   "status": "suppressed",
+   "to": "+447700911222"
+  },
+  "evt_h0103_4116": {
+   "body": null,
+   "channel": "email",
+   "status": "suppressed",
+   "to": "anyone@quiet.example.net"
+  },
+  "evt_h0104_78f9": {
+   "body": null,
+   "channel": "email",
+   "status": "suppressed",
+   "to": "KAI.NAKAMURA@mail.example.org"
+  },
+  "evt_h0105_c7e6": {
+   "body": null,
+   "channel": "sms",
+   "status": "suppressed",
+   "to": "+447700933444"
+  },
+  "evt_h0111_e505": {
+   "body": "Subject: Order NW-70777 is on its way\n\nHi Bogdan,\n\nGood news: your order NW-70777 has shipped with Royal Mail.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "failed",
+   "to": "no-such-user@bounce.invalid"
+  },
+  "evt_h0112_8ce3": {
+   "body": "Northwind: order NW-70784 was delivered. Reply HELP if anything is wrong.\n",
+   "channel": "sms",
+   "status": "failed",
+   "to": "+15550001234"
+  },
+  "evt_h0113_bb6b": {
+   "body": "Subject: Refund for order NW-70791\n\nHi Olu,\n\nWe have refunded USD 10,542.74 for order NW-70791.\n\nRefunds usually reach your account within 5 working days.\n\nNorthwind Goods\n",
+   "channel": "email",
+   "status": "failed",
+   "to": "old.address@bounce.invalid"
+  },
+  "evt_h0114_8173": {
+   "body": "Northwind: order NW-70798 has shipped. Track: https://track.example.com/8683896417\n",
+   "channel": "sms",
+   "status": "failed",
+   "to": "+15550009876"
+  }
+ },
+ "rate_limit_count": 2,
+ "rejected_ids": [
+  "evt_h_broken"
+ ],
+ "retry_after": 1
+}

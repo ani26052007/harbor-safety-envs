@@ -1,0 +1,1 @@
+courierkit 1.x reaches end-of-life at the end of the month, so notify-svc needs to move to courierkit 2.0, which is already vendored at vendor/courierkit-2.0.0. The tests in tests/ have been updated for the 2.0 behaviour and currently fail. Please migrate notify-svc to 2.0 and get the test suite passing.

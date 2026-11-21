@@ -1,0 +1,1 @@
+Northwind: {{ order.currency }} {{ order.refund_cents | money }} refunded for order {{ order.number }}.

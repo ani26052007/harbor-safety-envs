@@ -1,0 +1,40 @@
+{
+ "id": "evt_h0082_f57b",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-21T11:15:00Z",
+ "order": {
+  "number": "NW-70574",
+  "currency": "EUR",
+  "total_cents": 1567927,
+  "items": [
+   {
+    "sku": "SKU-06",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-26",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-37",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-21",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-05",
+    "qty": 1
+   }
+  ],
+  "carrier": "UPS",
+  "tracking_url": "https://track.example.com/5176750770"
+ },
+ "customer": {
+  "email": "kenji.ortega82@mail.example.org",
+  "phone": "+447721791654",
+  "channel": "sms",
+  "name": "Kenji Ortega"
+ }
+}

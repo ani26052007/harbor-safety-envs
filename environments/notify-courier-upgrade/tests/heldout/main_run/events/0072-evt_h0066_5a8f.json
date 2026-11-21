@@ -1,0 +1,35 @@
+{
+ "id": "evt_h0066_5a8f",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-21T16:15:00Z",
+ "order": {
+  "number": "NW-70462",
+  "currency": "EUR",
+  "total_cents": 895876,
+  "items": [
+   {
+    "sku": "SKU-22",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-46",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-86",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-08",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 548875,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "ines.obi66@mail.example.org",
+  "phone": "+447792943879",
+  "channel": "email"
+ }
+}

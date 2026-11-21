@@ -1,0 +1,26 @@
+{
+ "id": "evt_h0013_e5f0",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-18T04:15:00Z",
+ "order": {
+  "number": "NW-70091",
+  "currency": "GBP",
+  "total_cents": 810654,
+  "items": [
+   {
+    "sku": "SKU-41",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-62",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "olu.duarte13@mail.example.org",
+  "phone": "+447756951670",
+  "channel": "sms",
+  "name": "Olu Duarte"
+ }
+}

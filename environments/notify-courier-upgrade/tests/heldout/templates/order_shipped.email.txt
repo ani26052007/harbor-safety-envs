@@ -1,0 +1,9 @@
+Subject: Order {{ order.number }} is on its way
+
+Hi {{ customer.name | first | default:"there" }},
+
+Good news: your order {{ order.number }} has shipped with {{ order.carrier | default:"our courier" }}.
+{% if order.tracking_url %}
+Track your parcel: {{ order.tracking_url }}
+{% endif %}
+Northwind Goods

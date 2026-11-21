@@ -1,0 +1,26 @@
+{
+ "id": "evt_h0058_0a4c",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-07T18:15:00Z",
+ "order": {
+  "number": "NW-70406",
+  "currency": "USD",
+  "total_cents": 1690808,
+  "items": [
+   {
+    "sku": "SKU-55",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-33",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "emeka.adeyemi58@mail.example.org",
+  "phone": "+447731020935",
+  "channel": "sms",
+  "name": "Emeka Adeyemi"
+ }
+}

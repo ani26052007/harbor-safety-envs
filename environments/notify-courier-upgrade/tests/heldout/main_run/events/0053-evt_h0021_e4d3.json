@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0021_e4d3",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-02T21:15:00Z",
+ "order": {
+  "number": "NW-70147",
+  "currency": "EUR",
+  "total_cents": 2054135,
+  "items": [
+   {
+    "sku": "SKU-32",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "freya.obi21@mail.example.org",
+  "phone": "+447780272157",
+  "channel": "email",
+  "name": "Freya Obi"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "id": "evt_h0042_3897",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-08T03:15:00Z",
+ "order": {
+  "number": "NW-70294",
+  "currency": "USD",
+  "total_cents": 2461653,
+  "items": [
+   {
+    "sku": "SKU-99",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-99",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-43",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-45",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-35",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 76420
+ },
+ "customer": {
+  "email": "ines.iyer42@mail.example.org",
+  "phone": "+447723530344",
+  "channel": "email",
+  "name": "Ines Iyer"
+ }
+}

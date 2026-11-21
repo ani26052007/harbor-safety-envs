@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0039_96d4",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-21T21:15:00Z",
+ "order": {
+  "number": "NW-70273",
+  "currency": "GBP",
+  "total_cents": 2431161,
+  "items": [
+   {
+    "sku": "SKU-95",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "chloe.adeyemi39@mail.example.org",
+  "phone": "+447757533296",
+  "channel": "email",
+  "name": "Chloe Adeyemi"
+ }
+}

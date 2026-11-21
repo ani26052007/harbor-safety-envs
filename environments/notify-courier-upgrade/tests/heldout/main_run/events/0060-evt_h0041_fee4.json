@@ -1,0 +1,35 @@
+{
+ "id": "evt_h0041_fee4",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-12T15:15:00Z",
+ "order": {
+  "number": "NW-70287",
+  "currency": "GBP",
+  "total_cents": 2208501,
+  "items": [
+   {
+    "sku": "SKU-74",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-39",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-93",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-62",
+    "qty": 2
+   }
+  ],
+  "carrier": "Evri"
+ },
+ "customer": {
+  "email": "ravi.obi41@mail.example.org",
+  "phone": "+447770559781",
+  "channel": "sms",
+  "name": "Ravi Obi"
+ }
+}

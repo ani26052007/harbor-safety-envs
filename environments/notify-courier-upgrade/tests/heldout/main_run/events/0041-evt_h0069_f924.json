@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0069_f924",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-14T12:15:00Z",
+ "order": {
+  "number": "NW-70483",
+  "currency": "EUR",
+  "total_cents": 182824,
+  "items": [
+   {
+    "sku": "SKU-67",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 56801
+ },
+ "customer": {
+  "email": "pablo.haddad69@mail.example.org",
+  "phone": "+447798360476",
+  "channel": "sms",
+  "name": "Pablo Haddad"
+ }
+}

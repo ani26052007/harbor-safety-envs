@@ -1,0 +1,1 @@
+Northwind: order {{ order.number }} confirmed ({{ order.currency }} {{ order.total_cents | money }}). We'll text you when it ships.

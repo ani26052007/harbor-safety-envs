@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0103_4116",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-19T01:15:00Z",
+ "order": {
+  "number": "NW-70721",
+  "currency": "EUR",
+  "total_cents": 1788269,
+  "items": [
+   {
+    "sku": "SKU-77",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-15",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-54",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "anyone@quiet.example.net",
+  "phone": "+447762218466",
+  "channel": "email",
+  "name": "Emeka Iyer"
+ }
+}

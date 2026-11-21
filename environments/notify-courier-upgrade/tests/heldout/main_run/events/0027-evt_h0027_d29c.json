@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0027_d29c",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-04T04:15:00Z",
+ "order": {
+  "number": "NW-70189",
+  "currency": "USD",
+  "total_cents": 2298094,
+  "items": [
+   {
+    "sku": "SKU-63",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-43",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-95",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-34",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-73",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "olu.ruiz27@mail.example.org",
+  "phone": "+447734499111",
+  "channel": "email",
+  "name": "Olu Ruiz"
+ }
+}

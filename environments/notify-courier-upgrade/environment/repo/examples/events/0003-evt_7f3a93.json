@@ -1,0 +1,3 @@
+{"id": "evt_7f3a93", "type": "order.refunded", "occurred_at": "2026-11-21T08:03:10Z",
+ "order": {"number": "NW-30102", "currency": "GBP", "refund_cents": 1250, "refund_reason": "Item arrived damaged"},
+ "customer": {"name": "Maria Gomez", "email": "maria.gomez@example.org", "channel": "email"}}

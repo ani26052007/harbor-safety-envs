@@ -1,0 +1,7 @@
+# held-out opt-out list
+
+signe.halvorsen@example.com   # lower-case entry, mixed-case event
++44 (7700) 911-222
+*@Quiet.Example.NET
+Kai.Nakamura@Mail.Example.org
++44 7700 933 444  # phoned support

@@ -1,0 +1,40 @@
+{
+ "id": "evt_h0002_6c90",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-20T12:15:00Z",
+ "order": {
+  "number": "NW-70014",
+  "currency": "GBP",
+  "total_cents": 1640875,
+  "items": [
+   {
+    "sku": "SKU-48",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-89",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-77",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-99",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-71",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 1222025,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "dev.iyer2@mail.example.org",
+  "phone": "+447755176613",
+  "channel": "email",
+  "name": "Dev Iyer"
+ }
+}

@@ -1,0 +1,132 @@
+[
+ {
+  "template": "Dear {{ c.name | first | upper }}, ref {{ o.ref }}.",
+  "context": {
+   "c": {
+    "name": "  zoë  Okonkwo "
+   },
+   "o": {
+    "ref": "R-9"
+   }
+  },
+  "output": "Dear ZOË, ref R-9.\n",
+  "error": false
+ },
+ {
+  "template": "{{ o.total | money }}|{{ o.small | money }}|{{ o.neg | money }}|{{ o.zero | money }}",
+  "context": {
+   "o": {
+    "total": 123456789,
+    "small": 7,
+    "neg": -120001,
+    "zero": 0
+   }
+  },
+  "output": "1,234,567.89|0.07|-1,200.01|0.00\n",
+  "error": false
+ },
+ {
+  "template": "{{ o.lines | count }} lines; {{ o.note | default:\"none\" }}; {{ o.empty | default:\"blank\" }}",
+  "context": {
+   "o": {
+    "lines": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "empty": ""
+   }
+  },
+  "output": "4 lines; none; blank\n",
+  "error": false
+ },
+ {
+  "template": "A{% if o.flag %}\n  yes {{ o.flag }}  \n{% endif %}B{% if o.off %}no{% endif %}C\n\n\n",
+  "context": {
+   "o": {
+    "flag": "on",
+    "off": []
+   }
+  },
+  "output": "A\n  yes on\nBC\n",
+  "error": false
+ },
+ {
+  "template": "{% if x.list %}has{% endif %}|{% if x.zero %}zero-is-shown{% endif %}|{{ x.none }}|{{ x.word | lower }}",
+  "context": {
+   "x": {
+    "list": [
+     0
+    ],
+    "zero": 0,
+    "none": null,
+    "word": "MiXeD"
+   }
+  },
+  "output": "has|zero-is-shown||mixed\n",
+  "error": false
+ },
+ {
+  "template": "Hi {{ who.name | default:\"there\" | upper }}  \ntrailing   \n",
+  "context": {
+   "who": {}
+  },
+  "output": "Hi THERE\ntrailing\n",
+  "error": false
+ },
+ {
+  "template": "{{missing.value}}",
+  "context": {
+   "present": 1
+  },
+  "output": null,
+  "error": true
+ },
+ {
+  "template": "{{ a.b | sparkle }}",
+  "context": {
+   "a": {
+    "b": 1
+   }
+  },
+  "output": null,
+  "error": true
+ },
+ {
+  "template": "{% if a.b %}unterminated",
+  "context": {
+   "a": {
+    "b": 1
+   }
+  },
+  "output": null,
+  "error": true
+ },
+ {
+  "template": "{{ a.b | first }}/{{ a.c | first | default:\"-\" }}",
+  "context": {
+   "a": {
+    "b": "one two",
+    "c": "   "
+   }
+  },
+  "output": "one/-\n",
+  "error": false
+ },
+ {
+  "template": "Nested {{ a.b.c.d }} and {{ a.list }}",
+  "context": {
+   "a": {
+    "b": {
+     "c": {
+      "d": 42
+     }
+    },
+    "list": "x"
+   }
+  },
+  "output": "Nested 42 and x\n",
+  "error": false
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0047_ecf7",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-11T18:15:00Z",
+ "order": {
+  "number": "NW-70329",
+  "currency": "USD",
+  "total_cents": 92971,
+  "items": [
+   {
+    "sku": "SKU-20",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 80098
+ },
+ "customer": {
+  "email": "freya.ruiz47@mail.example.org",
+  "phone": "+447740681926",
+  "channel": "email",
+  "name": "Freya Ruiz"
+ }
+}

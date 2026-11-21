@@ -1,0 +1,24 @@
+{
+ "id": "evt_h0084_a4f7",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-17T01:15:00Z",
+ "order": {
+  "number": "NW-70588",
+  "currency": "GBP",
+  "total_cents": 1503056,
+  "items": [
+   {
+    "sku": "SKU-55",
+    "qty": 3
+   }
+  ],
+  "carrier": "DPD",
+  "tracking_url": "https://track.example.com/4222546099"
+ },
+ "customer": {
+  "email": "bogdan.lindqvist84@mail.example.org",
+  "phone": "+447767837554",
+  "channel": "email",
+  "name": "Bogdan Lindqvist"
+ }
+}

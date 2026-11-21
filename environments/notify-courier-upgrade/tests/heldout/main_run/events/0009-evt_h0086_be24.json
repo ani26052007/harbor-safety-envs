@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0086_be24",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-11T01:15:00Z",
+ "order": {
+  "number": "NW-70602",
+  "currency": "GBP",
+  "total_cents": 154924,
+  "items": [
+   {
+    "sku": "SKU-97",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-59",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-55",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "ravi.vogel86@mail.example.org",
+  "phone": "+447750663458",
+  "channel": "email",
+  "name": "Ravi Vogel"
+ }
+}

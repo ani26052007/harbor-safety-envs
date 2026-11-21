@@ -1,0 +1,37 @@
+{
+ "id": "evt_h0055_ad40",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-13T15:15:00Z",
+ "order": {
+  "number": "NW-70385",
+  "currency": "EUR",
+  "total_cents": 366811,
+  "items": [
+   {
+    "sku": "SKU-50",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-04",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-68",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-01",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-29",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "pablo.berg55@mail.example.org",
+  "phone": "+447777909005",
+  "channel": "sms"
+ }
+}

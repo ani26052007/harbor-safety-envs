@@ -1,0 +1,32 @@
+{
+ "id": "evt_h0026_e1d2",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-16T04:15:00Z",
+ "order": {
+  "number": "NW-70182",
+  "currency": "GBP",
+  "total_cents": 177121,
+  "items": [
+   {
+    "sku": "SKU-48",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-14",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-71",
+    "qty": 2
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/4690689173"
+ },
+ "customer": {
+  "email": "hamish.martin26@mail.example.org",
+  "phone": "+447720897801",
+  "channel": "sms",
+  "name": "Hamish Martin"
+ }
+}

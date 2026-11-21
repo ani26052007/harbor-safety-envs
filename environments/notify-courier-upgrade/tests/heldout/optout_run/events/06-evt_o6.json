@@ -1,0 +1,1 @@
+{"id": "evt_o6", "type": "order.delivered", "occurred_at": "2026-11-20T01:15:00Z", "order": {"number": "NW-71442", "currency": "EUR", "total_cents": 617612, "items": [{"sku": "SKU-77", "qty": 3}, {"sku": "SKU-56", "qty": 3}]}, "customer": {"email": "staff@mail.nomail.example.com", "phone": "+447767566078", "channel": "email", "name": "Ingrid Petrov"}}

@@ -1,0 +1,1 @@
+{"rate_limit": {"count": 2, "retry_after": 1}, "invalid_recipients": ["*@bounce.invalid", "+1555000*"]}

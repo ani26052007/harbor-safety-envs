@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0098_684e",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-13T10:15:00Z",
+ "order": {
+  "number": "NW-70686",
+  "currency": "GBP",
+  "total_cents": 2362530,
+  "items": [
+   {
+    "sku": "SKU-50",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 2108516
+ },
+ "customer": {
+  "email": "chloe.fraser98@mail.example.org",
+  "phone": "+447754236876",
+  "channel": "email",
+  "name": "Chloe Fraser"
+ }
+}

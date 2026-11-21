@@ -1,0 +1,11 @@
+Subject: Refund for order {{ order.number }}
+
+Hi {{ customer.name | first | default:"there" }},
+
+We have refunded {{ order.currency }} {{ order.refund_cents | money }} for order {{ order.number }}.
+{% if order.refund_reason %}
+Reason: {{ order.refund_reason }}
+{% endif %}
+Refunds usually reach your account within 5 working days.
+
+Northwind Goods

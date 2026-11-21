@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0065_6d5b",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-16T11:15:00Z",
+ "order": {
+  "number": "NW-70455",
+  "currency": "EUR",
+  "total_cents": 1477495,
+  "items": [
+   {
+    "sku": "SKU-54",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-88",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-48",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "noor.vogel65@mail.example.org",
+  "phone": "+447741385776",
+  "channel": "email",
+  "name": "Noor Vogel"
+ }
+}

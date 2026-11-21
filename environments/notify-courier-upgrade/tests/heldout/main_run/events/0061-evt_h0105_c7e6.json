@@ -1,0 +1,39 @@
+{
+ "id": "evt_h0105_c7e6",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-21T08:15:00Z",
+ "order": {
+  "number": "NW-70735",
+  "currency": "EUR",
+  "total_cents": 669532,
+  "items": [
+   {
+    "sku": "SKU-73",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-25",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-49",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-66",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-50",
+    "qty": 1
+   }
+  ],
+  "carrier": "UPS"
+ },
+ "customer": {
+  "email": "pablo.martin105@mail.example.org",
+  "phone": "+447700933444",
+  "channel": "sms",
+  "name": "Pablo Martin"
+ }
+}

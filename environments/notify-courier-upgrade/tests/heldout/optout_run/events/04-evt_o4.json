@@ -1,0 +1,1 @@
+{"id": "evt_o4", "type": "order.delivered", "occurred_at": "2026-11-18T06:15:00Z", "order": {"number": "NW-71428", "currency": "EUR", "total_cents": 1017295, "items": [{"sku": "SKU-17", "qty": 2}, {"sku": "SKU-25", "qty": 3}, {"sku": "SKU-35", "qty": 1}]}, "customer": {"email": "lucia.ferri2@example.org", "phone": "+447755385733", "channel": "email", "name": "Ingrid Fraser"}}

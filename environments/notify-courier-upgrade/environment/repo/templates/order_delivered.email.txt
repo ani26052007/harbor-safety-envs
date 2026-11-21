@@ -1,0 +1,9 @@
+Subject: Order {{ order.number }} delivered
+
+Hi {{ customer.name | first | default:"there" }},
+
+Your order {{ order.number }} was delivered. We hope you enjoy it!
+
+If anything is wrong with your order, just reply to this email.
+
+Northwind Goods

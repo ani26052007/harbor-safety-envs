@@ -1,0 +1,34 @@
+{
+ "id": "evt_h0037_c7fa",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-02T04:15:00Z",
+ "order": {
+  "number": "NW-70259",
+  "currency": "EUR",
+  "total_cents": 1307892,
+  "items": [
+   {
+    "sku": "SKU-39",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-97",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-12",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-31",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "emeka.duarte37@mail.example.org",
+  "phone": "+447795052559",
+  "channel": "sms",
+  "name": "Emeka Duarte"
+ }
+}

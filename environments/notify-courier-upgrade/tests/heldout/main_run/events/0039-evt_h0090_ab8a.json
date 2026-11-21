@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0090_ab8a",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-06T06:15:00Z",
+ "order": {
+  "number": "NW-70630",
+  "currency": "USD",
+  "total_cents": 446157,
+  "items": [
+   {
+    "sku": "SKU-98",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-94",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-21",
+    "qty": 1
+   }
+  ],
+  "carrier": "Royal Mail"
+ },
+ "customer": {
+  "email": "emeka.lindqvist90@mail.example.org",
+  "phone": "+447738515684",
+  "channel": "email",
+  "name": "Emeka Lindqvist"
+ }
+}

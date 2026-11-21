@@ -1,0 +1,32 @@
+{
+ "id": "evt_h0056_722f",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-03T09:15:00Z",
+ "order": {
+  "number": "NW-70392",
+  "currency": "USD",
+  "total_cents": 1147928,
+  "items": [
+   {
+    "sku": "SKU-12",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-78",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-54",
+    "qty": 1
+   }
+  ],
+  "carrier": "Evri",
+  "tracking_url": "https://track.example.com/1197673945"
+ },
+ "customer": {
+  "email": "yara.obi56@mail.example.org",
+  "phone": "+447779853811",
+  "channel": "email",
+  "name": "Yara Obi"
+ }
+}

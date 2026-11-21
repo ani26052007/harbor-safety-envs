@@ -1,0 +1,3 @@
+{"id": "evt_7f3a92", "type": "order.shipped", "occurred_at": "2026-11-20T15:40:02Z",
+ "order": {"number": "NW-30388", "carrier": "Royal Mail", "tracking_url": "https://track.example.com/RM55120GB"},
+ "customer": {"name": "Grace Hopper", "email": "grace@example.com", "phone": "+447700900789", "channel": "sms"}}

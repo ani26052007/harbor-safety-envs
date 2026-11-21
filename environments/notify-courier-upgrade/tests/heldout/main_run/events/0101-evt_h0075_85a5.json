@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0075_85a5",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-14T18:15:00Z",
+ "order": {
+  "number": "NW-70525",
+  "currency": "GBP",
+  "total_cents": 2043956,
+  "items": [
+   {
+    "sku": "SKU-61",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-27",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-96",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-06",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-19",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "freya.obi75@mail.example.org",
+  "phone": "+447780048434",
+  "channel": "email",
+  "name": "Freya Obi"
+ }
+}

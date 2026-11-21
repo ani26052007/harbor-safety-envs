@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0006_d0a0",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-21T01:15:00Z",
+ "order": {
+  "number": "NW-70042",
+  "currency": "GBP",
+  "total_cents": 903795,
+  "items": [
+   {
+    "sku": "SKU-60",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-90",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-84",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-98",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-83",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "mateo.vogel6@mail.example.org",
+  "phone": "+447762213505",
+  "channel": "sms",
+  "name": "Mateo Vogel"
+ }
+}

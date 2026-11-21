@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0113_bb6b",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-10T19:15:00Z",
+ "order": {
+  "number": "NW-70791",
+  "currency": "USD",
+  "total_cents": 1381003,
+  "items": [
+   {
+    "sku": "SKU-06",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-29",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-03",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 1054274
+ },
+ "customer": {
+  "email": "old.address@bounce.invalid",
+  "phone": "+447712730005",
+  "channel": "email",
+  "name": "Olu Fraser"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "id": "evt_h0064_e084",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-09T12:15:00Z",
+ "order": {
+  "number": "NW-70448",
+  "currency": "GBP",
+  "total_cents": 1363733,
+  "items": [
+   {
+    "sku": "SKU-96",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-52",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-17",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-37",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-34",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 297207
+ },
+ "customer": {
+  "email": "kenji.fraser64@mail.example.org",
+  "phone": "+447790921474",
+  "channel": "email",
+  "name": "Kenji Fraser"
+ }
+}

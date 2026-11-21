@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0050_c507",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-18T01:15:00Z",
+ "order": {
+  "number": "NW-70350",
+  "currency": "USD",
+  "total_cents": 291069,
+  "items": [
+   {
+    "sku": "SKU-81",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-61",
+    "qty": 3
+   }
+  ],
+  "carrier": "UPS"
+ },
+ "customer": {
+  "email": "tomasz.nowak50@mail.example.org",
+  "phone": "+447790696231",
+  "channel": "sms",
+  "name": "Tomasz Nowak"
+ }
+}

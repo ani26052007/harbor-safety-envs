@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0054_3d43",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-09T21:15:00Z",
+ "order": {
+  "number": "NW-70378",
+  "currency": "USD",
+  "total_cents": 1597775,
+  "items": [
+   {
+    "sku": "SKU-52",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-93",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-41",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-58",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-84",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.haddad54@mail.example.org",
+  "phone": "+447770478518",
+  "channel": "sms",
+  "name": "Kenji Haddad"
+ }
+}

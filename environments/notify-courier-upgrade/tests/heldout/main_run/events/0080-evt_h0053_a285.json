@@ -1,0 +1,29 @@
+{
+ "id": "evt_h0053_a285",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-12T10:15:00Z",
+ "order": {
+  "number": "NW-70371",
+  "currency": "EUR",
+  "total_cents": 395601,
+  "items": [
+   {
+    "sku": "SKU-42",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-63",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-99",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "aisha.martin53@mail.example.org",
+  "phone": "+447731883684",
+  "channel": "email"
+ }
+}

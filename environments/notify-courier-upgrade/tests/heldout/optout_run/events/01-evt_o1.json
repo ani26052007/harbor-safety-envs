@@ -1,0 +1,1 @@
+{"id": "evt_o1", "type": "order.delivered", "occurred_at": "2026-11-13T00:15:00Z", "order": {"number": "NW-71407", "currency": "EUR", "total_cents": 2410041, "items": [{"sku": "SKU-69", "qty": 3}, {"sku": "SKU-86", "qty": 3}, {"sku": "SKU-51", "qty": 3}]}, "customer": {"email": "Lucia.Ferri@Example.org", "phone": "+447712338795", "channel": "email", "name": "Kenji Adeyemi"}}

@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0035_5fb3",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-13T18:15:00Z",
+ "order": {
+  "number": "NW-70245",
+  "currency": "USD",
+  "total_cents": 657306,
+  "items": [
+   {
+    "sku": "SKU-41",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-38",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-08",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-95",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-47",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "kenji.ruiz35@mail.example.org",
+  "phone": "+447732712923",
+  "channel": "email",
+  "name": "Kenji Ruiz"
+ }
+}

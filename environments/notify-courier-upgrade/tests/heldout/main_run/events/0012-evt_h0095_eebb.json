@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0095_eebb",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-03T07:15:00Z",
+ "order": {
+  "number": "NW-70665",
+  "currency": "EUR",
+  "total_cents": 2288822,
+  "items": [
+   {
+    "sku": "SKU-43",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-90",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-87",
+    "qty": 2
+   }
+  ],
+  "carrier": "DPD"
+ },
+ "customer": {
+  "email": "yara.berg95@mail.example.org",
+  "phone": "+447766024893",
+  "channel": "sms",
+  "name": "Yara Berg"
+ }
+}

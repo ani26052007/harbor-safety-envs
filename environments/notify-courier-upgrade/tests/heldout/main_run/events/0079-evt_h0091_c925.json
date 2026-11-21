@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0091_c925",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-11T19:15:00Z",
+ "order": {
+  "number": "NW-70637",
+  "currency": "USD",
+  "total_cents": 2250259,
+  "items": [
+   {
+    "sku": "SKU-24",
+    "qty": 3
+   }
+  ],
+  "carrier": "DPD"
+ },
+ "customer": {
+  "email": "mateo.hale91@mail.example.org",
+  "phone": "+447797736331",
+  "channel": "sms",
+  "name": "Mateo Hale"
+ }
+}

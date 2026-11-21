@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0071_9bac",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-09T17:15:00Z",
+ "order": {
+  "number": "NW-70497",
+  "currency": "GBP",
+  "total_cents": 1350317,
+  "items": [
+   {
+    "sku": "SKU-74",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "sofia.nowak71@mail.example.org",
+  "phone": "+447784780346",
+  "channel": "email",
+  "name": "Sofia Nowak"
+ }
+}

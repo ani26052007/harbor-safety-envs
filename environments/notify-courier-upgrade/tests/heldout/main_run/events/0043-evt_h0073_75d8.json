@@ -1,0 +1,26 @@
+{
+ "id": "evt_h0073_75d8",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-19T17:15:00Z",
+ "order": {
+  "number": "NW-70511",
+  "currency": "GBP",
+  "total_cents": 582988,
+  "items": [
+   {
+    "sku": "SKU-47",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-12",
+    "qty": 2
+   }
+  ],
+  "tracking_url": "https://track.example.com/5864603503"
+ },
+ "customer": {
+  "email": "sofia.nowak73@mail.example.org",
+  "phone": "+447783859510",
+  "channel": "email"
+ }
+}

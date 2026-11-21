@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0048_384f",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-10T18:15:00Z",
+ "order": {
+  "number": "NW-70336",
+  "currency": "USD",
+  "total_cents": 1686728,
+  "items": [
+   {
+    "sku": "SKU-98",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-51",
+    "qty": 2
+   }
+  ],
+  "carrier": "Evri"
+ },
+ "customer": {
+  "email": "tomasz.petrov48@mail.example.org",
+  "phone": "+447790828992",
+  "channel": "email",
+  "name": "Tomasz Petrov"
+ }
+}

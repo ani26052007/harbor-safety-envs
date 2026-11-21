@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0017_b5c1",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-13T19:15:00Z",
+ "order": {
+  "number": "NW-70119",
+  "currency": "USD",
+  "total_cents": 1169268,
+  "items": [
+   {
+    "sku": "SKU-25",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "ravi.shah17@mail.example.org",
+  "phone": "+447782862738",
+  "channel": "email",
+  "name": "Ravi Shah"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0074_9dff",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-07T05:15:00Z",
+ "order": {
+  "number": "NW-70518",
+  "currency": "EUR",
+  "total_cents": 955206,
+  "items": [
+   {
+    "sku": "SKU-22",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-92",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-27",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 199846
+ },
+ "customer": {
+  "email": "kenji.adeyemi74@mail.example.org",
+  "phone": "+447765867405",
+  "channel": "email",
+  "name": "Kenji Adeyemi"
+ }
+}

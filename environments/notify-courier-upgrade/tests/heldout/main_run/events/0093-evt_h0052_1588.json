@@ -1,0 +1,23 @@
+{
+ "id": "evt_h0052_1588",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-02T20:15:00Z",
+ "order": {
+  "number": "NW-70364",
+  "currency": "GBP",
+  "total_cents": 2314842,
+  "items": [
+   {
+    "sku": "SKU-43",
+    "qty": 1
+   }
+  ],
+  "carrier": "Royal Mail"
+ },
+ "customer": {
+  "email": "dev.fraser52@mail.example.org",
+  "phone": "+447747191557",
+  "channel": "email",
+  "name": "Dev Fraser"
+ }
+}

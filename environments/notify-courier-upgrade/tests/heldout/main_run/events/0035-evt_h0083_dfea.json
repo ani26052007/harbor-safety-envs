@@ -1,0 +1,22 @@
+{
+ "id": "evt_h0083_dfea",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-09T04:15:00Z",
+ "order": {
+  "number": "NW-70581",
+  "currency": "EUR",
+  "total_cents": 2129164,
+  "items": [
+   {
+    "sku": "SKU-22",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "chloe.lindqvist83@mail.example.org",
+  "phone": "+447724141358",
+  "channel": "sms",
+  "name": "Chloe Lindqvist"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "id": "evt_h0012_ee06",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-21T01:15:00Z",
+ "order": {
+  "number": "NW-70084",
+  "currency": "GBP",
+  "total_cents": 2285507,
+  "items": [
+   {
+    "sku": "SKU-58",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-66",
+    "qty": 3
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/4075906538"
+ },
+ "customer": {
+  "email": "pablo.ruiz12@mail.example.org",
+  "phone": "+447766393180",
+  "channel": "email"
+ }
+}

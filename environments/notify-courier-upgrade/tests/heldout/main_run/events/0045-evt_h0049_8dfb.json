@@ -1,0 +1,24 @@
+{
+ "id": "evt_h0049_8dfb",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-17T19:15:00Z",
+ "order": {
+  "number": "NW-70343",
+  "currency": "EUR",
+  "total_cents": 1484064,
+  "items": [
+   {
+    "sku": "SKU-31",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 1091703,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "emeka.adeyemi49@mail.example.org",
+  "phone": "+447733022613",
+  "channel": "sms",
+  "name": "Emeka Adeyemi"
+ }
+}

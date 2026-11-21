@@ -1,0 +1,25 @@
+{
+ "id": "evt_h0040_c113",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-17T13:15:00Z",
+ "order": {
+  "number": "NW-70280",
+  "currency": "USD",
+  "total_cents": 776581,
+  "items": [
+   {
+    "sku": "SKU-88",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-80",
+    "qty": 2
+   }
+  ]
+ },
+ "customer": {
+  "email": "noor.martin40@mail.example.org",
+  "phone": "+447798216562",
+  "channel": "sms"
+ }
+}

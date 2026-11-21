@@ -1,0 +1,30 @@
+{
+ "id": "evt_h0112_8ce3",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-18T18:15:00Z",
+ "order": {
+  "number": "NW-70784",
+  "currency": "GBP",
+  "total_cents": 197025,
+  "items": [
+   {
+    "sku": "SKU-26",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-77",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-14",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "wren.nowak112@mail.example.org",
+  "phone": "+15550001234",
+  "channel": "sms",
+  "name": "Wren Nowak"
+ }
+}

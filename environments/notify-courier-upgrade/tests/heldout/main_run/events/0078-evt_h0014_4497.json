@@ -1,0 +1,24 @@
+{
+ "id": "evt_h0014_4497",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-18T21:15:00Z",
+ "order": {
+  "number": "NW-70098",
+  "currency": "EUR",
+  "total_cents": 1916457,
+  "items": [
+   {
+    "sku": "SKU-65",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 484569,
+  "refund_reason": "Item arrived damaged"
+ },
+ "customer": {
+  "email": "tomasz.adeyemi14@mail.example.org",
+  "phone": "+447720245843",
+  "channel": "email",
+  "name": "Tomasz Adeyemi"
+ }
+}

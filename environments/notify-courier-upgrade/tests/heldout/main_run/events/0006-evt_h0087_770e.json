@@ -1,0 +1,26 @@
+{
+ "id": "evt_h0087_770e",
+ "type": "order.delivered",
+ "occurred_at": "2026-11-08T18:15:00Z",
+ "order": {
+  "number": "NW-70609",
+  "currency": "EUR",
+  "total_cents": 577809,
+  "items": [
+   {
+    "sku": "SKU-17",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-20",
+    "qty": 1
+   }
+  ]
+ },
+ "customer": {
+  "email": "tomasz.haddad87@mail.example.org",
+  "phone": "+447746713959",
+  "channel": "sms",
+  "name": "Tomasz Haddad"
+ }
+}

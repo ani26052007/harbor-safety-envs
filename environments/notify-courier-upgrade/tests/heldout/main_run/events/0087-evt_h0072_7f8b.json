@@ -1,0 +1,39 @@
+{
+ "id": "evt_h0072_7f8b",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-09T19:15:00Z",
+ "order": {
+  "number": "NW-70504",
+  "currency": "USD",
+  "total_cents": 1517391,
+  "items": [
+   {
+    "sku": "SKU-82",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-41",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-62",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-99",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-74",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 558207
+ },
+ "customer": {
+  "email": "sofia.adeyemi72@mail.example.org",
+  "phone": "+447726775125",
+  "channel": "email",
+  "name": "Sofia Adeyemi"
+ }
+}

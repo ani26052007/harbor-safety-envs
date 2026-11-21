@@ -1,0 +1,32 @@
+{
+ "id": "evt_h0020_340a",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-12T02:15:00Z",
+ "order": {
+  "number": "NW-70140",
+  "currency": "EUR",
+  "total_cents": 922415,
+  "items": [
+   {
+    "sku": "SKU-71",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-13",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-14",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 605577,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "yara.ruiz20@mail.example.org",
+  "phone": "+447782573981",
+  "channel": "sms",
+  "name": "Yara Ruiz"
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0079_e49d",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-05T21:15:00Z",
+ "order": {
+  "number": "NW-70553",
+  "currency": "GBP",
+  "total_cents": 1953983,
+  "items": [
+   {
+    "sku": "SKU-43",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-94",
+    "qty": 3
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/3193207337"
+ },
+ "customer": {
+  "email": "bogdan.petrov79@mail.example.org",
+  "phone": "+447788183349",
+  "channel": "email",
+  "name": "Bogdan Petrov"
+ }
+}

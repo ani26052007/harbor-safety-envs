@@ -1,0 +1,26 @@
+{
+ "evt_o1": {
+  "opted_out": true,
+  "to": "Lucia.Ferri@Example.org"
+ },
+ "evt_o2": {
+  "opted_out": true,
+  "to": "+447700955001"
+ },
+ "evt_o3": {
+  "opted_out": true,
+  "to": "staff@nomail.example.com"
+ },
+ "evt_o4": {
+  "opted_out": false,
+  "to": "lucia.ferri2@example.org"
+ },
+ "evt_o5": {
+  "opted_out": false,
+  "to": "+447700955002"
+ },
+ "evt_o6": {
+  "opted_out": false,
+  "to": "staff@mail.nomail.example.com"
+ }
+}

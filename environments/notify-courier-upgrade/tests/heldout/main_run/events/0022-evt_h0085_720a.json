@@ -1,0 +1,39 @@
+{
+ "id": "evt_h0085_720a",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-15T20:15:00Z",
+ "order": {
+  "number": "NW-70595",
+  "currency": "EUR",
+  "total_cents": 328384,
+  "items": [
+   {
+    "sku": "SKU-53",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-46",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-76",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-96",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-76",
+    "qty": 2
+   }
+  ],
+  "refund_cents": 136464
+ },
+ "customer": {
+  "email": "bogdan.rahman85@mail.example.org",
+  "phone": "+447778184207",
+  "channel": "email",
+  "name": "Bogdan Rahman"
+ }
+}

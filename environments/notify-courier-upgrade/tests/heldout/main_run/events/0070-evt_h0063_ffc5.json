@@ -1,0 +1,31 @@
+{
+ "id": "evt_h0063_ffc5",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-18T16:15:00Z",
+ "order": {
+  "number": "NW-70441",
+  "currency": "EUR",
+  "total_cents": 293930,
+  "items": [
+   {
+    "sku": "SKU-15",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-83",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-65",
+    "qty": 3
+   }
+  ],
+  "carrier": "DPD",
+  "tracking_url": "https://track.example.com/3725943733"
+ },
+ "customer": {
+  "email": "ravi.costa63@mail.example.org",
+  "phone": "+447764769678",
+  "channel": "email"
+ }
+}

@@ -1,0 +1,10 @@
+Subject: Order {{ order.number }} confirmed
+
+Hi {{ customer.name | first | default:"there" }},
+
+Thanks for your order {{ order.number }}. We have received it and will let you know as soon as it ships.
+
+Items: {{ order.items | count }}
+Total: {{ order.currency }} {{ order.total_cents | money }}
+
+Northwind Goods

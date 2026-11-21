@@ -1,0 +1,38 @@
+{
+ "id": "evt_h0025_22c0",
+ "type": "order.confirmed",
+ "occurred_at": "2026-11-03T09:15:00Z",
+ "order": {
+  "number": "NW-70175",
+  "currency": "GBP",
+  "total_cents": 2145738,
+  "items": [
+   {
+    "sku": "SKU-23",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-56",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-94",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-60",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-94",
+    "qty": 3
+   }
+  ]
+ },
+ "customer": {
+  "email": "tomasz.karimi25@mail.example.org",
+  "phone": "+447785134891",
+  "channel": "email",
+  "name": "Tomasz Karimi"
+ }
+}

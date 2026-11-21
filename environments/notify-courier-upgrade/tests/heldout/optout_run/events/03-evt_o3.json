@@ -1,0 +1,1 @@
+{"id": "evt_o3", "type": "order.delivered", "occurred_at": "2026-11-06T15:15:00Z", "order": {"number": "NW-71421", "currency": "USD", "total_cents": 663592, "items": [{"sku": "SKU-18", "qty": 1}]}, "customer": {"email": "staff@nomail.example.com", "phone": "+447730355455", "channel": "email", "name": "Freya Fraser"}}

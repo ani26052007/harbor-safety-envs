@@ -1,0 +1,40 @@
+{
+ "id": "evt_h0011_72d4",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-08T17:15:00Z",
+ "order": {
+  "number": "NW-70077",
+  "currency": "USD",
+  "total_cents": 1319771,
+  "items": [
+   {
+    "sku": "SKU-52",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-79",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-35",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-63",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-48",
+    "qty": 1
+   }
+  ],
+  "refund_cents": 23808,
+  "refund_reason": "Late delivery"
+ },
+ "customer": {
+  "email": "bogdan.petrov11@mail.example.org",
+  "phone": "+447798662749",
+  "channel": "sms",
+  "name": "Bogdan Petrov"
+ }
+}

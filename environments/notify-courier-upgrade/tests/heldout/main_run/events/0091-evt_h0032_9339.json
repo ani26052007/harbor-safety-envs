@@ -1,0 +1,40 @@
+{
+ "id": "evt_h0032_9339",
+ "type": "order.refunded",
+ "occurred_at": "2026-11-16T19:15:00Z",
+ "order": {
+  "number": "NW-70224",
+  "currency": "EUR",
+  "total_cents": 490165,
+  "items": [
+   {
+    "sku": "SKU-80",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-27",
+    "qty": 3
+   },
+   {
+    "sku": "SKU-63",
+    "qty": 1
+   },
+   {
+    "sku": "SKU-42",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-26",
+    "qty": 3
+   }
+  ],
+  "refund_cents": 28977,
+  "refund_reason": "Order cancelled"
+ },
+ "customer": {
+  "email": "mateo.lindqvist32@mail.example.org",
+  "phone": "+447752701681",
+  "channel": "email",
+  "name": "Mateo Lindqvist"
+ }
+}

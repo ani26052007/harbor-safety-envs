@@ -1,0 +1,28 @@
+{
+ "id": "evt_h0024_2360",
+ "type": "order.shipped",
+ "occurred_at": "2026-11-15T20:15:00Z",
+ "order": {
+  "number": "NW-70168",
+  "currency": "GBP",
+  "total_cents": 857827,
+  "items": [
+   {
+    "sku": "SKU-96",
+    "qty": 2
+   },
+   {
+    "sku": "SKU-24",
+    "qty": 2
+   }
+  ],
+  "carrier": "Royal Mail",
+  "tracking_url": "https://track.example.com/1932130206"
+ },
+ "customer": {
+  "email": "lena.tanaka24@mail.example.org",
+  "phone": "+447724965875",
+  "channel": "email",
+  "name": "Lena Tanaka"
+ }
+}
