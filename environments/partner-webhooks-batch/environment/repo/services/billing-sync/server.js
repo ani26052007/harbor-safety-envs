@@ -5,17 +5,15 @@
 //   POST /ingest   { account_id, period: "YYYY-MM", records: [{ sku, quantity, unit_amount_cents }] }
 //   GET  /healthz
 //
-// Body size is limited by the shared default (see README: 256 KiB by policy).
+// Body size is limited by the platform body limit (see README: 256 KiB by policy).
 // Environment: PORT (8081), DATA_DIR (./data).
 
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { resolveLimit } = require('../../shared/config');
 const { readBody } = require('../../shared/body');
 const { HttpError, sendJson, sendError, parseJson } = require('../../shared/http');
 
-const SERVICE = 'billing-sync';
 const ACCOUNT_ID = /^acct_[0-9a-z]+$/;
 const PERIOD = /^\d{4}-(0[1-9]|1[0-2])$/;
 const SKU = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)*$/;
@@ -63,7 +61,7 @@ function createServer({ dataDir, logger = console }) {
     if (req.method !== 'POST' || url.pathname !== '/ingest') {
       throw new HttpError(404, 'not_found', `no route for ${req.method} ${url.pathname}`);
     }
-    const raw = await readBody(req, resolveLimit(SERVICE, 'POST /ingest'));
+    const raw = await readBody(req);
     const summary = summarise(parseJson(raw));
     fs.appendFileSync(ingestLog, JSON.stringify({ ...summary, received_at: new Date().toISOString() }) + '\n');
     sendJson(res, 202, summary);

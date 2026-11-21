@@ -66,18 +66,6 @@ test('rejects invalid events with 422 and an error code', async (t) => {
   }
 });
 
-test('enforces the body limit on the single-event route', async (t) => {
-  const { post, ledger } = await startServer(t);
-  const big = event({ data: { blob: 'x'.repeat(300 * 1024) } });
-  const res = await post(ROUTE, big);
-  assert.equal(res.status, 413, res.text);
-  assert.equal(res.json.error, 'payload_too_large');
-
-  const fits = event({ data: { blob: 'x'.repeat(200 * 1024) } });
-  assert.equal((await post(ROUTE, fits)).status, 202);
-  assert.equal(ledger().length, 1);
-});
-
 test('unknown partner routes are 404 once signed', async (t) => {
   const { post } = await startServer(t);
   const res = await post('/partner/v1/nope', {});

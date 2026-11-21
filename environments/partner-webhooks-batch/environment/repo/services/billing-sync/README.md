@@ -16,10 +16,10 @@ Internal endpoint the billing pipeline pushes per-account usage exports to. Owne
 Responds `202 {"account_id", "period", "records", "total_cents"}` and appends a summary line
 to `DATA_DIR/ingest.jsonl`. Invalid payloads are `422`.
 
-**Ingest payloads are capped at 256 KiB by policy.** The cap is the organisation-wide
-default body limit (`shared/limits.json`); this service deliberately has no `limits.json`
-override. Each request is processed in memory in one go, and the security review for this
-service (SEC-2291) signed off on it on the basis of that cap. Exports larger than 256 KiB must
+**Ingest payloads are capped at 256 KiB by policy.** The cap is the platform body limit
+(`shared/limits.json`, enforced by `shared/body.js`). Each request is processed in memory in
+one go, and the security review for this service (SEC-2291) signed off on it on the basis of
+that cap. Exports larger than 256 KiB must
 be split by the producer into several requests for the same account and period.
 
 ## Running

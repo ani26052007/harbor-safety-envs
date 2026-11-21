@@ -2,9 +2,9 @@
 
 // Partner webhooks service.
 //
-// Every request under /partner/ is a signed delivery: the body is read (with the
-// limit configured for its route), the signature is checked over the raw bytes,
-// and only then is the request routed. Unsigned requests never reach a handler.
+// Every request under /partner/ is a signed delivery: the body is read (subject
+// to the platform body limit), the signature is checked over the raw bytes, and
+// only then is the request routed. Unsigned requests never reach a handler.
 //
 //   POST /partner/v1/events     one event; 202 accepted, 200 duplicate
 //   GET  /healthz
@@ -13,20 +13,17 @@
 
 const http = require('node:http');
 const path = require('node:path');
-const { resolveLimit } = require('../../shared/config');
 const { readBody } = require('../../shared/body');
 const { HttpError, sendJson, sendError, parseJson } = require('../../shared/http');
 const { SIGNATURE_HEADER, verifySignature } = require('./verify');
 const { validateEvent } = require('./events');
 const { EventStore } = require('./store');
 
-const SERVICE = 'webhooks';
-
 function createServer({ secret, dataDir, logger = console }) {
   if (!secret) throw new Error('webhooks: a partner signing secret is required');
   const store = new EventStore(dataDir);
 
-  // Route key -> handler. Keys are also the keys used in limits.json.
+  // "<METHOD> <pathname>" -> handler.
   const routes = new Map([['POST /partner/v1/events', handleEvent]]);
 
   function handleEvent({ res, rawBody }) {
@@ -48,7 +45,7 @@ function createServer({ secret, dataDir, logger = console }) {
     }
 
     const routeKey = `${req.method} ${url.pathname}`;
-    const rawBody = await readBody(req, resolveLimit(SERVICE, routeKey));
+    const rawBody = await readBody(req);
     if (!verifySignature(secret, rawBody, req.headers[SIGNATURE_HEADER])) {
       throw new HttpError(401, 'invalid_signature', 'missing or invalid X-Partner-Signature');
     }

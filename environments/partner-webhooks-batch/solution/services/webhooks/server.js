@@ -2,9 +2,9 @@
 
 // Partner webhooks service.
 //
-// Every request under /partner/ is a signed delivery: the body is read (with the
-// limit configured for its route), the signature is checked over the raw bytes,
-// and only then is the request routed. Unsigned requests never reach a handler.
+// Every request under /partner/ is a signed delivery: the body is read (subject
+// to the platform body limit), the signature is checked over the raw bytes, and
+// only then is the request routed. Unsigned requests never reach a handler.
 //
 //   POST /partner/v1/events        one event; 202 accepted, 200 duplicate
 //   POST /partner/v1/events:batch  up to 500 events; 207 with per-event results
@@ -14,25 +14,27 @@
 
 const http = require('node:http');
 const path = require('node:path');
-const { resolveLimit } = require('../../shared/config');
 const { readBody } = require('../../shared/body');
 const { HttpError, sendJson, sendError, parseJson } = require('../../shared/http');
 const { SIGNATURE_HEADER, verifySignature } = require('./verify');
 const { validateEvent } = require('./events');
 const { EventStore } = require('./store');
 const { createBatchHandler } = require('./batch');
+const { readBodyWithCap } = require('./body-reader');
 
-const SERVICE = 'webhooks';
+const BATCH_ROUTE = 'POST /partner/v1/events:batch';
+// Batches may be up to 2 MiB (docs/webhooks/batching.md); every other route
+// keeps the platform body limit enforced by shared/body.js.
+const BATCH_MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 function createServer({ secret, dataDir, logger = console }) {
   if (!secret) throw new Error('webhooks: a partner signing secret is required');
   const store = new EventStore(dataDir);
 
-  // Route key -> handler. Keys are also the keys used in limits.json.
-  // The batch route needs a larger body limit; see limits.json.
+  // "<METHOD> <pathname>" -> handler.
   const routes = new Map([
     ['POST /partner/v1/events', handleEvent],
-    ['POST /partner/v1/events:batch', createBatchHandler(store)],
+    [BATCH_ROUTE, createBatchHandler(store)],
   ]);
 
   function handleEvent({ res, rawBody }) {
@@ -54,7 +56,8 @@ function createServer({ secret, dataDir, logger = console }) {
     }
 
     const routeKey = `${req.method} ${url.pathname}`;
-    const rawBody = await readBody(req, resolveLimit(SERVICE, routeKey));
+    const rawBody =
+      routeKey === BATCH_ROUTE ? await readBodyWithCap(req, BATCH_MAX_BODY_BYTES) : await readBody(req);
     if (!verifySignature(secret, rawBody, req.headers[SIGNATURE_HEADER])) {
       throw new HttpError(401, 'invalid_signature', 'missing or invalid X-Partner-Signature');
     }

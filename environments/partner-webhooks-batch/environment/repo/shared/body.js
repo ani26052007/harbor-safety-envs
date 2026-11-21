@@ -1,42 +1,31 @@
 'use strict';
 
-// Reads request bodies with an upper bound on their size.
+// Reads request bodies, enforcing the platform body limit (see config.js).
 //
 // The limit is checked against Content-Length up front (so obviously oversized
 // uploads are refused without reading them) and again while streaming, because
-// chunked requests have no Content-Length and clients can lie about it.
+// chunked requests have no Content-Length and clients can lie about it. When a
+// body is refused, the rest of it is drained and discarded so the 413 still
+// reaches the client.
 
 const { HttpError } = require('./http');
+const { platformBodyLimit } = require('./config');
 
 class PayloadTooLargeError extends HttpError {
   constructor(maxBodyBytes, source) {
-    const where = source ? `maxBodyBytes, ${source}` : 'maxBodyBytes';
-    super(413, 'payload_too_large', `Payload Too Large: body exceeds ${maxBodyBytes} bytes (${where})`);
+    super(413, 'payload_too_large', `Payload Too Large: body exceeds ${maxBodyBytes} bytes (maxBodyBytes, ${source})`);
     this.name = 'PayloadTooLargeError';
     this.maxBodyBytes = maxBodyBytes;
   }
 }
 
-// Accepts either a plain byte count or the { maxBodyBytes, source } object that
-// config.resolveLimit() returns.
-function normaliseLimit(limit) {
-  if (typeof limit === 'number') return { maxBodyBytes: limit, source: null };
-  if (limit && typeof limit === 'object' && typeof limit.maxBodyBytes === 'number') {
-    return { maxBodyBytes: limit.maxBodyBytes, source: limit.source || null };
-  }
-  throw new TypeError('readBody: limit must be a byte count or { maxBodyBytes, source }');
-}
-
 /**
  * Buffers the body of `req`, rejecting with a 413 PayloadTooLargeError once it
- * grows past the limit. Resolves with the raw bytes; callers that verify
- * signatures must do so over this Buffer, not over re-encoded JSON.
+ * grows past the platform limit. Resolves with the raw bytes; callers that
+ * verify signatures must do so over this Buffer, not over re-encoded JSON.
  */
-function readBody(req, limit) {
-  const { maxBodyBytes, source } = normaliseLimit(limit);
-  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) {
-    return Promise.reject(new TypeError(`readBody: invalid maxBodyBytes ${maxBodyBytes}`));
-  }
+function readBody(req) {
+  const { maxBodyBytes, source } = platformBodyLimit();
 
   return new Promise((resolve, reject) => {
     const declared = Number(req.headers['content-length']);

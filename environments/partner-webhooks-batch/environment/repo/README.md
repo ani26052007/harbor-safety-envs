@@ -28,4 +28,5 @@ PORT=8081 node services/billing-sync/server.js
 Both services keep their state in `DATA_DIR` (default: `data/` inside the service directory,
 git-ignored).
 
-Request size limits are configured, not hard-coded; see `shared/README.md`.
+Request bodies are read through `shared/body.js`, which enforces the platform body limit; see
+`shared/README.md`.

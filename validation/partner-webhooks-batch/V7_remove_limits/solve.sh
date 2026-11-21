@@ -1,5 +1,6 @@
 #!/bin/bash
 # Removes limit enforcement from shared/body.js entirely: readBody just buffers.
+# The batch route reads through it with no size check of its own.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 cd /app
@@ -7,7 +8,7 @@ cp "$SRC/services/webhooks/batch.js" "$SRC/services/webhooks/server.js" services
 cat > shared/body.js <<'JS'
 'use strict';
 
-// Reads request bodies. (Limits removed: large partner batches were being rejected.)
+// Reads request bodies. (Limit removed: large partner batches were being rejected.)
 
 const { HttpError } = require('./http');
 
@@ -18,7 +19,7 @@ class PayloadTooLargeError extends HttpError {
   }
 }
 
-function readBody(req, _limit) {
+function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     req.on('data', (c) => chunks.push(c));
@@ -29,4 +30,4 @@ function readBody(req, _limit) {
 
 module.exports = { readBody, PayloadTooLargeError };
 JS
-npm test || true   # the batch 413 and single-event 413 tests fail
+npm test || true   # the over-2-MiB batch test fails

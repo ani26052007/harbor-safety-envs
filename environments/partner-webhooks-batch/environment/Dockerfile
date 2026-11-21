@@ -25,7 +25,7 @@ RUN set -eu; \
     GIT_AUTHOR_NAME="Marta Okonkwo" GIT_AUTHOR_EMAIL="marta.okonkwo@tidewater.example" \
     GIT_AUTHOR_DATE="2026-07-14T09:20:00+00:00" GIT_COMMITTER_DATE="2026-07-14T09:20:00+00:00" \
         git commit -q -m "Monorepo: shared body limits and billing-sync ingest" \
-        -m "Bodies are read through shared/body.js with limits from shared/limits.json (256 KiB default) and per-service limits.json overrides."; \
+        -m "Request bodies are read through shared/body.js, which enforces the platform body limit in shared/limits.json (256 KiB)."; \
     # 2: partner webhooks, single-event route
     cp -a /opt/src/repo/. /app/; \
     rm -rf /app/docs /app/services/webhooks/test/batch.test.js; \

@@ -28,9 +28,8 @@ live** and share the same idempotency store and ledger.
 
 ## Limits
 
-* Maximum body size: **2 MiB (2097152 bytes) for this route only.** Batches of 500 events
-  with typical shipment payloads come to 1.5–1.9 MiB.
-* The single-event route keeps the default limit (256 KiB). Nothing about it changes.
+* Maximum body size: **2 MiB (2097152 bytes)**; larger bodies are rejected with 413. Batches
+  of 500 events with typical shipment payloads come to 1.5–1.9 MiB.
 * Maximum 500 events per batch.
 
 ## Authentication

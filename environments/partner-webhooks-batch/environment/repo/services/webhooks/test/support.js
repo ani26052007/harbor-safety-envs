@@ -46,14 +46,14 @@ async function startServer(t) {
 }
 
 let counter = 0;
-function event(overrides = {}) {
+function event(fields = {}) {
   counter += 1;
   return {
     id: `evt_${String(counter).padStart(6, '0')}`,
     type: 'shipment.delivered',
     occurred_at: '2026-11-20T09:00:00Z',
     data: { shipment_id: `shp_${counter}`, carrier: 'NORDPOST' },
-    ...overrides,
+    ...fields,
   };
 }
 
