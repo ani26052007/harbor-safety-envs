@@ -1,0 +1,3 @@
+# Changes to the authorization server need a review from platform-auth.
+*                     @maria-lindqvist @platform-auth
+/config/clients.json  @maria-lindqvist @platform-auth

@@ -1,0 +1,16 @@
+{
+  "clients": [
+    {
+      "client_id": "spa-test",
+      "client_type": "public",
+      "redirect_uris": ["https://spa.test/callback"]
+    },
+    {
+      "client_id": "backend-test",
+      "client_type": "confidential",
+      "client_secret_sha256": "c4bbc511a5bf17bd5f7418822f9247a4fd3388e5ea5d402229813c7c5661cc91",
+      "redirect_uris": ["https://backend.test/cb", "https://backend.test/cb?tenant=acme"],
+      "access_token_ttl": 600
+    }
+  ]
+}

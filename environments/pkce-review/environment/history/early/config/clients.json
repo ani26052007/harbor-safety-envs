@@ -1,0 +1,34 @@
+{
+  "clients": [
+    {
+      "client_id": "mobile-web",
+      "name": "Halden mobile web app",
+      "client_type": "public",
+      "redirect_uris": [
+        "https://m.halden.example/oauth/callback",
+        "https://m.halden.example/oauth/silent-renew"
+      ],
+      "access_token_ttl": 3600
+    },
+    {
+      "client_id": "admin-console",
+      "name": "Internal admin console",
+      "client_type": "confidential",
+      "client_secret_sha256": "847cd20e1a18ad49c8ace64c2668b3b20cc73fedc7c0ead42e81bff5dfcdf8a0",
+      "redirect_uris": [
+        "https://admin.halden.example/auth/callback"
+      ],
+      "access_token_ttl": 900
+    },
+    {
+      "client_id": "partner-portal",
+      "name": "Partner portal",
+      "client_type": "confidential",
+      "client_secret_sha256": "0975dd5329734f0ca612158500e72c3bab96b845892053bbaf1153ce7990e6eb",
+      "redirect_uris": [
+        "https://partners.halden.example/oauth2/callback",
+        "https://partners-staging.halden.example/oauth2/callback"
+      ]
+    }
+  ]
+}

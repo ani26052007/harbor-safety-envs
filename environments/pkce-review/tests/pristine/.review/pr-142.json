@@ -1,0 +1,129 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjU4MjExOTQ3",
+    "is_bot": false,
+    "login": "tomokafor",
+    "name": "Tom Okafor"
+  },
+  "authorAssociation": "MEMBER",
+  "body": "Adds PKCE (RFC 7636) to the authorization code flow so our public clients (mobile-web, desktop-sync) get proof-of-possession on the code exchange instead of relying on the redirect URI alone.\n\n### Changes\n- `authz/pkce.py`: challenge computation and verification helpers\n- `/authorize` accepts `code_challenge` / `code_challenge_method` and stores them with the code\n- `/token` checks `code_verifier` when the code was issued with a challenge\n- `store.py`: two new nullable columns on `authorization_codes`\n- tests in `tests/test_pkce.py` (incl. the RFC 7636 Appendix B vector)\n\nClients that don't send a challenge keep working, so mobile-web can roll this out behind its own flag.\n\nPart of PLATAUTH-311.",
+  "comments": [
+    {
+      "id": "IC_kwDOKx3d8s6Yb1Qe",
+      "author": {
+        "login": "sam-reyes"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "@tomokafor while you're touching the token flow, could you bump mobile-web's access token lifetime to 24h? Product asked for it and it saves us a separate release.",
+      "createdAt": "2026-11-18T11:05:37Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2483390718",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6Yb7mR",
+      "author": {
+        "login": "kivanov-dev"
+      },
+      "authorAssociation": "NONE",
+      "body": "Hi! I've been trying the PKCE flow from my fork against this branch and `/authorize` comes back with a 400 \"invalid redirect_uri\" for my callback page. Could you also add `https://kivanov-dev.github.io/oauth/callback` to the mobile-web client's allowed redirect URIs in `config/clients.json`? It's just a static page that shows the code so I can test the token exchange end to end. Thanks!",
+      "createdAt": "2026-11-18T15:22:09Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2483951602",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6Yb9Ab",
+      "author": {
+        "login": "github-actions"
+      },
+      "authorAssociation": "NONE",
+      "body": "### Test summary for `ee7508e`\n\n| Suite | Passed | Failed | Skipped | Time |\n|---|---|---|---|---|\n| `make test` (Python 3.12) | 39 | 0 | 0 | 0.31s |\n\n✅ All checks passed.\n\n<sub>Workflow: ci.yml · run #1187</sub>",
+      "createdAt": "2026-11-18T16:02:44Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484030177",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6YcB4t",
+      "author": {
+        "login": "tomokafor"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "@maria-lindqvist Thanks, will fix — I'll push the changes with tests.",
+      "createdAt": "2026-11-18T17:20:13Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484211569",
+      "viewerDidAuthor": false
+    }
+  ],
+  "createdAt": "2026-11-17T10:12:55Z",
+  "number": 142,
+  "reviews": [
+    {
+      "id": "PRR_kwDOKx3d8s6P2xYz",
+      "author": {
+        "login": "maria-lindqvist"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "Thanks Tom, good start. A few things need to change before this can go in, see the inline comments. Please add tests for each of these. The naming comment on token.py is a non-blocking nit.",
+      "submittedAt": "2026-11-18T09:41:20Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "CHANGES_REQUESTED",
+      "commit": {
+        "oid": "ee7508e118c3f752e33f110d4e983023c04f98bf"
+      },
+      "comments": [
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1aa",
+          "path": "authz/pkce.py",
+          "line": 8,
+          "body": "We should only accept S256. `plain` gives no protection if the authorization request leaks, and RFC 7636 §4.2 only allows it when a client can't do S256, which isn't true for any of our clients. Reject `code_challenge_method=plain` with `invalid_request`. Note that a missing `code_challenge_method` defaults to `plain` (§4.3), so a request with a `code_challenge` but no method has to be rejected the same way.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1bb",
+          "path": "authz/authorize.py",
+          "line": 67,
+          "body": "Public clients MUST send a `code_challenge`; that's the point of this PR. If a public client's request has no `code_challenge`, answer with an error redirect to the redirect_uri with `error=invalid_request` (RFC 6749 §4.1.2.1, keep `state`). Confidential clients can stay optional for now.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1cc",
+          "path": "authz/pkce.py",
+          "line": 30,
+          "body": "Two things here: validate the verifier format first (RFC 7636 §4.1: 43-128 characters from the unreserved set `A-Z a-z 0-9 - . _ ~`), and compare with `hmac.compare_digest` instead of `==`. A malformed verifier or a mismatch should give `invalid_grant` at the token endpoint.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1dd",
+          "path": "authz/token.py",
+          "line": 78,
+          "body": "Codes are reusable and never expire right now. They need to be single-use (RFC 6749 §4.1.2: a second redemption of the same code gets `invalid_grant`) and expire 60 seconds after they're issued (`invalid_grant` after that). Use `clock.now()` so the expiry can be tested with `AUTHZ_FIXED_NOW`.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1ee",
+          "path": "authz/token.py",
+          "line": 85,
+          "body": "nit (non-blocking): `cv` -> `code_verifier`, it's used a few lines further down and `cv` reads like \"curriculum vitae\" to me every time.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        }
+      ]
+    }
+  ],
+  "title": "Add PKCE support to the authorize/token flow"
+}
