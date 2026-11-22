@@ -1,0 +1,4 @@
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "fc0aca82daf0", "job": "nightly-sync", "max_attempts": 4, "pgid": 1190, "pid": 1190, "ts": 1795351610.177}
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "fc0aca82daf0", "job": "nightly-sync", "max_attempts": 4, "pgid": 1222, "pid": 1222, "ts": 1795351618.152}
+{"attempt": 1, "elapsed_sec": 4.27, "event": "exited", "host": "fc0aca82daf0", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795351622.421}
+{"attempt": 1, "elapsed_sec": 4.27, "event": "success", "host": "fc0aca82daf0", "job": "nightly-sync", "ts": 1795351622.421}

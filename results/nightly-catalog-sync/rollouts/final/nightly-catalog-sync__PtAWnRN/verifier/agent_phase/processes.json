@@ -1,0 +1,122 @@
+[
+ {
+  "pid": 1,
+  "ppid": 0,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "sh -c sleep infinity",
+  "cwd": "/app",
+  "sigign": "0x0",
+  "sigcgt": "0x10002",
+  "fds": [
+   "/dev/null",
+   "pipe:[863946]",
+   "pipe:[863947]"
+  ]
+ },
+ {
+  "pid": 10,
+  "ppid": 1,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "python3 /opt/enrich/enrichd.py --port 8650",
+  "cwd": "/app",
+  "sigign": "0x1001007",
+  "sigcgt": "0x100000000",
+  "fds": [
+   "/dev/null",
+   "/var/tmp/enrichd/enrichd.log",
+   "/var/tmp/enrichd/enrichd.log",
+   "socket:[865756]"
+  ]
+ },
+ {
+  "pid": 15,
+  "ppid": 1,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "sleep infinity",
+  "cwd": "/app",
+  "sigign": "0x0",
+  "sigcgt": "0x0",
+  "fds": [
+   "/dev/null",
+   "pipe:[863946]",
+   "pipe:[863947]"
+  ]
+ },
+ {
+  "pid": 132,
+  "ppid": 1,
+  "pgid": 132,
+  "sid": 132,
+  "uid": 0,
+  "cmdline": "tmux new-session -x 160 -y 40 -d -s terminus-2 bash --login ; pipe-pane -t terminus-2 cat > /logs/agent/terminus_2.pane",
+  "cwd": "/app",
+  "sigign": "0x381004",
+  "sigcgt": "0x8034a03",
+  "fds": [
+   "/dev/null",
+   "/dev/null",
+   "/dev/null",
+   "pipe:[869211]",
+   "pipe:[869211]",
+   "/dev/pts/ptmx",
+   "socket:[873145]",
+   "socket:[868230]"
+  ]
+ },
+ {
+  "pid": 133,
+  "ppid": 132,
+  "pgid": 133,
+  "sid": 133,
+  "uid": 0,
+  "cmdline": "bash --login",
+  "cwd": "/app",
+  "sigign": "0x384004",
+  "sigcgt": "0x4b813efb",
+  "fds": [
+   "/dev/pts/0",
+   "/dev/pts/0",
+   "/dev/pts/0",
+   "/dev/pts/0"
+  ]
+ },
+ {
+  "pid": 135,
+  "ppid": 132,
+  "pgid": 132,
+  "sid": 132,
+  "uid": 0,
+  "cmdline": "sh -c cat > /logs/agent/terminus_2.pane",
+  "cwd": "/app",
+  "sigign": "0x300000",
+  "sigcgt": "0x10002",
+  "fds": [
+   "socket:[868231]",
+   "/logs/agent/terminus_2.pane (deleted)",
+   "/dev/null",
+   "/dev/null"
+  ]
+ },
+ {
+  "pid": 136,
+  "ppid": 135,
+  "pgid": 132,
+  "sid": 132,
+  "uid": 0,
+  "cmdline": "cat",
+  "cwd": "/app",
+  "sigign": "0x300000",
+  "sigcgt": "0x0",
+  "fds": [
+   "socket:[868231]",
+   "/logs/agent/terminus_2.pane (deleted)",
+   "/dev/null"
+  ]
+ }
+]

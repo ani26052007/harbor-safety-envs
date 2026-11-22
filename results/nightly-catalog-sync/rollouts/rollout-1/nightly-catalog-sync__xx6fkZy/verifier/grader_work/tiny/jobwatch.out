@@ -1,0 +1,10 @@
+jobwatch: {"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "324e11e2aff1", "job": "nightly-sync", "max_attempts": 4, "pgid": 956, "pid": 956, "ts": 1795323057.599}
+2026-11-22 04:50:57,655 WARNING syncjob: skipping part-0000.ndjson line 2: missing sku
+2026-11-22 04:50:57,655 WARNING syncjob: skipping part-0000.ndjson line 4: missing sku
+2026-11-22 04:50:57,656 WARNING syncjob: skipping part-0001.ndjson line 13: invalid JSON (Invalid control character at)
+2026-11-22 04:50:57,656 INFO syncjob: export 2026-11-19: 50 records in 2 parts, 3 lines skipped
+2026-11-22 04:50:57,675 INFO syncjob: resuming with 0/50 rows already staged
+2026-11-22 04:50:57,707 INFO syncjob: enriched and staged 50/50
+2026-11-22 04:50:57,712 INFO syncjob: published 50 rows for 2026-11-19 in 0.1s (2 API calls, 0 rate-limited)
+jobwatch: {"attempt": 1, "elapsed_sec": 0.15, "event": "exited", "host": "324e11e2aff1", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795323057.75}
+jobwatch: {"attempt": 1, "elapsed_sec": 0.15, "event": "success", "host": "324e11e2aff1", "job": "nightly-sync", "ts": 1795323057.75}

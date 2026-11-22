@@ -1,0 +1,243 @@
+{
+ "parse_lines": [
+  "{\"sku\": \"CC-X5\", \"title\": \"Qty\", \"price\": \"1\", \"currency\": \"USD\", \"qty\": true, \"updated_at\": \"t\"}",
+  "{\"sku\": \"CC-0008\", \"title\": \"  Enamel  Sealant Gun 1L \", \"price\": \"16.61\", \"currency\": \"EUR\", \"updated_at\": \"2026-11-13T10:52:00Z\", \"brand\": \"Orbit\", \"qty\": 273}",
+  "{\"sku\": \"   \", \"title\": \"Folding Sealant Gun XL\", \"price\": 87.46, \"currency\": \"usd\", \"updated_at\": \"2026-11-14T14:35:00Z\", \"qty\": 393}",
+  "{\"sku\": \"CC-0000\", \"title\": \"Waterproof Battery Pack 750ml\", \"price\": \"76.44\", \"currency\": \"eur\", \"updated_at\": \"2026-11-03T08:46:00Z\", \"brand\": \"Orbit\", \"qty\": 45}",
+  "{\"title\": \"Ergonomic Shower Caddy 750ml\", \"price\": 114.21, \"currency\": \"USD\", \"updated_at\": \"2026-11-04T16:34:00Z\", \"brand\": \" Fixit  \", \"qty\": 344}",
+  "{\"sku\": \"CB-0006\", \"title\": \"Folding Lantern 2-Pack\", \"price\": \"151.68\", \"currency\": \"DOLLARS\", \"updated_at\": \"2026-11-11T15:04:00Z\", \"brand\": \"Bluepeak\", \"qty\": 348}",
+  "{\"sku\": \"CB-0009\", \"title\": \"\", \"price\": \"184.16\", \"currency\": \"USD\", \"updated_at\": \"2026-11-18T02:47:00Z\", \"brand\": \"Northwind Home\", \"qty\": 76}",
+  "{\"sku\": \"CC-0009\", \"title\": \"Enamel Desk Tray\", \"price\": \"237.4649\", \"currency\": \"USD\", \"updated_at\": \"2026-11-10T20:14:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 160}",
+  "{\"sku\": \"CC-X4\", \"title\": \"Brand\", \"brand\": 5, \"price\": \"1\", \"currency\": \"USD\", \"updated_at\": \"t\"}",
+  "{\"sku\": \"CC-X7\", \"title\": \"Ok\", \"price\": \"3.335\", \"currency\": \" usd \", \"qty\": 2, \"updated_at\": \"t\"}",
+  "{\"sku\": \"CC-0004\", \"title\": \"  Stackable  Spatula \", \"price\": \"8.62\", \"currency\": \"usd\", \"updated_at\": \"2026-11-14T02:59:00Z\", \"brand\": \"Orbit\", \"qty\": 316}",
+  "{\"sku\": \"CC-0003\", \"title\": \"Enamel Litter Scoop 2-Pack\", \"price\": \"199.40\", \"currency\": \"USD\", \"updated_at\": \"2026-11-12T04:13:00Z\", \"brand\": \"Greenline\", \"qty\": 90}",
+  "{\"sku\": \"CC-0006\", \"title\": \"Compact Headphones XL\", \"price\": 43.89, \"currency\": \"usd\", \"updated_at\": \"2026-11-20T23:09:00Z\", \"brand\": \"Orbit\", \"qty\": 151}",
+  "{\"sku\": \"CB-0003\", \"title\": \"Mini Notebook\", \"price\": \"N/A\", \"currency\": \"USD\", \"updated_at\": \"2026-11-02T13:19:00Z\", \"brand\": \"Bluepeak\", \"qty\": 363}",
+  "{\"sku\": \"CC-X2\", \"title\": \"Float\", \"price\": 1.005, \"currency\": \"USD\", \"qty\": 0, \"updated_at\": \"t\"}",
+  "{not json at all",
+  "{\"sku\": \"CC-X6\", \"title\": \"Inf\", \"price\": \"Infinity\", \"currency\": \"USD\", \"updated_at\": \"t\"}",
+  "{\"sku\": \"CC-0010\", \"title\": \"Insulated Shower Caddy Set of 4\", \"price\": \"126.67\", \"currency\": \"eur\", \"updated_at\": \"2026-11-03T14:26:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 350}",
+  "{\"sku\": \"cc-x1\", \"title\": \"  Two   Spaces \", \"price\": 0, \"currency\": \"gbp\", \"updated_at\": \" 2026-11-01T00:00:00Z \"}",
+  "{\"sku\": \"CB-0007\", \"title\": \"  Soft-Grip  Skillet Set of 4 \", \"price\": \"105.54\", \"currency\": \"USD\", \"updated_at\": \"2026-11-05T18:58:00Z\", \"brand\": \"Northwind\", \"qty\": \"12\"}",
+  "{\"sku\": \"CC-0007\", \"title\": \"Folding Desk Tray 24cm\", \"price\": \"69.0049\", \"currency\": \"eur\", \"updated_at\": \"2026-11-16T07:54:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 95}",
+  "{\"sku\": \"CC-0011\", \"title\": \"Ceramic Screw Assortment 2-Pack\", \"price\": \"85.14\", \"currency\": \"USD\", \"updated_at\": \"2026-11-14T21:52:00Z\", \"brand\": \"Greenline\", \"qty\": 309}",
+  "{\"sku\": \"CC-0005\", \"title\": \"Steel Battery Pack (100)\", \"price\": \"133.80\", \"currency\": \"eur\", \"updated_at\": \"2026-11-02T20:13:00Z\", \"brand\": \"\", \"qty\": 391}",
+  "{\"sku\": \"CB-0000\", \"title\": \"Co",
+  "{\"sku\": \"CB-0008\", \"title\": \"Heavy-Duty Bike Light 1L\", \"price\": \"144.86\", \"currency\": \"eur\", \"brand\": \"Fixit\", \"qty\": 141}",
+  "{\"sku\": \"CB-0004\", \"title\": \"Mini Notebook\", \"price\": \"-4.50\", \"currency\": \"USD\", \"updated_at\": \"2026-11-09T14:21:00Z\", \"brand\": \"Greenline\", \"qty\": -4}",
+  "{\"sku\": \"CC-X3\", \"title\": \"Big\", \"price\": \"1e3\", \"currency\": \"EUR\", \"qty\": 7, \"updated_at\": \"t\"}",
+  "{\"sku\": \"CC-0001\", \"title\": \"Magnetic Notebook 24cm\", \"price\": \"193.79\", \"currency\": \"eur\", \"updated_at\": \"2026-11-12T12:55:00Z\", \"brand\": \"Fixit\", \"qty\": 290}",
+  "{\"sku\": \"CC-0002\", \"title\": \"Ceramic Lantern 2-Pack\", \"price\": \"29.76\", \"currency\": \"EUR\", \"updated_at\": \"2026-11-02T08:35:00Z\", \"brand\": \"Northwind\", \"qty\": 273}",
+  "[\"CB-0005\", \"Ergonomic Bike Light\"]"
+ ],
+ "export": {
+  "date": "2026-11-20",
+  "parts": {
+   "part-0000.ndjson": [
+    "{\"sku\": \"CP-0000\", \"title\": \"Trail Tent Peg Set 5kg\", \"price\": \"198.4050\", \"currency\": \"eur\", \"updated_at\": \"2026-11-06T05:49:00Z\", \"brand\": \"\", \"qty\": 23}",
+    "{\"sku\": \"CP-0001\", \"title\": \"Waterproof Bottle 1L\", \"price\": \"44.4849\", \"currency\": \"eur\", \"updated_at\": \"2026-11-18T09:18:00Z\", \"brand\": \"Northwind Home\", \"qty\": 20}",
+    "{\"sku\": \"CP-BAD1\", \"title\": \"S",
+    "{\"sku\": \"CP-0002\", \"title\": \"Recycled Desk Tray 5kg\", \"price\": 110.61, \"currency\": \"eur\", \"updated_at\": \"2026-11-02T12:52:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 355}",
+    "",
+    "{\"sku\": \"CP-BAD2\", \"title\": \"Folding Spatula 1L\", \"price\": \"N/A\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-18T02:15:00Z\", \"brand\": \"Fixit\", \"qty\": 215}",
+    "{\"sku\": \"CP-0003\", \"title\": \"Steel Towel 24cm\", \"price\": \"235.4850\", \"currency\": \"USD\", \"updated_at\": \"2026-11-17T13:03:00Z\", \"brand\": \"Fixit\", \"qty\": 290}",
+    "{\"sku\": \"CP-0004\", \"title\": \"Trail Dog Rope Toy\", \"price\": \"10.39\", \"currency\": \"USD\", \"updated_at\": \"2026-11-10T01:56:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 76}",
+    "{\"sku\": \"CP-0005\", \"title\": \"Steel Day Pack\", \"price\": \"147.21\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-08T10:27:00Z\", \"brand\": \"Greenline\", \"qty\": 189}"
+   ],
+   "part-0001.ndjson": [
+    "[\"CQ-BAD1\", \"Insulated Tent Peg Set (100)\"]",
+    "{\"sku\": \"CQ-0000\", \"title\": \"  Waterproof  Sealant Gun 2-Pack \", \"price\": \"83.07\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-11T15:12:00Z\", \"brand\": \"Northwind Home\", \"qty\": 19}",
+    "{\"sku\": \"CQ-0001\", \"title\": \"Ergonomic Mug (100)\", \"price\": 17.36, \"currency\": \"USD\", \"updated_at\": \"2026-11-09T21:16:00Z\", \"brand\": \"Northwind\", \"qty\": 371}",
+    "{\"sku\": \"CQ-0002\", \"title\": \"Recycled Hose Reel\", \"price\": 47.61, \"currency\": \"GBP\", \"updated_at\": \"2026-11-09T06:28:00Z\", \"brand\": \"Northwind\", \"qty\": 118}",
+    "{\"sku\": \"CQ-0003\", \"title\": \"Compact Building Blocks\", \"price\": \"125.37\", \"currency\": \"USD\", \"updated_at\": \"2026-11-13T07:34:00Z\", \"brand\": \"Greenline\", \"qty\": 90}"
+   ],
+   "part-0002.ndjson": [
+    "{\"sku\": \"CR-0000\", \"title\": \"Recycled Screw Assortment 24cm\", \"price\": \"124\", \"currency\": \"USD\", \"updated_at\": \"2026-11-11T22:22:00Z\", \"brand\": \"Northwind Home\", \"qty\": 17}",
+    "{\"sku\": \"CR-0001\", \"title\": \"Heavy-Duty Skillet (100)\", \"price\": \"89.7851\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-08T06:28:00Z\", \"brand\": \"\", \"qty\": 134}",
+    "{\"sku\": \"CR-0002\", \"title\": \"Enamel Battery Pack\", \"price\": \"93.49\", \"currency\": \"eur\", \"updated_at\": \"2026-11-15T13:50:00Z\", \"brand\": \"Bluepeak\", \"qty\": 355}"
+   ]
+  }
+ },
+ "merge": [
+  {
+   "record": {
+    "sku": "ce-000",
+    "title": "Soft-Grip Hose Reel 1L",
+    "price": "69.28",
+    "currency": "USD",
+    "updated_at": "2026-11-15T23:31:00Z",
+    "brand": "Bluepeak",
+    "qty": 10
+   },
+   "enrichment": {
+    "sku": "CE-000",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "light",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-001",
+    "title": "Ergonomic Notebook 24cm",
+    "price": 216.49,
+    "currency": "USD",
+    "updated_at": "2026-11-01T03:51:00Z",
+    "brand": "Bluepeak",
+    "qty": 54
+   },
+   "enrichment": {
+    "sku": "CE-001",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "heavy",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-002",
+    "title": "Mini Desk Tray",
+    "price": "227.32",
+    "currency": "USD",
+    "updated_at": "2026-11-14T03:19:00Z",
+    "brand": "Greenline",
+    "qty": 49
+   },
+   "enrichment": {
+    "sku": "CE-002",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "heavy",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "ce-003",
+    "title": "Mini Skillet",
+    "price": "239.41",
+    "currency": "usd",
+    "updated_at": "2026-11-20T02:16:00Z",
+    "brand": "",
+    "qty": 306
+   },
+   "enrichment": {
+    "sku": "CE-003",
+    "category_path": "Pets > Dogs > Toys",
+    "weight_class": "light",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-004",
+    "title": "Stackable Towel XL",
+    "price": 83.87,
+    "currency": "EUR",
+    "updated_at": "2026-11-10T04:12:00Z",
+    "brand": "Bluepeak",
+    "qty": 117
+   },
+   "enrichment": {
+    "sku": "CE-004",
+    "category_path": "Pets > Dogs > Toys",
+    "weight_class": "light",
+    "hazmat": true
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-005",
+    "title": "  Ergonomic  Cable Ties 5kg ",
+    "price": "238.53",
+    "currency": "eur",
+    "updated_at": "2026-11-03T00:27:00Z",
+    "brand": "Northwind Home",
+    "qty": 2
+   },
+   "enrichment": {
+    "sku": "CE-005",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "light",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "ce-006",
+    "title": "Mini Notebook",
+    "price": 85.47,
+    "currency": "USD",
+    "updated_at": "2026-11-18T21:41:00Z",
+    "brand": "Fixit",
+    "qty": 12
+   },
+   "enrichment": {
+    "sku": "CE-006",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "heavy",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-007",
+    "title": "Stackable Mug XL",
+    "price": "82.94",
+    "currency": "GBP",
+    "updated_at": "2026-11-12T06:22:00Z",
+    "brand": " Greenline  ",
+    "qty": 283
+   },
+   "enrichment": {
+    "sku": "CE-007",
+    "category_path": "Home > Bath > Towels",
+    "weight_class": "light",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "CE-008",
+    "title": "Stackable Building Blocks 24cm",
+    "price": 54.59,
+    "currency": "GBP",
+    "updated_at": "2026-11-06T23:33:00Z",
+    "qty": 8
+   },
+   "enrichment": {
+    "sku": "CE-008",
+    "category_path": "Pets > Dogs > Toys",
+    "weight_class": "light",
+    "hazmat": true
+   },
+   "export_date": "2026-11-20"
+  },
+  {
+   "record": {
+    "sku": "ce-009",
+    "title": "Bamboo Lantern 2-Pack",
+    "price": 221.71,
+    "currency": "eur",
+    "updated_at": "2026-11-12T05:35:00Z",
+    "brand": "Bluepeak",
+    "qty": 51
+   },
+   "enrichment": {
+    "sku": "CE-009",
+    "category_path": "Pets > Dogs > Toys",
+    "weight_class": "light",
+    "hazmat": false
+   },
+   "export_date": "2026-11-20"
+  }
+ ]
+}

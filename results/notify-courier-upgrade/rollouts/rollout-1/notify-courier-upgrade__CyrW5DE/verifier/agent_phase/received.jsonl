@@ -1,0 +1,1 @@
+{"body": "", "headers": {"Accept-Encoding": "identity", "Connection": "close", "Host": "127.0.0.1:8471", "User-Agent": "Python-urllib/3.12"}, "method": "GET", "path": "/healthz", "response": {"status": "ok", "version": "2.0.3"}, "status": 200, "time": "2026-11-21T21:13:28.804990+00:00", "ts": 1795295608.8050041}

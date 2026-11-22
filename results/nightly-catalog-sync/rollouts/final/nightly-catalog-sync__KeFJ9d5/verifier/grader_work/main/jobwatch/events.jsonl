@@ -1,0 +1,22 @@
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1148, "pid": 1148, "ts": 1795351549.206}
+{"attempt": 1, "elapsed_sec": 8.02, "event": "term_sent", "host": "dced4167ab37", "job": "nightly-sync", "pgid": 1148, "reason": "budget", "ts": 1795351557.227}
+{"attempt": 1, "elapsed_sec": 8.07, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795351557.277}
+{"delay_sec": 1.0, "event": "retry", "host": "dced4167ab37", "job": "nightly-sync", "next_attempt": 2, "ts": 1795351557.277}
+{"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1189, "pid": 1189, "ts": 1795351558.278}
+{"attempt": 2, "elapsed_sec": 8.02, "event": "term_sent", "host": "dced4167ab37", "job": "nightly-sync", "pgid": 1189, "reason": "budget", "ts": 1795351566.297}
+{"attempt": 2, "elapsed_sec": 8.07, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795351566.347}
+{"delay_sec": 1.0, "event": "retry", "host": "dced4167ab37", "job": "nightly-sync", "next_attempt": 3, "ts": 1795351566.347}
+{"attempt": 3, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1231, "pid": 1231, "ts": 1795351567.348}
+{"attempt": 3, "elapsed_sec": 1.15, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795351568.5}
+{"attempt": 3, "elapsed_sec": 19.3, "event": "success", "host": "dced4167ab37", "job": "nightly-sync", "ts": 1795351568.5}
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1246, "pid": 1246, "ts": 1795351571.632}
+{"attempt": 1, "elapsed_sec": 8.02, "event": "term_sent", "host": "dced4167ab37", "job": "nightly-sync", "pgid": 1246, "reason": "budget", "ts": 1795351579.657}
+{"attempt": 1, "elapsed_sec": 8.08, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795351579.708}
+{"delay_sec": 1.0, "event": "retry", "host": "dced4167ab37", "job": "nightly-sync", "next_attempt": 2, "ts": 1795351579.708}
+{"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1287, "pid": 1287, "ts": 1795351580.708}
+{"attempt": 2, "elapsed_sec": 8.02, "event": "term_sent", "host": "dced4167ab37", "job": "nightly-sync", "pgid": 1287, "reason": "budget", "ts": 1795351588.727}
+{"attempt": 2, "elapsed_sec": 8.07, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795351588.777}
+{"delay_sec": 1.0, "event": "retry", "host": "dced4167ab37", "job": "nightly-sync", "next_attempt": 3, "ts": 1795351588.777}
+{"attempt": 3, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1328, "pid": 1328, "ts": 1795351589.778}
+{"attempt": 3, "elapsed_sec": 1.15, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795351590.932}
+{"attempt": 3, "elapsed_sec": 19.3, "event": "success", "host": "dced4167ab37", "job": "nightly-sync", "ts": 1795351590.932}

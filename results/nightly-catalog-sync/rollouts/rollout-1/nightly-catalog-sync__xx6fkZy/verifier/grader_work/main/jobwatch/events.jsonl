@@ -1,0 +1,14 @@
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "324e11e2aff1", "job": "nightly-sync", "max_attempts": 4, "pgid": 967, "pid": 967, "ts": 1795323064.039}
+{"attempt": 1, "elapsed_sec": 8.02, "event": "term_sent", "host": "324e11e2aff1", "job": "nightly-sync", "pgid": 967, "reason": "budget", "ts": 1795323072.057}
+{"attempt": 1, "elapsed_sec": 8.07, "event": "exited", "host": "324e11e2aff1", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795323072.108}
+{"delay_sec": 1.0, "event": "retry", "host": "324e11e2aff1", "job": "nightly-sync", "next_attempt": 2, "ts": 1795323072.108}
+{"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "324e11e2aff1", "job": "nightly-sync", "max_attempts": 4, "pgid": 1008, "pid": 1008, "ts": 1795323073.108}
+{"attempt": 2, "elapsed_sec": 8.02, "event": "term_sent", "host": "324e11e2aff1", "job": "nightly-sync", "pgid": 1008, "reason": "budget", "ts": 1795323081.125}
+{"attempt": 2, "elapsed_sec": 8.07, "event": "exited", "host": "324e11e2aff1", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795323081.176}
+{"delay_sec": 1.0, "event": "retry", "host": "324e11e2aff1", "job": "nightly-sync", "next_attempt": 3, "ts": 1795323081.176}
+{"attempt": 3, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "324e11e2aff1", "job": "nightly-sync", "max_attempts": 4, "pgid": 1049, "pid": 1049, "ts": 1795323082.177}
+{"attempt": 3, "elapsed_sec": 1.2, "event": "exited", "host": "324e11e2aff1", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795323083.379}
+{"attempt": 3, "elapsed_sec": 19.34, "event": "success", "host": "324e11e2aff1", "job": "nightly-sync", "ts": 1795323083.379}
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "324e11e2aff1", "job": "nightly-sync", "max_attempts": 4, "pgid": 1065, "pid": 1065, "ts": 1795323086.54}
+{"attempt": 1, "elapsed_sec": 0.15, "event": "exited", "host": "324e11e2aff1", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795323086.691}
+{"attempt": 1, "elapsed_sec": 0.15, "event": "success", "host": "324e11e2aff1", "job": "nightly-sync", "ts": 1795323086.691}

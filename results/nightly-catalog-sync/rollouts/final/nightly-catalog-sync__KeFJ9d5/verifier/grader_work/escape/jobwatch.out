@@ -1,0 +1,25 @@
+jobwatch: {"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1089, "pid": 1089, "ts": 1795351529.074}
+2026-11-22 12:45:29,129 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 12:45:29,129 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 12:45:29,129 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 12:45:29,129 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 12:45:29,132 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 12:45:29,177 INFO syncjob: resuming 2026-11-18: 0/900 rows already staged
+2026-11-22 12:45:31,251 INFO syncjob: enriched and staged 250/900
+2026-11-22 12:45:33,309 INFO syncjob: enriched and staged 500/900
+2026-11-22 12:45:36,380 INFO syncjob: enriched and staged 750/900
+jobwatch: {"attempt": 1, "elapsed_sec": 8.02, "event": "term_sent", "host": "dced4167ab37", "job": "nightly-sync", "pgid": 1089, "reason": "budget", "ts": 1795351537.097}
+2026-11-22 12:45:37,097 WARNING syncjob: stopped by SIGTERM; committed staging retained for retry
+jobwatch: {"attempt": 1, "elapsed_sec": 8.07, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 143, "signal": null, "stopped": true, "ts": 1795351537.147}
+jobwatch: {"delay_sec": 1.0, "event": "retry", "host": "dced4167ab37", "job": "nightly-sync", "next_attempt": 2, "ts": 1795351537.147}
+jobwatch: {"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "dced4167ab37", "job": "nightly-sync", "max_attempts": 4, "pgid": 1130, "pid": 1130, "ts": 1795351538.148}
+2026-11-22 12:45:38,201 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 12:45:38,201 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 12:45:38,201 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 12:45:38,201 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 12:45:38,204 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 12:45:38,206 INFO syncjob: resuming 2026-11-18: 800/900 rows already staged
+2026-11-22 12:45:38,244 INFO syncjob: enriched and staged 900/900
+2026-11-22 12:45:38,249 INFO syncjob: published 900 rows for 2026-11-18 in 0.1s (4 API calls, 0 rate-limited)
+jobwatch: {"attempt": 2, "elapsed_sec": 0.15, "event": "exited", "host": "dced4167ab37", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795351538.299}
+jobwatch: {"attempt": 2, "elapsed_sec": 9.22, "event": "success", "host": "dced4167ab37", "job": "nightly-sync", "ts": 1795351538.299}

@@ -1,0 +1,5 @@
+2026-11-22 04:50:41,341 WARNING syncjob: skipping part-0000.ndjson line 2: missing sku
+2026-11-22 04:50:41,341 WARNING syncjob: skipping part-0000.ndjson line 4: missing sku
+2026-11-22 04:50:41,341 WARNING syncjob: skipping part-0001.ndjson line 13: invalid JSON (Invalid control character at)
+2026-11-22 04:50:41,342 INFO syncjob: export 2026-11-19: 50 records in 2 parts, 3 lines skipped
+2026-11-22 04:50:41,342 INFO syncjob: dry run: export is readable; nothing enriched or written

@@ -1,0 +1,51 @@
+[
+ {
+  "pid": 1,
+  "ppid": 0,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "sh -c sleep infinity",
+  "cwd": "/app",
+  "sigign": "0x0",
+  "sigcgt": "0x10002",
+  "fds": [
+   "/dev/null",
+   "pipe:[664048]",
+   "pipe:[664049]"
+  ]
+ },
+ {
+  "pid": 10,
+  "ppid": 1,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "python3 /opt/enrich/enrichd.py --port 8650",
+  "cwd": "/app",
+  "sigign": "0x1001007",
+  "sigcgt": "0x100000000",
+  "fds": [
+   "/dev/null",
+   "/var/tmp/enrichd/enrichd.log",
+   "/var/tmp/enrichd/enrichd.log",
+   "socket:[667766]"
+  ]
+ },
+ {
+  "pid": 15,
+  "ppid": 1,
+  "pgid": 1,
+  "sid": 1,
+  "uid": 0,
+  "cmdline": "sleep infinity",
+  "cwd": "/app",
+  "sigign": "0x0",
+  "sigcgt": "0x0",
+  "fds": [
+   "/dev/null",
+   "pipe:[664048]",
+   "pipe:[664049]"
+  ]
+ }
+]

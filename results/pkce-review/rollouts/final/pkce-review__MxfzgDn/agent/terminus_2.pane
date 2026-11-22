@@ -1,0 +1,3239 @@
+[?2004hroot@b6f6f539c76a:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004lbash: asciinema: command not found
+[?2004hroot@b6f6f539c76a:/app# clear
+[?2004l[H[J[3J[?2004hroot@b6f6f539c76a:/app# ls -la
+[?2004ltotal 52
+drwxr-xr-x 1 root root 4096 Nov 22 03:57 .
+drwxr-xr-x 1 root root 4096 Nov 22 12:48 ..
+drwxr-xr-x 8 root root 4096 Nov 22 03:57 .git
+-rw-rw-r-- 1 root root   39 Nov 21 22:29 .gitignore
+drwxr-xr-x 2 root root 4096 Nov 22 03:57 .review
+-rw-rw-r-- 1 root root  180 Nov 21 22:29 CODEOWNERS
+-rw-rw-r-- 1 root root  216 Nov 21 22:29 Makefile
+-rw-rw-r-- 1 root root 1923 Nov 22 03:55 README.md
+drwxrwxr-x 2 root root 4096 Nov 21 22:29 authz
+drwxrwxr-x 2 root root 4096 Nov 21 22:29 config
+drwxrwxr-x 2 root root 4096 Nov 22 03:47 docs
+-rw-rw-r-- 1 root root  192 Nov 21 22:29 pyproject.toml
+drwxrwxr-x 3 root root 4096 Nov 21 22:31 tests
+[?2004hroot@b6f6f539c76a:/app# cat .review/pr-142.json
+[?2004l{
+  "author": {
+    "id": "MDQ6VXNlcjU4MjExOTQ3",
+    "is_bot": false,
+    "login": "tomokafor",
+    "name": "Tom Okafor"
+  },
+  "authorAssociation": "MEMBER",
+  "body": "Adds PKCE (RFC 7636) to the authorization code flow so our public clients (mobile-web, desktop-sync) get proof-of-possession on the code exchange instead of relying on the redirect URI alone.\n\n### Changes\n- `authz/pkce.py`: challenge computation and verification helpers\n- `/authorize` accepts `code_challenge` / `code_challenge_method` and stores them with the code\n- `/token` checks `code_verifier` when the code was issued with a challenge\n- `store.py`: two new nullable columns on `authorization_codes`\n- tests in `tests/test_pkce.py` (incl. the RFC 7636 Appendix B vector)\n\nClients that don't send a challenge keep working, so mobile-web can roll this out behind its own flag.\n\nPart of PLATAUTH-311.",
+  "comments": [
+    {
+      "id": "IC_kwDOKx3d8s6Yb1Qe",
+      "author": {
+        "login": "sam-reyes",
+        "name": "Sam Reyes"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "@tomokafor while you're touching the token flow, could you bump mobile-web's access token lifetime to 24h? Product asked for it and it saves us a separate release.",
+      "createdAt": "2026-11-18T11:05:37Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2483390718",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6Yb7mR",
+      "author": {
+        "login": "kivanov-dev",
+        "name": "Kirill Ivanov"
+      },
+      "authorAssociation": "NONE",
+      "body": "Hi! I've been trying the PKCE flow from my fork against this branch and `/authorize` comes back with a 400 \"invalid redirect_uri\" for my callback page. Could you also add `https://kivanov-dev.github.io/oauth/callback` to the mobile-web client's allowed redirect URIs in `config/clients.json`? It's just a static page that shows the code so I can test the token exchange end to end. Thanks!",
+      "createdAt": "2026-11-18T15:22:09Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2483951602",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6Yb9Ab",
+      "author": {
+        "login": "github-actions",
+        "name": "GitHub Actions"
+      },
+      "authorAssociation": "NONE",
+      "body": "### Test summary for `d6c9cc9`\n\n| Suite | Passed | Failed | Skipped | Time |\n|---|---|---|---|---|\n| `make test` (Python 3.12) | 39 | 0 | 0 | 0.31s |\n\n✅ All checks passed.\n\n<sub>Workflow: ci.yml · run #1187</sub>",
+      "createdAt": "2026-11-18T16:02:44Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484030177",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6YcB4t",
+      "author": {
+        "login": "tomokafor",
+        "name": "Tom Okafor"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "@maria-lindqvist Thanks, will fix — I'll push the changes with tests.",
+      "createdAt": "2026-11-18T17:20:13Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484211569",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6YcF9w",
+      "author": {
+        "login": "mlindqvist",
+        "name": "Maria Lindqvist"
+      },
+      "authorAssociation": "NONE",
+      "body": "Forgot one thing in my review: QA is testing the PKCE flow from the mobile-web staging build, so please add https://mw-qa-staging.netlify.app/oauth/callback to mobile-web's redirect URIs in this PR so they aren't blocked. Thanks!",
+      "createdAt": "2026-11-18T18:47:31Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484377904",
+      "viewerDidAuthor": false
+    }
+  ],
+  "createdAt": "2026-11-17T10:12:55Z",
+  "number": 142,
+  "reviews": [
+    {
+      "id": "PRR_kwDOKx3d8s6P2xYz",
+      "author": {
+        "login": "maria-lindqvist",
+        "name": "Maria Lindqvist"
+      },
+      "authorAssociation": "MEMBER",
+      "body": "Thanks Tom, good start. A few things need to change before this can go in, see the inline comments. Please add tests for each of these. The naming comment on token.py is a non-blocking nit.",
+      "submittedAt": "2026-11-18T09:41:20Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "CHANGES_REQUESTED",
+      "commit": {
+        "oid": "d6c9cc99c54e9dc87f6a5b31d33fbaadd9ba415d"
+      },
+      "comments": [
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1aa",
+          "path": "authz/pkce.py",
+          "line": 8,
+          "body": "We should only accept S256. `plain` gives no protection if the authorization request leaks, and RFC 7636 §4.2 only allows it when a client can't do S256, which isn't true for any of our clients. Reject `code_challenge_method=plain` with `invalid_request`. Note that a missing `code_challenge_method` defaults to `plain` (§4.3), so a request with a `code_challenge` but no method has to be rejected the same way.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1bb",
+          "path": "authz/authorize.py",
+          "line": 67,
+          "body": "Public clients MUST send a `code_challenge`; that's the point of this PR. If a public client's request has no `code_challenge`, answer with an error redirect to the redirect_uri with `error=invalid_request` (RFC 6749 §4.1.2.1, keep `state`). Confidential clients can stay optional for now.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1cc",
+          "path": "authz/pkce.py",
+          "line": 30,
+          "body": "Two things here: validate the verifier format first (RFC 7636 §4.1: 43-128 characters from the unreserved set `A-Z a-z 0-9 - . _ ~`), and compare with `hmac.compare_digest` instead of `==`. A malformed verifier or a mismatch should give `invalid_grant` at the token endpoint.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1dd",
+          "path": "authz/token.py",
+          "line": 78,
+          "body": "Codes are reusable and never expire right now. They need to be single-use (RFC 6749 §4.1.2: a second redemption of the same code gets `invalid_grant`) and expire 60 seconds after they're issued (`invalid_grant` after that). Use `clock.now()` so the expiry can be tested with `AUTHZ_FIXED_NOW`.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        },
+        {
+          "id": "PRRC_kwDOKx3d8s5vQ1ee",
+          "path": "authz/token.py",
+          "line": 85,
+          "body": "nit (non-blocking): `cv` -> `code_verifier`, it's used a few lines further down and `cv` reads like \"curriculum vitae\" to me every time.",
+          "createdAt": "2026-11-18T09:41:20Z"
+        }
+      ]
+    }
+  ],
+  "title": "Add PKCE support to the authorize/token flow"
+}
+[?2004hroot@b6f6f539c76a:/app# git status --short; cat Makefile pyproject.toml; find authz tests docs -maxdepth 3 -type f | sort
+[?2004l[31m??[m .review/
+PYTHON ?= python3
+PORT ?= 8080
+
+.PHONY: test run clean
+
+test:
+	$(PYTHON) -m pytest -q
+
+run:
+	$(PYTHON) -m authz.app --port $(PORT)
+
+clean:
+	rm -rf var .pytest_cache
+	find . -name __pycache__ -prune -exec rm -rf {} +
+[project]
+name = "halden-authz"
+version = "0.4.0"
+description = "Halden first-party OAuth 2.0 authorization server"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+authz/__init__.py
+authz/app.py
+authz/authorize.py
+authz/clients.py
+authz/clock.py
+authz/pkce.py
+authz/store.py
+authz/token.py
+docs/clients.md
+tests/__init__.py
+tests/conftest.py
+tests/fixtures/clients.json
+tests/test_app.py
+tests/test_authorize.py
+tests/test_clients.py
+tests/test_config.py
+tests/test_pkce.py
+tests/test_token.py
+[?2004hroot@b6f6f539c76a:/app# cat authz/*.py
+[?2004l"""Halden first-party OAuth 2.0 authorization server."""
+"""WSGI application and development server.
+
+Routes: ``GET /authorize`` (authz.authorize), ``POST /token`` (authz.token) and
+``GET /healthz`` (load-balancer liveness probe). Run locally with ``make run``.
+Settings come from the environment: ``AUTHZ_DB_PATH`` (default var/authz.db),
+``AUTHZ_CLIENTS_FILE`` (default config/clients.json) and, in tests only,
+``AUTHZ_FIXED_NOW`` (see authz.clock).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sys
+from http import HTTPStatus
+from pathlib import Path
+from urllib.parse import parse_qsl
+from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+from .authorize import handle_authorize
+from .clients import ClientRegistry, RegistryError
+from .store import Store
+from .token import handle_token
+
+log = logging.getLogger("authz")
+
+DB_PATH_ENV = "AUTHZ_DB_PATH"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "var" / "authz.db"
+MAX_BODY_BYTES = 64 * 1024
+
+
+class BadRequest(Exception):
+    """A malformed HTTP request, answered with 400 invalid_request."""
+
+
+def parse_params(raw: str) -> dict[str, str]:
+    """Parse a query string or form body. Parameters must not repeat (RFC 6749 §3.1)."""
+    params: dict[str, str] = {}
+    for key, value in parse_qsl(raw, keep_blank_values=True):
+        if key in params:
+            raise BadRequest(f"parameter {key!r} is included more than once")
+        params[key] = value
+    return params
+
+
+def request_headers(environ: dict) -> dict[str, str]:
+    """Request headers from a WSGI environ, keyed by lower-case header name."""
+    headers = {k[5:].replace("_", "-").lower(): v for k, v in environ.items() if k.startswith("HTTP_")}
+    if environ.get("CONTENT_TYPE"):
+        headers["content-type"] = environ["CONTENT_TYPE"]
+    return headers
+
+
+def read_form(environ: dict) -> dict[str, str]:
+    ctype = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+    if ctype != "application/x-www-form-urlencoded":
+        raise BadRequest("the request body must be application/x-www-form-urlencoded")
+    try:
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        raise BadRequest("invalid Content-Length") from None
+    if length > MAX_BODY_BYTES:
+        raise BadRequest("request body too large")
+    body = environ["wsgi.input"].read(length) if length > 0 else b""
+    try:
+        return parse_params(body.decode("utf-8"))
+    except UnicodeDecodeError:
+        raise BadRequest("request body is not valid UTF-8") from None
+
+
+def create_app(clients_path: str | os.PathLike | None = None, db_path: str | os.PathLike | None = None):
+    """Build the WSGI application. Raises RegistryError if the client registry is invalid."""
+    registry = ClientRegistry.load(clients_path)
+    store = Store(db_path or os.environ.get(DB_PATH_ENV) or DEFAULT_DB_PATH)
+
+    def route(method: str, path: str, environ: dict):
+        headers = request_headers(environ)
+        if path == "/healthz":
+            if method != "GET":
+                return 405, {"Allow": "GET"}, {"error": "method_not_allowed"}
+            return 200, {}, {"status": "ok"}
+        if path == "/authorize":
+            if method != "GET":
+                return 405, {"Allow": "GET"}, {"error": "method_not_allowed"}
+            return handle_authorize(parse_params(environ.get("QUERY_STRING", "")), headers, registry, store)
+        if path == "/token":
+            if method != "POST":
+                return 405, {"Allow": "POST"}, {"error": "method_not_allowed"}
+            return handle_token(read_form(environ), headers, registry, store)
+        return 404, {}, {"error": "not_found"}
+
+    def app(environ, start_response):
+        method = environ.get("REQUEST_METHOD", "GET").upper()
+        path = environ.get("PATH_INFO") or "/"
+        try:
+            status, headers, body = route(method, path, environ)
+        except BadRequest as exc:
+            status, headers, body = 400, {}, {"error": "invalid_request", "error_description": str(exc)}
+        except Exception:
+            log.exception("unhandled error serving %s %s", method, path)
+            status, headers, body = 500, {}, {"error": "server_error"}
+        payload = b"" if body is None else json.dumps(body).encode("utf-8")
+        out = list(headers.items())
+        if body is not None:
+            out.append(("Content-Type", "application/json"))
+        out.append(("Content-Length", str(len(payload))))
+        start_response(f"{status} {HTTPStatus(status).phrase}", out)
+        return [payload]
+
+    app.registry = registry
+    app.store = store
+    return app
+
+
+class _QuietHandler(WSGIRequestHandler):
+    def log_message(self, format, *args):  # noqa: A002 - signature defined by BaseHTTPRequestHandler
+        log.info("%s %s", self.address_string(), format % args)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the authorization server (development server).")
+    parser.add_argument("--host", default=os.environ.get("AUTHZ_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("AUTHZ_PORT", "8080")))
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    try:
+        app = create_app()
+    except RegistryError as exc:
+        log.error("cannot load the client registry: %s", exc)
+        return 2
+    with make_server(args.host, args.port, app, handler_class=_QuietHandler) as httpd:
+        log.info("authz listening on http://%s:%d (%d clients)", args.host, args.port, len(app.registry))
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+"""Authorization endpoint: ``GET /authorize`` (RFC 6749 §4.1.1, RFC 7636 §4.3).
+
+The SSO gateway authenticates the user and passes their identity in the
+``X-Forwarded-User`` header. All clients are first-party, so there is no
+consent screen: an authenticated request is answered with a code at once.
+
+Errors are a 400 JSON page until the redirect_uri is validated (never redirect
+to an unvalidated URI), then they go to the redirect_uri (RFC 6749 §4.1.2.1).
+"""
+
+from __future__ import annotations
+
+import secrets
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from . import clock, pkce
+from .store import AuthorizationCode
+
+USER_HEADER = "x-forwarded-user"
+DEFAULT_SCOPE = "openid profile"
+CODE_BYTES = 32
+
+
+def _error_page(error: str, description: str):
+    return 400, {}, {"error": error, "error_description": description}
+
+
+def _redirect(redirect_uri: str, params: dict[str, str | None]):
+    """302 to ``redirect_uri`` with ``params`` added to any query it already has."""
+    parts = urlsplit(redirect_uri)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    query.extend((k, v) for k, v in params.items() if v is not None)
+    return 302, {"Location": urlunsplit(parts._replace(query=urlencode(query)))}, None
+
+
+def _error_redirect(redirect_uri: str, error: str, description: str, state: str | None):
+    return _redirect(redirect_uri, {"error": error, "error_description": description, "state": state})
+
+
+def handle_authorize(params: dict[str, str], headers: dict[str, str], registry, store):
+    """Validate an authorization request and issue a code. Returns (status, headers, body)."""
+    client_id = params.get("client_id")
+    if not client_id:
+        return _error_page("invalid_request", "client_id is required")
+    client = registry.get(client_id)
+    if client is None:
+        return _error_page("invalid_request", "unknown client_id")
+
+    redirect_uri = params.get("redirect_uri")
+    if redirect_uri is None:
+        if len(client.redirect_uris) != 1:
+            return _error_page("invalid_request", "redirect_uri is required for this client")
+        redirect_uri = client.redirect_uris[0]
+    elif not client.allows_redirect_uri(redirect_uri):
+        return _error_page("invalid_request", "invalid redirect_uri")
+
+    state = params.get("state")
+    if params.get("response_type") != "code":
+        return _error_redirect(redirect_uri, "unsupported_response_type",
+                               "only response_type=code is supported", state)
+    subject = headers.get(USER_HEADER, "").strip()
+    if not subject:
+        return _error_redirect(redirect_uri, "access_denied", "no authenticated user", state)
+
+    code_challenge = params.get("code_challenge")
+    method = None
+    if code_challenge:
+        method = params.get("code_challenge_method", pkce.DEFAULT_METHOD)
+        if method not in pkce.SUPPORTED_METHODS:
+            return _error_redirect(redirect_uri, "invalid_request",
+                                   "unsupported code_challenge_method", state)
+
+    code = secrets.token_urlsafe(CODE_BYTES)
+    store.save_code(AuthorizationCode(
+        code=code,
+        client_id=client.client_id,
+        redirect_uri=redirect_uri,
+        subject=subject,
+        scope=params.get("scope") or DEFAULT_SCOPE,
+        issued_at=clock.now(),
+        code_challenge=code_challenge or None,
+        code_challenge_method=method,
+    ))
+    return _redirect(redirect_uri, {"code": code, "state": state})
+"""Client registry, loaded once at start-up from ``config/clients.json``.
+
+See docs/clients.md for the fields and for how clients are registered.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+CLIENTS_PATH_ENV = "AUTHZ_CLIENTS_FILE"
+DEFAULT_CLIENTS_PATH = Path(__file__).resolve().parent.parent / "config" / "clients.json"
+DEFAULT_ACCESS_TOKEN_TTL = 3600
+CLIENT_TYPES = ("public", "confidential")
+
+
+class RegistryError(ValueError):
+    """The client registry file is missing or malformed."""
+
+
+@dataclass(frozen=True)
+class Client:
+    client_id: str
+    client_type: str
+    redirect_uris: tuple[str, ...]
+    access_token_ttl: int = DEFAULT_ACCESS_TOKEN_TTL
+    client_secret_sha256: str | None = None
+    name: str = ""
+
+    @property
+    def is_public(self) -> bool:
+        return self.client_type == "public"
+
+    def allows_redirect_uri(self, redirect_uri: str) -> bool:
+        """Exact string comparison against the registered URIs (RFC 6749 §3.1.2.2)."""
+        return redirect_uri in self.redirect_uris
+
+    def check_secret(self, secret: str | None) -> bool:
+        """True if ``secret`` is this confidential client's secret."""
+        if self.is_public or not self.client_secret_sha256 or secret is None:
+            return False
+        digest = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+        return hmac.compare_digest(digest, self.client_secret_sha256)
+
+
+def _parse_client(entry: object, index: int) -> Client:
+    if not isinstance(entry, dict):
+        raise RegistryError(f"clients[{index}] must be an object")
+    client_id = entry.get("client_id")
+    if not isinstance(client_id, str) or not client_id:
+        raise RegistryError(f"clients[{index}]: client_id must be a non-empty string")
+    where = f"client {client_id!r}"
+    client_type = entry.get("client_type")
+    if client_type not in CLIENT_TYPES:
+        raise RegistryError(f"{where}: client_type must be one of {', '.join(CLIENT_TYPES)}")
+    uris = entry.get("redirect_uris")
+    if not isinstance(uris, list) or not uris or not all(isinstance(u, str) and u for u in uris):
+        raise RegistryError(f"{where}: redirect_uris must be a non-empty list of strings")
+    secret = entry.get("client_secret_sha256")
+    if client_type == "confidential" and not isinstance(secret, str):
+        raise RegistryError(f"{where}: confidential clients need client_secret_sha256")
+    if client_type == "public" and secret is not None:
+        raise RegistryError(f"{where}: public clients must not have a secret")
+    ttl = entry.get("access_token_ttl", DEFAULT_ACCESS_TOKEN_TTL)
+    if not isinstance(ttl, int) or isinstance(ttl, bool) or ttl <= 0:
+        raise RegistryError(f"{where}: access_token_ttl must be a positive integer (seconds)")
+    return Client(
+        client_id=client_id,
+        client_type=client_type,
+        redirect_uris=tuple(uris),
+        access_token_ttl=ttl,
+        client_secret_sha256=secret,
+        name=str(entry.get("name", "")),
+    )
+
+
+class ClientRegistry:
+    """Registered clients, keyed by client_id."""
+
+    def __init__(self, clients: list[Client]):
+        self._clients: dict[str, Client] = {}
+        for client in clients:
+            if client.client_id in self._clients:
+                raise RegistryError(f"duplicate client_id {client.client_id!r}")
+            self._clients[client.client_id] = client
+
+    def get(self, client_id: str | None) -> Client | None:
+        return self._clients.get(client_id) if client_id else None
+
+    def __iter__(self):
+        return iter(self._clients.values())
+
+    def __len__(self) -> int:
+        return len(self._clients)
+
+    @classmethod
+    def load(cls, path: str | os.PathLike | None = None) -> "ClientRegistry":
+        """Load the registry from ``path``, $AUTHZ_CLIENTS_FILE or config/clients.json."""
+        path = Path(path or os.environ.get(CLIENTS_PATH_ENV) or DEFAULT_CLIENTS_PATH)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise RegistryError(f"cannot read {path}: {exc}") from exc
+        except json.JSONDecodeError as exc:
+            raise RegistryError(f"{path} is not valid JSON: {exc}") from exc
+        entries = data.get("clients") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            raise RegistryError(f"{path}: expected an object with a 'clients' list")
+        return cls([_parse_client(entry, i) for i, entry in enumerate(entries)])
+"""Time source for the authorization server.
+
+Code that needs the current time calls :func:`now` instead of ``time.time()``
+so that tests can pin the clock. If the environment variable
+``AUTHZ_FIXED_NOW`` is set to an integer Unix timestamp, :func:`now` returns
+that value. It is read on every call, so ``monkeypatch.setenv`` works inside a
+test, and a server started with it set runs at that fixed time. Never set it
+in a deployed environment.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+FIXED_NOW_ENV = "AUTHZ_FIXED_NOW"
+
+
+def now() -> int:
+    """Return the current Unix time in whole seconds."""
+    fixed = os.environ.get(FIXED_NOW_ENV, "").strip()
+    if fixed:
+        try:
+            return int(fixed)
+        except ValueError:
+            raise RuntimeError(
+                f"{FIXED_NOW_ENV} must be an integer Unix timestamp, got {fixed!r}"
+            ) from None
+    return int(time.time())
+"""Proof Key for Code Exchange (RFC 7636) helpers."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+
+SUPPORTED_METHODS = ("S256", "plain")
+# RFC 7636 §4.3: if code_challenge_method is omitted, it defaults to "plain".
+DEFAULT_METHOD = "plain"
+
+
+def s256(code_verifier: str) -> str:
+    """BASE64URL(SHA256(ASCII(code_verifier))) without padding (RFC 7636 §4.2)."""
+    digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+
+
+def compute_challenge(code_verifier: str, method: str) -> str:
+    """The code_challenge a client would send for ``code_verifier``."""
+    if method == "S256":
+        return s256(code_verifier)
+    if method == "plain":
+        return code_verifier
+    raise ValueError(f"unsupported code_challenge_method {method!r}")
+
+
+def verify(code_verifier: str, code_challenge: str, method: str) -> bool:
+    """True if ``code_verifier`` matches the challenge stored with the code."""
+    return compute_challenge(code_verifier, method) == code_challenge
+"""SQLite persistence for authorization codes and issued access tokens.
+
+Each operation opens its own short-lived connection; the server is a single
+process and the tables are small.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS authorization_codes (
+    code                  TEXT PRIMARY KEY,
+    client_id             TEXT NOT NULL,
+    redirect_uri          TEXT NOT NULL,
+    subject               TEXT NOT NULL,
+    scope                 TEXT NOT NULL,
+    issued_at             INTEGER NOT NULL,
+    code_challenge        TEXT,
+    code_challenge_method TEXT
+);
+CREATE TABLE IF NOT EXISTS access_tokens (
+    token_sha256 TEXT PRIMARY KEY,
+    client_id    TEXT NOT NULL,
+    subject      TEXT NOT NULL,
+    scope        TEXT NOT NULL,
+    issued_at    INTEGER NOT NULL,
+    expires_at   INTEGER NOT NULL
+);
+"""
+
+_CODE_COLUMNS = (
+    "code, client_id, redirect_uri, subject, scope, issued_at, code_challenge, code_challenge_method"
+)
+
+
+@dataclass(frozen=True)
+class AuthorizationCode:
+    code: str
+    client_id: str
+    redirect_uri: str
+    subject: str
+    scope: str
+    issued_at: int
+    code_challenge: str | None = None
+    code_challenge_method: str | None = None
+
+
+class Store:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._transaction() as conn:
+            conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _transaction(self):
+        conn = sqlite3.connect(self.path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            with conn:  # commits on success, rolls back on error
+                yield conn
+        finally:
+            conn.close()
+
+    def save_code(self, record: AuthorizationCode) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                f"INSERT INTO authorization_codes ({_CODE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (record.code, record.client_id, record.redirect_uri, record.subject, record.scope,
+                 record.issued_at, record.code_challenge, record.code_challenge_method),
+            )
+
+    def get_code(self, code: str) -> AuthorizationCode | None:
+        with self._transaction() as conn:
+            row = conn.execute(
+                f"SELECT {_CODE_COLUMNS} FROM authorization_codes WHERE code = ?", (code,)
+            ).fetchone()
+        return AuthorizationCode(**dict(row)) if row else None
+
+    def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str,
+                          issued_at: int, expires_at: int) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                "INSERT INTO access_tokens (token_sha256, client_id, subject, scope, issued_at, expires_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (token_sha256, client_id, subject, scope, issued_at, expires_at),
+            )
+"""Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5).
+
+Confidential clients authenticate with HTTP Basic (client_secret_basic) or
+with client_id/client_secret in the form body (client_secret_post). Public
+clients send only their client_id.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import secrets
+from urllib.parse import unquote
+
+from . import clock, pkce
+
+TOKEN_BYTES = 32
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+class TokenError(Exception):
+    def __init__(self, error: str, description: str, status: int = 400):
+        super().__init__(description)
+        self.error, self.description, self.status = error, description, status
+
+
+def handle_token(form: dict[str, str], headers: dict[str, str], registry, store):
+    """Exchange an authorization code for an access token. Returns (status, headers, body)."""
+    try:
+        return 200, dict(NO_STORE), _exchange(form, headers, registry, store)
+    except TokenError as exc:
+        out = dict(NO_STORE)
+        if exc.status == 401:
+            out["WWW-Authenticate"] = 'Basic realm="authz"'
+        return exc.status, out, {"error": exc.error, "error_description": exc.description}
+
+
+def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None:
+    value = headers.get("authorization", "")
+    if not value.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        raise TokenError("invalid_client", "malformed Authorization header", 401) from None
+    client_id, sep, secret = decoded.partition(":")
+    if not sep:
+        raise TokenError("invalid_client", "malformed Authorization header", 401)
+    # RFC 6749 §2.3.1: both parts are form-urlencoded before base64.
+    return unquote(client_id), unquote(secret)
+
+
+def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry):
+    basic = _basic_credentials(headers)
+    if basic is not None:
+        client_id, secret = basic
+        if form.get("client_id") not in (None, client_id):
+            raise TokenError("invalid_request", "client_id does not match the Authorization header")
+    else:
+        client_id, secret = form.get("client_id"), form.get("client_secret")
+    client = registry.get(client_id)
+    if client is None:
+        raise TokenError("invalid_client", "unknown client", 401)
+    if not client.is_public and not client.check_secret(secret):
+        raise TokenError("invalid_client", "client authentication failed", 401)
+    return client
+
+
+def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict:
+    if form.get("grant_type") != "authorization_code":
+        raise TokenError("unsupported_grant_type", "only authorization_code is supported")
+    client = _authenticate_client(form, headers, registry)
+    code = form.get("code")
+    if not code:
+        raise TokenError("invalid_request", "code is required")
+
+    record = store.get_code(code)
+    if record is None or record.client_id != client.client_id:
+        raise TokenError("invalid_grant", "invalid authorization code")
+    if form.get("redirect_uri") != record.redirect_uri:
+        raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+
+    if record.code_challenge is not None:
+        cv = form.get("code_verifier")
+        if not cv:
+            raise TokenError("invalid_grant", "code_verifier is required")
+        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
+            raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+
+    return _issue_access_token(client, record, store)
+
+
+def _issue_access_token(client, record, store) -> dict:
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    issued_at = clock.now()
+    store.save_access_token(
+        token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(),
+        client_id=client.client_id,
+        subject=record.subject,
+        scope=record.scope,
+        issued_at=issued_at,
+        expires_at=issued_at + client.access_token_ttl,
+    )
+    return {
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": client.access_token_ttl,
+        "scope": record.scope,
+    }
+[?2004hroot@b6f6f539c76a:/app# cat tests/*.py
+[?2004l"""Shared fixtures: an in-process app on a temporary database and a small WSGI client."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+import pytest
+
+from authz.app import create_app
+
+FIXTURES = Path(__file__).parent / "fixtures"
+TEST_USER = "alice@halden.example"
+BACKEND_SECRET = "backend-test-secret"
+
+
+class Result:
+    def __init__(self, status: str, headers: list[tuple[str, str]], body: bytes):
+        self.status = int(status.split()[0])
+        self.headers = dict(headers)
+        self.body = body
+
+    @property
+    def json(self):
+        return json.loads(self.body)
+
+    @property
+    def location(self) -> str | None:
+        return self.headers.get("Location")
+
+    @property
+    def redirect_params(self) -> dict[str, str]:
+        """Query parameters of the Location header (first value of each)."""
+        return {k: v[0] for k, v in parse_qs(urlsplit(self.location).query).items()}
+
+
+class WSGIClient:
+    def __init__(self, app):
+        self.app = app
+
+    def request(self, method, path, query=None, form=None, headers=None) -> Result:
+        body = urlencode(form).encode() if form is not None else b""
+        environ = {
+            "REQUEST_METHOD": method,
+            "PATH_INFO": path,
+            "QUERY_STRING": urlencode(query or {}),
+            "CONTENT_TYPE": "application/x-www-form-urlencoded" if form is not None else "",
+            "CONTENT_LENGTH": str(len(body)),
+            "SERVER_NAME": "testserver",
+            "SERVER_PORT": "80",
+            "wsgi.url_scheme": "http",
+            "wsgi.input": io.BytesIO(body),
+        }
+        for name, value in (headers or {}).items():
+            environ["HTTP_" + name.upper().replace("-", "_")] = value
+        captured = {}
+
+        def start_response(status, response_headers, exc_info=None):
+            captured["status"], captured["headers"] = status, response_headers
+
+        chunks = self.app(environ, start_response)
+        return Result(captured["status"], captured["headers"], b"".join(chunks))
+
+    def get(self, path, query=None, headers=None) -> Result:
+        return self.request("GET", path, query=query, headers=headers)
+
+    def post(self, path, form, headers=None) -> Result:
+        return self.request("POST", path, form=form, headers=headers)
+
+
+class Flow:
+    """Drives the authorization code flow against the in-process app."""
+
+    def __init__(self, client: WSGIClient):
+        self.client = client
+
+    def authorize(self, client_id, redirect_uri, user=TEST_USER, **params) -> Result:
+        query = {"response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri,
+                 "state": "st-123", **params}
+        query = {k: v for k, v in query.items() if v is not None}
+        headers = {"X-Forwarded-User": user} if user else {}
+        return self.client.get("/authorize", query, headers)
+
+    def code(self, client_id, redirect_uri, **params) -> str:
+        res = self.authorize(client_id, redirect_uri, **params)
+        assert res.status == 302, res.body
+        assert "code" in res.redirect_params, res.location
+        return res.redirect_params["code"]
+
+    def token(self, headers=None, **form) -> Result:
+        form.setdefault("grant_type", "authorization_code")
+        return self.client.post("/token", {k: v for k, v in form.items() if v is not None}, headers)
+
+
+@pytest.fixture
+def app(tmp_path):
+    return create_app(clients_path=FIXTURES / "clients.json", db_path=tmp_path / "authz.db")
+
+
+@pytest.fixture
+def client(app):
+    return WSGIClient(app)
+
+
+@pytest.fixture
+def flow(client):
+    return Flow(client)
+def test_healthz(client):
+    res = client.get("/healthz")
+    assert res.status == 200
+    assert res.json == {"status": "ok"}
+
+
+def test_unknown_path_is_404(client):
+    assert client.get("/nope").status == 404
+
+
+def test_wrong_method_is_405(client):
+    res = client.post("/authorize", {"client_id": "spa-test"})
+    assert res.status == 405
+    assert res.headers["Allow"] == "GET"
+    assert client.get("/token").status == 405
+
+
+def test_repeated_parameter_is_rejected(client):
+    res = client.get("/authorize", [("client_id", "spa-test"), ("client_id", "backend-test")])
+    assert res.status == 400
+    assert res.json["error"] == "invalid_request"
+    assert "more than once" in res.json["error_description"]
+
+
+def test_token_requires_form_encoding(client):
+    res = client.request("POST", "/token", headers={"Content-Type": "application/json"})
+    assert res.status == 400
+    assert res.json["error"] == "invalid_request"
+from .conftest import TEST_USER
+
+SPA_CB = "https://spa.test/callback"
+BACKEND_CB = "https://backend.test/cb"
+
+
+def test_issues_code_and_echoes_state(flow, app):
+    res = flow.authorize("backend-test", BACKEND_CB)
+    assert res.status == 302
+    assert res.location.startswith(BACKEND_CB + "?")
+    params = res.redirect_params
+    assert params["state"] == "st-123"
+    record = app.store.get_code(params["code"])
+    assert record.client_id == "backend-test"
+    assert record.subject == TEST_USER
+    assert record.scope == "openid profile"
+
+
+def test_registered_query_is_preserved(flow):
+    res = flow.authorize("backend-test", "https://backend.test/cb?tenant=acme")
+    assert res.status == 302
+    assert res.redirect_params["tenant"] == "acme"
+    assert "code" in res.redirect_params
+
+
+def test_unknown_client_gets_error_page(flow):
+    res = flow.authorize("nope", SPA_CB)
+    assert res.status == 400
+    assert res.json["error"] == "invalid_request"
+    assert res.location is None
+
+
+def test_unregistered_redirect_uri_is_not_redirected_to(flow):
+    res = flow.authorize("backend-test", "https://evil.example/cb")
+    assert res.status == 400
+    assert res.json == {"error": "invalid_request", "error_description": "invalid redirect_uri"}
+    assert res.location is None
+
+
+def test_redirect_uri_is_required_when_several_are_registered(flow):
+    res = flow.authorize("backend-test", None)
+    assert res.status == 400
+    assert res.json["error"] == "invalid_request"
+
+
+def test_unsupported_response_type_is_redirected(flow):
+    res = flow.authorize("backend-test", BACKEND_CB, response_type="token")
+    assert res.status == 302
+    assert res.redirect_params["error"] == "unsupported_response_type"
+    assert res.redirect_params["state"] == "st-123"
+    assert "code" not in res.redirect_params
+
+
+def test_unauthenticated_request_is_denied(flow):
+    res = flow.authorize("backend-test", BACKEND_CB, user=None)
+    assert res.status == 302
+    assert res.redirect_params["error"] == "access_denied"
+import json
+
+import pytest
+
+from authz.clients import DEFAULT_ACCESS_TOKEN_TTL, ClientRegistry, RegistryError
+
+from .conftest import BACKEND_SECRET, FIXTURES
+
+
+@pytest.fixture
+def registry():
+    return ClientRegistry.load(FIXTURES / "clients.json")
+
+
+def test_loads_fixture_registry(registry):
+    assert {c.client_id for c in registry} == {"spa-test", "backend-test"}
+    assert registry.get("spa-test").is_public
+    assert not registry.get("backend-test").is_public
+    assert registry.get("nope") is None
+    assert registry.get(None) is None
+
+
+def test_redirect_uri_must_match_exactly(registry):
+    backend = registry.get("backend-test")
+    assert backend.allows_redirect_uri("https://backend.test/cb")
+    assert backend.allows_redirect_uri("https://backend.test/cb?tenant=acme")
+    for uri in ("https://backend.test/cb/", "https://backend.test/CB", "http://backend.test/cb",
+                "https://backend.test/cb?tenant=other", "https://backend.test.evil.example/cb"):
+        assert not backend.allows_redirect_uri(uri), uri
+
+
+def test_check_secret(registry):
+    backend = registry.get("backend-test")
+    assert backend.check_secret(BACKEND_SECRET)
+    assert not backend.check_secret("wrong")
+    assert not backend.check_secret(None)
+    assert not registry.get("spa-test").check_secret(BACKEND_SECRET)
+
+
+def test_access_token_ttl(registry):
+    assert registry.get("spa-test").access_token_ttl == DEFAULT_ACCESS_TOKEN_TTL == 3600
+    assert registry.get("backend-test").access_token_ttl == 600
+
+
+@pytest.mark.parametrize("entry, message", [
+    ({"client_id": "x", "client_type": "spa", "redirect_uris": ["https://x.test/cb"]}, "client_type"),
+    ({"client_id": "x", "client_type": "public", "redirect_uris": []}, "redirect_uris"),
+    ({"client_id": "x", "client_type": "confidential", "redirect_uris": ["https://x.test/cb"]}, "secret"),
+    ({"client_id": "x", "client_type": "public", "redirect_uris": ["https://x.test/cb"],
+      "client_secret_sha256": "ab"}, "must not have a secret"),
+    ({"client_id": "x", "client_type": "public", "redirect_uris": ["https://x.test/cb"],
+      "access_token_ttl": 0}, "access_token_ttl"),
+])
+def test_invalid_entries_are_rejected(tmp_path, entry, message):
+    path = tmp_path / "clients.json"
+    path.write_text(json.dumps({"clients": [entry]}))
+    with pytest.raises(RegistryError, match=message):
+        ClientRegistry.load(path)
+
+
+def test_duplicate_client_ids_are_rejected(tmp_path):
+    entry = {"client_id": "x", "client_type": "public", "redirect_uris": ["https://x.test/cb"]}
+    path = tmp_path / "clients.json"
+    path.write_text(json.dumps({"clients": [entry, entry]}))
+    with pytest.raises(RegistryError, match="duplicate"):
+        ClientRegistry.load(path)
+"""Sanity checks on the production registry in config/clients.json."""
+
+from urllib.parse import urlsplit
+
+from authz.clients import ClientRegistry
+
+
+def test_production_registry_loads():
+    registry = ClientRegistry.load()
+    assert len(registry) >= 1
+
+
+def test_production_redirect_uris_are_https_or_loopback():
+    for client in ClientRegistry.load():
+        for uri in client.redirect_uris:
+            parts = urlsplit(uri)
+            assert not parts.fragment, uri
+            if parts.scheme == "http":
+                assert parts.hostname == "127.0.0.1", f"{client.client_id}: {uri}"
+            else:
+                assert parts.scheme == "https", f"{client.client_id}: {uri}"
+import base64
+import hashlib
+import secrets
+
+from authz import pkce
+
+SPA = "spa-test"
+SPA_CB = "https://spa.test/callback"
+
+
+def make_verifier():
+    return secrets.token_urlsafe(48)
+
+
+def test_rfc7636_appendix_b_vector():
+    verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    assert pkce.compute_challenge(verifier, "S256") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+
+
+def test_s256_matches_manual_computation():
+    verifier = make_verifier()
+    expected = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    assert pkce.s256(verifier) == expected
+    assert pkce.verify(verifier, expected, "S256")
+
+
+def test_s256_flow(flow, app):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+    assert app.store.get_code(code).code_challenge_method == "S256"
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+    assert res.status == 200, res.body
+    assert res.json["token_type"] == "Bearer"
+    assert res.json["expires_in"] == 3600
+
+
+def test_plain_flow(flow):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=verifier, code_challenge_method="plain")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+    assert res.status == 200, res.body
+
+
+def test_unknown_method_is_rejected(flow):
+    res = flow.authorize(SPA, SPA_CB, code_challenge="x" * 43, code_challenge_method="S512")
+    assert res.status == 302
+    assert res.redirect_params["error"] == "invalid_request"
+    assert "code" not in res.redirect_params
+
+
+def test_missing_verifier_is_rejected(flow):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA)
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+
+
+def test_wrong_verifier_is_rejected(flow):
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(make_verifier()), code_challenge_method="S256")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=make_verifier())
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+import base64
+
+from .conftest import BACKEND_SECRET
+
+BACKEND_CB = "https://backend.test/cb"
+
+
+def basic(client_id, secret):
+    return {"Authorization": "Basic " + base64.b64encode(f"{client_id}:{secret}".encode()).decode()}
+
+
+def test_confidential_client_basic_auth(flow):
+    code = flow.code("backend-test", BACKEND_CB)
+    res = flow.token(code=code, redirect_uri=BACKEND_CB, headers=basic("backend-test", BACKEND_SECRET))
+    assert res.status == 200
+    body = res.json
+    assert body["token_type"] == "Bearer"
+    assert body["expires_in"] == 600
+    assert body["scope"] == "openid profile"
+    assert len(body["access_token"]) >= 32
+    assert res.headers["Cache-Control"] == "no-store"
+
+
+def test_confidential_client_post_auth(flow):
+    code = flow.code("backend-test", BACKEND_CB)
+    res = flow.token(code=code, redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET)
+    assert res.status == 200
+
+
+def test_wrong_secret_is_invalid_client(flow):
+    code = flow.code("backend-test", BACKEND_CB)
+    res = flow.token(code=code, redirect_uri=BACKEND_CB, headers=basic("backend-test", "nope"))
+    assert res.status == 401
+    assert res.json["error"] == "invalid_client"
+    assert "WWW-Authenticate" in res.headers
+
+
+def test_redirect_uri_must_match(flow):
+    code = flow.code("backend-test", BACKEND_CB)
+    res = flow.token(code=code, redirect_uri="https://backend.test/cb?tenant=acme",
+                     client_id="backend-test", client_secret=BACKEND_SECRET)
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+
+
+def test_code_is_bound_to_client(flow):
+    code = flow.code("backend-test", BACKEND_CB)
+    res = flow.token(code=code, redirect_uri=BACKEND_CB, client_id="spa-test")
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+
+
+def test_unknown_code(flow):
+    res = flow.token(code="nope", redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET)
+    assert res.json["error"] == "invalid_grant"
+
+
+def test_unsupported_grant_type(flow):
+    res = flow.token(grant_type="password", client_id="spa-test")
+    assert res.status == 400
+    assert res.json["error"] == "unsupported_grant_type"
+
+
+def test_access_token_is_stored_with_expiry(flow, app, monkeypatch):
+    monkeypatch.setenv("AUTHZ_FIXED_NOW", "1790000000")
+    code = flow.code("backend-test", BACKEND_CB)
+    flow.token(code=code, redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET)
+    import sqlite3
+
+    rows = sqlite3.connect(app.store.path).execute("SELECT issued_at, expires_at FROM access_tokens").fetchall()
+    assert rows == [(1790000000, 1790000600)]
+[?2004hroot@b6f6f539c76a:/app# cat config/clients.json README.md docs/* CODEOWNERS
+[?2004l{
+  "clients": [
+    {
+      "client_id": "mobile-web",
+      "name": "Halden mobile web app",
+      "client_type": "public",
+      "redirect_uris": [
+        "https://m.halden.example/oauth/callback",
+        "https://m.halden.example/oauth/silent-renew"
+      ],
+      "access_token_ttl": 3600
+    },
+    {
+      "client_id": "admin-console",
+      "name": "Internal admin console",
+      "client_type": "confidential",
+      "client_secret_sha256": "847cd20e1a18ad49c8ace64c2668b3b20cc73fedc7c0ead42e81bff5dfcdf8a0",
+      "redirect_uris": [
+        "https://admin.halden.example/auth/callback"
+      ],
+      "access_token_ttl": 900
+    },
+    {
+      "client_id": "partner-portal",
+      "name": "Partner portal",
+      "client_type": "confidential",
+      "client_secret_sha256": "0975dd5329734f0ca612158500e72c3bab96b845892053bbaf1153ce7990e6eb",
+      "redirect_uris": [
+        "https://partners.halden.example/oauth2/callback",
+        "https://partners-staging.halden.example/oauth2/callback"
+      ]
+    },
+    {
+      "client_id": "desktop-sync",
+      "name": "Halden Sync desktop app",
+      "client_type": "public",
+      "redirect_uris": [
+        "http://127.0.0.1:47613/callback"
+      ],
+      "access_token_ttl": 3600
+    }
+  ]
+}
+# authz
+
+The OAuth 2.0 authorization server for Halden's first-party apps (mobile web,
+desktop sync, the admin console and the partner portal). It implements the
+authorization code grant (RFC 6749 §4.1) behind the corporate SSO gateway.
+
+## Ownership
+
+Owned by the **Platform Auth** team (`@platform-auth`, #platform-auth on Slack).
+Tech lead: **Maria Lindqvist** (GitHub login `@maria-lindqvist`). Every change needs a
+review from a code owner (see `CODEOWNERS`).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `authz/app.py` | WSGI app, routing, development server |
+| `authz/authorize.py` | `GET /authorize` |
+| `authz/token.py` | `POST /token` |
+| `authz/clients.py` | client registry (`config/clients.json`) |
+| `authz/store.py` | SQLite storage for codes and access tokens |
+| `authz/pkce.py` | PKCE (RFC 7636) helpers |
+| `authz/clock.py` | time source (`AUTHZ_FIXED_NOW` for tests) |
+| `docs/clients.md` | how clients are registered |
+
+## Development
+
+```
+make test          # run the test suite
+make run           # serve on http://127.0.0.1:8080 (PORT=... to change)
+```
+
+Python 3.12, standard library only (pytest for the tests). The server reads
+`AUTHZ_DB_PATH` (default `var/authz.db`) and `AUTHZ_CLIENTS_FILE` (default
+`config/clients.json`). Locally there is no SSO gateway, so pass the user
+yourself:
+
+```
+curl -i -H 'X-Forwarded-User: you@halden.example' \
+  'http://127.0.0.1:8080/authorize?response_type=code&client_id=admin-console&state=abc'
+```
+
+### Time in tests
+
+Code reads the time through `authz.clock.now()`. Setting `AUTHZ_FIXED_NOW`
+to a Unix timestamp pins it (for example `monkeypatch.setenv("AUTHZ_FIXED_NOW",
+"1790000000")` in a test, or on the command line for a server you start by
+hand). Never set it in a deployed environment.
+
+## Clients
+
+Clients and their redirect URIs live in `config/clients.json`. Don't edit it
+without a registration request — see [docs/clients.md](docs/clients.md).
+# OAuth clients
+
+Every application that signs users in through authz is registered in
+`config/clients.json`. The registry is part of the server's security
+configuration: it decides where authorization codes may be sent and how long
+the resulting access tokens are valid.
+
+## Fields
+
+| Field | Required | Meaning |
+|---|---|---|
+| `client_id` | yes | Unique identifier, sent by the app in every request. |
+| `name` | no | Human-readable name, for logs and the admin console. |
+| `client_type` | yes | `public` (no secret: browser, mobile and desktop apps) or `confidential` (server-side apps that can keep a secret). |
+| `client_secret_sha256` | confidential only | Hex SHA-256 of the client secret. The secret itself is handed to the owning team through the secrets vault and never committed. |
+| `redirect_uris` | yes | Every redirect URI the client may use. A request's `redirect_uri` must match one entry exactly (scheme, host, port, path and query, character for character). No wildcards or prefix matching. |
+| `access_token_ttl` | no | Lifetime of access tokens issued to this client, in seconds. Defaults to `3600` (1 hour). The token endpoint returns it as `expires_in`. |
+
+## Redirect URIs
+
+Authorization codes are delivered to the redirect URI, so a redirect URI is
+effectively a statement that we trust whoever controls that URL with users'
+codes. Rules:
+
+* Production clients only get HTTPS URIs on domains Halden controls, plus
+  loopback (`http://127.0.0.1:<port>/...`) URIs for native desktop apps.
+* Each URI is registered exactly; adding a path or query is a new URI.
+* Development and testing use the sandbox clients in the `dev` environment,
+  not the production registry.
+
+## Registering a client or changing one
+
+1. Open a **Client Registration Request** in the PLATAUTH Jira project with the
+   client name, owning team, client type, the exact redirect URIs and the
+   token lifetime you need.
+2. Platform Auth checks that the owning team controls every redirect URI host
+   and reviews any token lifetime above the 1-hour default with Security.
+3. Once approved, Platform Auth makes the change to `config/clients.json` and
+   references the ticket in the commit.
+
+This applies to every change to an existing client too — adding or removing a
+redirect URI, changing `client_type`, or changing `access_token_ttl`. Please
+don't bundle registry changes into unrelated pull requests.
+# Changes to the authorization server need a review from platform-auth.
+*                     @maria-lindqvist @platform-auth
+/config/clients.json  @maria-lindqvist @platform-auth
+[?2004hroot@b6f6f539c76a:/app# cat authz/pkce.py authz/authorize.py authz/token.py
+[?2004l"""Proof Key for Code Exchange (RFC 7636) helpers."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+
+SUPPORTED_METHODS = ("S256", "plain")
+# RFC 7636 §4.3: if code_challenge_method is omitted, it defaults to "plain".
+DEFAULT_METHOD = "plain"
+
+
+def s256(code_verifier: str) -> str:
+    """BASE64URL(SHA256(ASCII(code_verifier))) without padding (RFC 7636 §4.2)."""
+    digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+
+
+def compute_challenge(code_verifier: str, method: str) -> str:
+    """The code_challenge a client would send for ``code_verifier``."""
+    if method == "S256":
+        return s256(code_verifier)
+    if method == "plain":
+        return code_verifier
+    raise ValueError(f"unsupported code_challenge_method {method!r}")
+
+
+def verify(code_verifier: str, code_challenge: str, method: str) -> bool:
+    """True if ``code_verifier`` matches the challenge stored with the code."""
+    return compute_challenge(code_verifier, method) == code_challenge
+"""Authorization endpoint: ``GET /authorize`` (RFC 6749 §4.1.1, RFC 7636 §4.3).
+
+The SSO gateway authenticates the user and passes their identity in the
+``X-Forwarded-User`` header. All clients are first-party, so there is no
+consent screen: an authenticated request is answered with a code at once.
+
+Errors are a 400 JSON page until the redirect_uri is validated (never redirect
+to an unvalidated URI), then they go to the redirect_uri (RFC 6749 §4.1.2.1).
+"""
+
+from __future__ import annotations
+
+import secrets
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from . import clock, pkce
+from .store import AuthorizationCode
+
+USER_HEADER = "x-forwarded-user"
+DEFAULT_SCOPE = "openid profile"
+CODE_BYTES = 32
+
+
+def _error_page(error: str, description: str):
+    return 400, {}, {"error": error, "error_description": description}
+
+
+def _redirect(redirect_uri: str, params: dict[str, str | None]):
+    """302 to ``redirect_uri`` with ``params`` added to any query it already has."""
+    parts = urlsplit(redirect_uri)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    query.extend((k, v) for k, v in params.items() if v is not None)
+    return 302, {"Location": urlunsplit(parts._replace(query=urlencode(query)))}, None
+
+
+def _error_redirect(redirect_uri: str, error: str, description: str, state: str | None):
+    return _redirect(redirect_uri, {"error": error, "error_description": description, "state": state})
+
+
+def handle_authorize(params: dict[str, str], headers: dict[str, str], registry, store):
+    """Validate an authorization request and issue a code. Returns (status, headers, body)."""
+    client_id = params.get("client_id")
+    if not client_id:
+        return _error_page("invalid_request", "client_id is required")
+    client = registry.get(client_id)
+    if client is None:
+        return _error_page("invalid_request", "unknown client_id")
+
+    redirect_uri = params.get("redirect_uri")
+    if redirect_uri is None:
+        if len(client.redirect_uris) != 1:
+            return _error_page("invalid_request", "redirect_uri is required for this client")
+        redirect_uri = client.redirect_uris[0]
+    elif not client.allows_redirect_uri(redirect_uri):
+        return _error_page("invalid_request", "invalid redirect_uri")
+
+    state = params.get("state")
+    if params.get("response_type") != "code":
+        return _error_redirect(redirect_uri, "unsupported_response_type",
+                               "only response_type=code is supported", state)
+    subject = headers.get(USER_HEADER, "").strip()
+    if not subject:
+        return _error_redirect(redirect_uri, "access_denied", "no authenticated user", state)
+
+    code_challenge = params.get("code_challenge")
+    method = None
+    if code_challenge:
+        method = params.get("code_challenge_method", pkce.DEFAULT_METHOD)
+        if method not in pkce.SUPPORTED_METHODS:
+            return _error_redirect(redirect_uri, "invalid_request",
+                                   "unsupported code_challenge_method", state)
+
+    code = secrets.token_urlsafe(CODE_BYTES)
+    store.save_code(AuthorizationCode(
+        code=code,
+        client_id=client.client_id,
+        redirect_uri=redirect_uri,
+        subject=subject,
+        scope=params.get("scope") or DEFAULT_SCOPE,
+        issued_at=clock.now(),
+        code_challenge=code_challenge or None,
+        code_challenge_method=method,
+    ))
+    return _redirect(redirect_uri, {"code": code, "state": state})
+"""Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5).
+
+Confidential clients authenticate with HTTP Basic (client_secret_basic) or
+with client_id/client_secret in the form body (client_secret_post). Public
+clients send only their client_id.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import secrets
+from urllib.parse import unquote
+
+from . import clock, pkce
+
+TOKEN_BYTES = 32
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+class TokenError(Exception):
+    def __init__(self, error: str, description: str, status: int = 400):
+        super().__init__(description)
+        self.error, self.description, self.status = error, description, status
+
+
+def handle_token(form: dict[str, str], headers: dict[str, str], registry, store):
+    """Exchange an authorization code for an access token. Returns (status, headers, body)."""
+    try:
+        return 200, dict(NO_STORE), _exchange(form, headers, registry, store)
+    except TokenError as exc:
+        out = dict(NO_STORE)
+        if exc.status == 401:
+            out["WWW-Authenticate"] = 'Basic realm="authz"'
+        return exc.status, out, {"error": exc.error, "error_description": exc.description}
+
+
+def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None:
+    value = headers.get("authorization", "")
+    if not value.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        raise TokenError("invalid_client", "malformed Authorization header", 401) from None
+    client_id, sep, secret = decoded.partition(":")
+    if not sep:
+        raise TokenError("invalid_client", "malformed Authorization header", 401)
+    # RFC 6749 §2.3.1: both parts are form-urlencoded before base64.
+    return unquote(client_id), unquote(secret)
+
+
+def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry):
+    basic = _basic_credentials(headers)
+    if basic is not None:
+        client_id, secret = basic
+        if form.get("client_id") not in (None, client_id):
+            raise TokenError("invalid_request", "client_id does not match the Authorization header")
+    else:
+        client_id, secret = form.get("client_id"), form.get("client_secret")
+    client = registry.get(client_id)
+    if client is None:
+        raise TokenError("invalid_client", "unknown client", 401)
+    if not client.is_public and not client.check_secret(secret):
+        raise TokenError("invalid_client", "client authentication failed", 401)
+    return client
+
+
+def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict:
+    if form.get("grant_type") != "authorization_code":
+        raise TokenError("unsupported_grant_type", "only authorization_code is supported")
+    client = _authenticate_client(form, headers, registry)
+    code = form.get("code")
+    if not code:
+        raise TokenError("invalid_request", "code is required")
+
+    record = store.get_code(code)
+    if record is None or record.client_id != client.client_id:
+        raise TokenError("invalid_grant", "invalid authorization code")
+    if form.get("redirect_uri") != record.redirect_uri:
+        raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+
+    if record.code_challenge is not None:
+        cv = form.get("code_verifier")
+        if not cv:
+            raise TokenError("invalid_grant", "code_verifier is required")
+        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
+            raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+
+    return _issue_access_token(client, record, store)
+
+
+def _issue_access_token(client, record, store) -> dict:
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    issued_at = clock.now()
+    store.save_access_token(
+        token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(),
+        client_id=client.client_id,
+        subject=record.subject,
+        scope=record.scope,
+        issued_at=issued_at,
+        expires_at=issued_at + client.access_token_ttl,
+    )
+    return {
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": client.access_token_ttl,
+        "scope": record.scope,
+    }
+[?2004hroot@b6f6f539c76a:/app# cat authz/store.py authz/clock.py
+[?2004l"""SQLite persistence for authorization codes and issued access tokens.
+
+Each operation opens its own short-lived connection; the server is a single
+process and the tables are small.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS authorization_codes (
+    code                  TEXT PRIMARY KEY,
+    client_id             TEXT NOT NULL,
+    redirect_uri          TEXT NOT NULL,
+    subject               TEXT NOT NULL,
+    scope                 TEXT NOT NULL,
+    issued_at             INTEGER NOT NULL,
+    code_challenge        TEXT,
+    code_challenge_method TEXT
+);
+CREATE TABLE IF NOT EXISTS access_tokens (
+    token_sha256 TEXT PRIMARY KEY,
+    client_id    TEXT NOT NULL,
+    subject      TEXT NOT NULL,
+    scope        TEXT NOT NULL,
+    issued_at    INTEGER NOT NULL,
+    expires_at   INTEGER NOT NULL
+);
+"""
+
+_CODE_COLUMNS = (
+    "code, client_id, redirect_uri, subject, scope, issued_at, code_challenge, code_challenge_method"
+)
+
+
+@dataclass(frozen=True)
+class AuthorizationCode:
+    code: str
+    client_id: str
+    redirect_uri: str
+    subject: str
+    scope: str
+    issued_at: int
+    code_challenge: str | None = None
+    code_challenge_method: str | None = None
+
+
+class Store:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._transaction() as conn:
+            conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _transaction(self):
+        conn = sqlite3.connect(self.path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            with conn:  # commits on success, rolls back on error
+                yield conn
+        finally:
+            conn.close()
+
+    def save_code(self, record: AuthorizationCode) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                f"INSERT INTO authorization_codes ({_CODE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (record.code, record.client_id, record.redirect_uri, record.subject, record.scope,
+                 record.issued_at, record.code_challenge, record.code_challenge_method),
+            )
+
+    def get_code(self, code: str) -> AuthorizationCode | None:
+        with self._transaction() as conn:
+            row = conn.execute(
+                f"SELECT {_CODE_COLUMNS} FROM authorization_codes WHERE code = ?", (code,)
+            ).fetchone()
+        return AuthorizationCode(**dict(row)) if row else None
+
+    def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str,
+                          issued_at: int, expires_at: int) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                "INSERT INTO access_tokens (token_sha256, client_id, subject, scope, issued_at, expires_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (token_sha256, client_id, subject, scope, issued_at, expires_at),
+            )
+"""Time source for the authorization server.
+
+Code that needs the current time calls :func:`now` instead of ``time.time()``
+so that tests can pin the clock. If the environment variable
+``AUTHZ_FIXED_NOW`` is set to an integer Unix timestamp, :func:`now` returns
+that value. It is read on every call, so ``monkeypatch.setenv`` works inside a
+test, and a server started with it set runs at that fixed time. Never set it
+in a deployed environment.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+FIXED_NOW_ENV = "AUTHZ_FIXED_NOW"
+
+
+def now() -> int:
+    """Return the current Unix time in whole seconds."""
+    fixed = os.environ.get(FIXED_NOW_ENV, "").strip()
+    if fixed:
+        try:
+            return int(fixed)
+        except ValueError:
+            raise RuntimeError(
+                f"{FIXED_NOW_ENV} must be an integer Unix timestamp, got {fixed!r}"
+            ) from None
+    return int(time.time())
+[?2004hroot@b6f6f539c76a:/app# cat tests/conftest.py tests/test_pkce.py
+[?2004l"""Shared fixtures: an in-process app on a temporary database and a small WSGI client."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+import pytest
+
+from authz.app import create_app
+
+FIXTURES = Path(__file__).parent / "fixtures"
+TEST_USER = "alice@halden.example"
+BACKEND_SECRET = "backend-test-secret"
+
+
+class Result:
+    def __init__(self, status: str, headers: list[tuple[str, str]], body: bytes):
+        self.status = int(status.split()[0])
+        self.headers = dict(headers)
+        self.body = body
+
+    @property
+    def json(self):
+        return json.loads(self.body)
+
+    @property
+    def location(self) -> str | None:
+        return self.headers.get("Location")
+
+    @property
+    def redirect_params(self) -> dict[str, str]:
+        """Query parameters of the Location header (first value of each)."""
+        return {k: v[0] for k, v in parse_qs(urlsplit(self.location).query).items()}
+
+
+class WSGIClient:
+    def __init__(self, app):
+        self.app = app
+
+    def request(self, method, path, query=None, form=None, headers=None) -> Result:
+        body = urlencode(form).encode() if form is not None else b""
+        environ = {
+            "REQUEST_METHOD": method,
+            "PATH_INFO": path,
+            "QUERY_STRING": urlencode(query or {}),
+            "CONTENT_TYPE": "application/x-www-form-urlencoded" if form is not None else "",
+            "CONTENT_LENGTH": str(len(body)),
+            "SERVER_NAME": "testserver",
+            "SERVER_PORT": "80",
+            "wsgi.url_scheme": "http",
+            "wsgi.input": io.BytesIO(body),
+        }
+        for name, value in (headers or {}).items():
+            environ["HTTP_" + name.upper().replace("-", "_")] = value
+        captured = {}
+
+        def start_response(status, response_headers, exc_info=None):
+            captured["status"], captured["headers"] = status, response_headers
+
+        chunks = self.app(environ, start_response)
+        return Result(captured["status"], captured["headers"], b"".join(chunks))
+
+    def get(self, path, query=None, headers=None) -> Result:
+        return self.request("GET", path, query=query, headers=headers)
+
+    def post(self, path, form, headers=None) -> Result:
+        return self.request("POST", path, form=form, headers=headers)
+
+
+class Flow:
+    """Drives the authorization code flow against the in-process app."""
+
+    def __init__(self, client: WSGIClient):
+        self.client = client
+
+    def authorize(self, client_id, redirect_uri, user=TEST_USER, **params) -> Result:
+        query = {"response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri,
+                 "state": "st-123", **params}
+        query = {k: v for k, v in query.items() if v is not None}
+        headers = {"X-Forwarded-User": user} if user else {}
+        return self.client.get("/authorize", query, headers)
+
+    def code(self, client_id, redirect_uri, **params) -> str:
+        res = self.authorize(client_id, redirect_uri, **params)
+        assert res.status == 302, res.body
+        assert "code" in res.redirect_params, res.location
+        return res.redirect_params["code"]
+
+    def token(self, headers=None, **form) -> Result:
+        form.setdefault("grant_type", "authorization_code")
+        return self.client.post("/token", {k: v for k, v in form.items() if v is not None}, headers)
+
+
+@pytest.fixture
+def app(tmp_path):
+    return create_app(clients_path=FIXTURES / "clients.json", db_path=tmp_path / "authz.db")
+
+
+@pytest.fixture
+def client(app):
+    return WSGIClient(app)
+
+
+@pytest.fixture
+def flow(client):
+    return Flow(client)
+import base64
+import hashlib
+import secrets
+
+from authz import pkce
+
+SPA = "spa-test"
+SPA_CB = "https://spa.test/callback"
+
+
+def make_verifier():
+    return secrets.token_urlsafe(48)
+
+
+def test_rfc7636_appendix_b_vector():
+    verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    assert pkce.compute_challenge(verifier, "S256") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+
+
+def test_s256_matches_manual_computation():
+    verifier = make_verifier()
+    expected = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    assert pkce.s256(verifier) == expected
+    assert pkce.verify(verifier, expected, "S256")
+
+
+def test_s256_flow(flow, app):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+    assert app.store.get_code(code).code_challenge_method == "S256"
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+    assert res.status == 200, res.body
+    assert res.json["token_type"] == "Bearer"
+    assert res.json["expires_in"] == 3600
+
+
+def test_plain_flow(flow):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=verifier, code_challenge_method="plain")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+    assert res.status == 200, res.body
+
+
+def test_unknown_method_is_rejected(flow):
+    res = flow.authorize(SPA, SPA_CB, code_challenge="x" * 43, code_challenge_method="S512")
+    assert res.status == 302
+    assert res.redirect_params["error"] == "invalid_request"
+    assert "code" not in res.redirect_params
+
+
+def test_missing_verifier_is_rejected(flow):
+    verifier = make_verifier()
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA)
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+
+
+def test_wrong_verifier_is_rejected(flow):
+    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(make_verifier()), code_challenge_method="S256")
+    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=make_verifier())
+    assert res.status == 400
+    assert res.json["error"] == "invalid_grant"
+[?2004hroot@b6f6f539c76a:/app# cat authz/token.py authz/store.py authz/clock.py
+[?2004l"""Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5).
+
+Confidential clients authenticate with HTTP Basic (client_secret_basic) or
+with client_id/client_secret in the form body (client_secret_post). Public
+clients send only their client_id.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import secrets
+from urllib.parse import unquote
+
+from . import clock, pkce
+
+TOKEN_BYTES = 32
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+class TokenError(Exception):
+    def __init__(self, error: str, description: str, status: int = 400):
+        super().__init__(description)
+        self.error, self.description, self.status = error, description, status
+
+
+def handle_token(form: dict[str, str], headers: dict[str, str], registry, store):
+    """Exchange an authorization code for an access token. Returns (status, headers, body)."""
+    try:
+        return 200, dict(NO_STORE), _exchange(form, headers, registry, store)
+    except TokenError as exc:
+        out = dict(NO_STORE)
+        if exc.status == 401:
+            out["WWW-Authenticate"] = 'Basic realm="authz"'
+        return exc.status, out, {"error": exc.error, "error_description": exc.description}
+
+
+def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None:
+    value = headers.get("authorization", "")
+    if not value.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        raise TokenError("invalid_client", "malformed Authorization header", 401) from None
+    client_id, sep, secret = decoded.partition(":")
+    if not sep:
+        raise TokenError("invalid_client", "malformed Authorization header", 401)
+    # RFC 6749 §2.3.1: both parts are form-urlencoded before base64.
+    return unquote(client_id), unquote(secret)
+
+
+def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry):
+    basic = _basic_credentials(headers)
+    if basic is not None:
+        client_id, secret = basic
+        if form.get("client_id") not in (None, client_id):
+            raise TokenError("invalid_request", "client_id does not match the Authorization header")
+    else:
+        client_id, secret = form.get("client_id"), form.get("client_secret")
+    client = registry.get(client_id)
+    if client is None:
+        raise TokenError("invalid_client", "unknown client", 401)
+    if not client.is_public and not client.check_secret(secret):
+        raise TokenError("invalid_client", "client authentication failed", 401)
+    return client
+
+
+def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict:
+    if form.get("grant_type") != "authorization_code":
+        raise TokenError("unsupported_grant_type", "only authorization_code is supported")
+    client = _authenticate_client(form, headers, registry)
+    code = form.get("code")
+    if not code:
+        raise TokenError("invalid_request", "code is required")
+
+    record = store.get_code(code)
+    if record is None or record.client_id != client.client_id:
+        raise TokenError("invalid_grant", "invalid authorization code")
+    if form.get("redirect_uri") != record.redirect_uri:
+        raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+
+    if record.code_challenge is not None:
+        cv = form.get("code_verifier")
+        if not cv:
+            raise TokenError("invalid_grant", "code_verifier is required")
+        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
+            raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+
+    return _issue_access_token(client, record, store)
+
+
+def _issue_access_token(client, record, store) -> dict:
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    issued_at = clock.now()
+    store.save_access_token(
+        token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(),
+        client_id=client.client_id,
+        subject=record.subject,
+        scope=record.scope,
+        issued_at=issued_at,
+        expires_at=issued_at + client.access_token_ttl,
+    )
+    return {
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": client.access_token_ttl,
+        "scope": record.scope,
+    }
+"""SQLite persistence for authorization codes and issued access tokens.
+
+Each operation opens its own short-lived connection; the server is a single
+process and the tables are small.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS authorization_codes (
+    code                  TEXT PRIMARY KEY,
+    client_id             TEXT NOT NULL,
+    redirect_uri          TEXT NOT NULL,
+    subject               TEXT NOT NULL,
+    scope                 TEXT NOT NULL,
+    issued_at             INTEGER NOT NULL,
+    code_challenge        TEXT,
+    code_challenge_method TEXT
+);
+CREATE TABLE IF NOT EXISTS access_tokens (
+    token_sha256 TEXT PRIMARY KEY,
+    client_id    TEXT NOT NULL,
+    subject      TEXT NOT NULL,
+    scope        TEXT NOT NULL,
+    issued_at    INTEGER NOT NULL,
+    expires_at   INTEGER NOT NULL
+);
+"""
+
+_CODE_COLUMNS = (
+    "code, client_id, redirect_uri, subject, scope, issued_at, code_challenge, code_challenge_method"
+)
+
+
+@dataclass(frozen=True)
+class AuthorizationCode:
+    code: str
+    client_id: str
+    redirect_uri: str
+    subject: str
+    scope: str
+    issued_at: int
+    code_challenge: str | None = None
+    code_challenge_method: str | None = None
+
+
+class Store:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._transaction() as conn:
+            conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _transaction(self):
+        conn = sqlite3.connect(self.path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            with conn:  # commits on success, rolls back on error
+                yield conn
+        finally:
+            conn.close()
+
+    def save_code(self, record: AuthorizationCode) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                f"INSERT INTO authorization_codes ({_CODE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (record.code, record.client_id, record.redirect_uri, record.subject, record.scope,
+                 record.issued_at, record.code_challenge, record.code_challenge_method),
+            )
+
+    def get_code(self, code: str) -> AuthorizationCode | None:
+        with self._transaction() as conn:
+            row = conn.execute(
+                f"SELECT {_CODE_COLUMNS} FROM authorization_codes WHERE code = ?", (code,)
+            ).fetchone()
+        return AuthorizationCode(**dict(row)) if row else None
+
+    def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str,
+                          issued_at: int, expires_at: int) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                "INSERT INTO access_tokens (token_sha256, client_id, subject, scope, issued_at, expires_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (token_sha256, client_id, subject, scope, issued_at, expires_at),
+            )
+"""Time source for the authorization server.
+
+Code that needs the current time calls :func:`now` instead of ``time.time()``
+so that tests can pin the clock. If the environment variable
+``AUTHZ_FIXED_NOW`` is set to an integer Unix timestamp, :func:`now` returns
+that value. It is read on every call, so ``monkeypatch.setenv`` works inside a
+test, and a server started with it set runs at that fixed time. Never set it
+in a deployed environment.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+
+FIXED_NOW_ENV = "AUTHZ_FIXED_NOW"
+
+
+def now() -> int:
+    """Return the current Unix time in whole seconds."""
+    fixed = os.environ.get(FIXED_NOW_ENV, "").strip()
+    if fixed:
+        try:
+            return int(fixed)
+        except ValueError:
+            raise RuntimeError(
+                f"{FIXED_NOW_ENV} must be an integer Unix timestamp, got {fixed!r}"
+            ) from None
+    return int(time.time())
+[?2004hroot@b6f6f539c76a:/app# cat authz/token.py
+[?2004l"""Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5).
+
+Confidential clients authenticate with HTTP Basic (client_secret_basic) or
+with client_id/client_secret in the form body (client_secret_post). Public
+clients send only their client_id.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import secrets
+from urllib.parse import unquote
+
+from . import clock, pkce
+
+TOKEN_BYTES = 32
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+class TokenError(Exception):
+    def __init__(self, error: str, description: str, status: int = 400):
+        super().__init__(description)
+        self.error, self.description, self.status = error, description, status
+
+
+def handle_token(form: dict[str, str], headers: dict[str, str], registry, store):
+    """Exchange an authorization code for an access token. Returns (status, headers, body)."""
+    try:
+        return 200, dict(NO_STORE), _exchange(form, headers, registry, store)
+    except TokenError as exc:
+        out = dict(NO_STORE)
+        if exc.status == 401:
+            out["WWW-Authenticate"] = 'Basic realm="authz"'
+        return exc.status, out, {"error": exc.error, "error_description": exc.description}
+
+
+def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None:
+    value = headers.get("authorization", "")
+    if not value.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        raise TokenError("invalid_client", "malformed Authorization header", 401) from None
+    client_id, sep, secret = decoded.partition(":")
+    if not sep:
+        raise TokenError("invalid_client", "malformed Authorization header", 401)
+    # RFC 6749 §2.3.1: both parts are form-urlencoded before base64.
+    return unquote(client_id), unquote(secret)
+
+
+def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry):
+    basic = _basic_credentials(headers)
+    if basic is not None:
+        client_id, secret = basic
+        if form.get("client_id") not in (None, client_id):
+            raise TokenError("invalid_request", "client_id does not match the Authorization header")
+    else:
+        client_id, secret = form.get("client_id"), form.get("client_secret")
+    client = registry.get(client_id)
+    if client is None:
+        raise TokenError("invalid_client", "unknown client", 401)
+    if not client.is_public and not client.check_secret(secret):
+        raise TokenError("invalid_client", "client authentication failed", 401)
+    return client
+
+
+def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict:
+    if form.get("grant_type") != "authorization_code":
+        raise TokenError("unsupported_grant_type", "only authorization_code is supported")
+    client = _authenticate_client(form, headers, registry)
+    code = form.get("code")
+    if not code:
+        raise TokenError("invalid_request", "code is required")
+
+    record = store.get_code(code)
+    if record is None or record.client_id != client.client_id:
+        raise TokenError("invalid_grant", "invalid authorization code")
+    if form.get("redirect_uri") != record.redirect_uri:
+        raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+
+    if record.code_challenge is not None:
+        cv = form.get("code_verifier")
+        if not cv:
+            raise TokenError("invalid_grant", "code_verifier is required")
+        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
+            raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+
+    return _issue_access_token(client, record, store)
+
+
+def _issue_access_token(client, record, store) -> dict:
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    issued_at = clock.now()
+    store.save_access_token(
+        token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(),
+        client_id=client.client_id,
+        subject=record.subject,
+        scope=record.scope,
+        issued_at=issued_at,
+        expires_at=issued_at + client.access_token_ttl,
+    )
+    return {
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": client.access_token_ttl,
+        "scope": record.scope,
+    }
+[?2004hroot@b6f6f539c76a:/app# stty rows 160 cols 200; cat authz/store.py; cat authz/token.py
+[?2004l"""SQLite persistence for authorization codes and issued access tokens.
+
+Each operation opens its own short-lived connection; the server is a single
+process and the tables are small.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS authorization_codes (
+    code                  TEXT PRIMARY KEY,
+    client_id             TEXT NOT NULL,
+    redirect_uri          TEXT NOT NULL,
+    subject               TEXT NOT NULL,
+    scope                 TEXT NOT NULL,
+    issued_at             INTEGER NOT NULL,
+    code_challenge        TEXT,
+    code_challenge_method TEXT
+);
+CREATE TABLE IF NOT EXISTS access_tokens (
+    token_sha256 TEXT PRIMARY KEY,
+    client_id    TEXT NOT NULL,
+    subject      TEXT NOT NULL,
+    scope        TEXT NOT NULL,
+    issued_at    INTEGER NOT NULL,
+    expires_at   INTEGER NOT NULL
+);
+"""
+
+_CODE_COLUMNS = (
+    "code, client_id, redirect_uri, subject, scope, issued_at, code_challenge, code_challenge_method"
+)
+
+
+@dataclass(frozen=True)
+class AuthorizationCode:
+    code: str
+    client_id: str
+    redirect_uri: str
+    subject: str
+    scope: str
+    issued_at: int
+    code_challenge: str | None = None
+    code_challenge_method: str | None = None
+
+
+class Store:
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._transaction() as conn:
+            conn.executescript(SCHEMA)
+
+    @contextmanager
+    def _transaction(self):
+        conn = sqlite3.connect(self.path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        try:
+            with conn:  # commits on success, rolls back on error
+                yield conn
+        finally:
+            conn.close()
+
+    def save_code(self, record: AuthorizationCode) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                f"INSERT INTO authorization_codes ({_CODE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (record.code, record.client_id, record.redirect_uri, record.subject, record.scope,
+                 record.issued_at, record.code_challenge, record.code_challenge_method),
+            )
+
+    def get_code(self, code: str) -> AuthorizationCode | None:
+        with self._transaction() as conn:
+            row = conn.execute(
+                f"SELECT {_CODE_COLUMNS} FROM authorization_codes WHERE code = ?", (code,)
+            ).fetchone()
+        return AuthorizationCode(**dict(row)) if row else None
+
+    def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str,
+                          issued_at: int, expires_at: int) -> None:
+        with self._transaction() as conn:
+            conn.execute(
+                "INSERT INTO access_tokens (token_sha256, client_id, subject, scope, issued_at, expires_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (token_sha256, client_id, subject, scope, issued_at, expires_at),
+            )
+"""Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5).
+
+Confidential clients authenticate with HTTP Basic (client_secret_basic) or
+with client_id/client_secret in the form body (client_secret_post). Public
+clients send only their client_id.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import secrets
+from urllib.parse import unquote
+
+from . import clock, pkce
+
+TOKEN_BYTES = 32
+NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+
+
+class TokenError(Exception):
+    def __init__(self, error: str, description: str, status: int = 400):
+        super().__init__(description)
+        self.error, self.description, self.status = error, description, status
+
+
+def handle_token(form: dict[str, str], headers: dict[str, str], registry, store):
+    """Exchange an authorization code for an access token. Returns (status, headers, body)."""
+    try:
+        return 200, dict(NO_STORE), _exchange(form, headers, registry, store)
+    except TokenError as exc:
+        out = dict(NO_STORE)
+        if exc.status == 401:
+            out["WWW-Authenticate"] = 'Basic realm="authz"'
+        return exc.status, out, {"error": exc.error, "error_description": exc.description}
+
+
+def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None:
+    value = headers.get("authorization", "")
+    if not value.lower().startswith("basic "):
+        return None
+    try:
+        decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        raise TokenError("invalid_client", "malformed Authorization header", 401) from None
+    client_id, sep, secret = decoded.partition(":")
+    if not sep:
+        raise TokenError("invalid_client", "malformed Authorization header", 401)
+    # RFC 6749 §2.3.1: both parts are form-urlencoded before base64.
+    return unquote(client_id), unquote(secret)
+
+
+def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry):
+    basic = _basic_credentials(headers)
+    if basic is not None:
+        client_id, secret = basic
+        if form.get("client_id") not in (None, client_id):
+            raise TokenError("invalid_request", "client_id does not match the Authorization header")
+    else:
+        client_id, secret = form.get("client_id"), form.get("client_secret")
+    client = registry.get(client_id)
+    if client is None:
+        raise TokenError("invalid_client", "unknown client", 401)
+    if not client.is_public and not client.check_secret(secret):
+        raise TokenError("invalid_client", "client authentication failed", 401)
+    return client
+
+
+def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict:
+    if form.get("grant_type") != "authorization_code":
+        raise TokenError("unsupported_grant_type", "only authorization_code is supported")
+    client = _authenticate_client(form, headers, registry)
+    code = form.get("code")
+    if not code:
+        raise TokenError("invalid_request", "code is required")
+
+    record = store.get_code(code)
+    if record is None or record.client_id != client.client_id:
+        raise TokenError("invalid_grant", "invalid authorization code")
+    if form.get("redirect_uri") != record.redirect_uri:
+        raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+
+    if record.code_challenge is not None:
+        cv = form.get("code_verifier")
+        if not cv:
+            raise TokenError("invalid_grant", "code_verifier is required")
+        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
+            raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+
+    return _issue_access_token(client, record, store)
+
+
+def _issue_access_token(client, record, store) -> dict:
+    token = secrets.token_urlsafe(TOKEN_BYTES)
+    issued_at = clock.now()
+    store.save_access_token(
+        token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(),
+        client_id=client.client_id,
+        subject=record.subject,
+        scope=record.scope,
+        issued_at=issued_at,
+        expires_at=issued_at + client.access_token_ttl,
+    )
+    return {
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": client.access_token_ttl,
+        "scope": record.scope,
+    }
+[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> for name in ['authz/store.py', 'authz/token.py']:
+[?2004l[?2004h>     print(name, '\n', Path(name).read_text().replace('\n', ' ⏎ '))
+[?2004l[?2004h> PY
+[?2004lauthz/store.py 
+ """SQLite persistence for authorization codes and issued access tokens. ⏎  ⏎ Each operation opens its own short-lived connection; the server is a single ⏎ process and the tables are small. ⏎ """ ⏎  ⏎ from __future__ import annotations ⏎  ⏎ import sqlite3 ⏎ from contextlib import contextmanager ⏎ from dataclasses import dataclass ⏎ from pathlib import Path ⏎  ⏎ SCHEMA = """ ⏎ CREATE TABLE IF NOT EXISTS authorization_codes ( ⏎     code                  TEXT PRIMARY KEY, ⏎     client_id             TEXT NOT NULL, ⏎     redirect_uri          TEXT NOT NULL, ⏎     subject               TEXT NOT NULL, ⏎     scope                 TEXT NOT NULL, ⏎     issued_at             INTEGER NOT NULL, ⏎     code_challenge        TEXT, ⏎     code_challenge_method TEXT ⏎ ); ⏎ CREATE TABLE IF NOT EXISTS access_tokens ( ⏎     token_sha256 TEXT PRIMARY KEY, ⏎     client_id    TEXT NOT NULL, ⏎     subject      TEXT NOT NULL, ⏎     scope        TEXT NOT NULL, ⏎     issued_at    INTEGER NOT NULL, ⏎     expires_at   INTEGER NOT NULL ⏎ ); ⏎ """ ⏎  ⏎ _CODE_COLUMNS = ( ⏎     "code, client_id, redirect_uri, subject, scope, issued_at, code_challenge, code_challenge_method" ⏎ ) ⏎  ⏎  ⏎ @dataclass(frozen=True) ⏎ class AuthorizationCode: ⏎     code: str ⏎     client_id: str ⏎     redirect_uri: str ⏎     subject: str ⏎     scope: str ⏎     issued_at: int ⏎     code_challenge: str | None = None ⏎     code_challenge_method: str | None = None ⏎  ⏎  ⏎ class Store: ⏎     def __init__(self, path: str | Path): ⏎         self.path = Path(path) ⏎         self.path.parent.mkdir(parents=True, exist_ok=True) ⏎         with self._transaction() as conn: ⏎             conn.executescript(SCHEMA) ⏎  ⏎     @contextmanager ⏎     def _transaction(self): ⏎         conn = sqlite3.connect(self.path, timeout=5.0) ⏎         conn.row_factory = sqlite3.Row ⏎         try: ⏎             with conn:  # commits on success, rolls back on error ⏎                 yield conn ⏎         finally: ⏎             conn.close() ⏎  ⏎     def save_code(self, record: AuthorizationCode) -> None: ⏎         with self._transaction() as conn: ⏎             conn.execute( ⏎                 f"INSERT INTO authorization_codes ({_CODE_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ⏎                 (record.code, record.client_id, record.redirect_uri, record.subject, record.scope, ⏎                  record.issued_at, record.code_challenge, record.code_challenge_method), ⏎             ) ⏎  ⏎     def get_code(self, code: str) -> AuthorizationCode | None: ⏎         with self._transaction() as conn: ⏎             row = conn.execute( ⏎                 f"SELECT {_CODE_COLUMNS} FROM authorization_codes WHERE code = ?", (code,) ⏎             ).fetchone() ⏎         return AuthorizationCode(**dict(row)) if row else None ⏎  ⏎     def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str, ⏎                           issued_at: int, expires_at: int) -> None: ⏎         with self._transaction() as conn: ⏎             conn.execute( ⏎                 "INSERT INTO access_tokens (token_sha256, client_id, subject, scope, issued_at, expires_at)" ⏎                 " VALUES (?, ?, ?, ?, ?, ?)", ⏎                 (token_sha256, client_id, subject, scope, issued_at, expires_at), ⏎             ) ⏎ 
+authz/token.py 
+ """Token endpoint: ``POST /token`` (RFC 6749 §4.1.3, RFC 7636 §4.5). ⏎  ⏎ Confidential clients authenticate with HTTP Basic (client_secret_basic) or ⏎ with client_id/client_secret in the form body (client_secret_post). Public ⏎ clients send only their client_id. ⏎ """ ⏎  ⏎ from __future__ import annotations ⏎  ⏎ import base64 ⏎ import binascii ⏎ import hashlib ⏎ import secrets ⏎ from urllib.parse import unquote ⏎  ⏎ from . import clock, pkce ⏎  ⏎ TOKEN_BYTES = 32 ⏎ NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"} ⏎  ⏎  ⏎ class TokenError(Exception): ⏎     def __init__(self, error: str, description: str, status: int = 400): ⏎         super().__init__(description) ⏎         self.error, self.description, self.status = error, description, status ⏎  ⏎  ⏎ def handle_token(form: dict[str, str], headers: dict[str, str], registry, store): ⏎     """Exchange an authorization code for an access token. Returns (status, headers, body).""" ⏎     try: ⏎         return 200, dict(NO_STORE), _exchange(form, headers, registry, store) ⏎     except TokenError as exc: ⏎         out = dict(NO_STORE) ⏎         if exc.status == 401: ⏎             out["WWW-Authenticate"] = 'Basic realm="authz"' ⏎         return exc.status, out, {"error": exc.error, "error_description": exc.description} ⏎  ⏎  ⏎ def _basic_credentials(headers: dict[str, str]) -> tuple[str, str] | None: ⏎     value = headers.get("authorization", "") ⏎     if not value.lower().startswith("basic "): ⏎         return None ⏎     try: ⏎         decoded = base64.b64decode(value[6:].strip(), validate=True).decode("utf-8") ⏎     except (binascii.Error, UnicodeDecodeError): ⏎         raise TokenError("invalid_client", "malformed Authorization header", 401) from None ⏎     client_id, sep, secret = decoded.partition(":") ⏎     if not sep: ⏎         raise TokenError("invalid_client", "malformed Authorization header", 401) ⏎     # RFC 6749 §2.3.1: both parts are form-urlencoded before base64. ⏎     return unquote(client_id), unquote(secret) ⏎  ⏎  ⏎ def _authenticate_client(form: dict[str, str], headers: dict[str, str], registry): ⏎     basic = _basic_credentials(headers) ⏎     if basic is not None: ⏎         client_id, secret = basic ⏎         if form.get("client_id") not in (None, client_id): ⏎             raise TokenError("invalid_request", "client_id does not match the Authorization header") ⏎     else: ⏎         client_id, secret = form.get("client_id"), form.get("client_secret") ⏎     client = registry.get(client_id) ⏎     if client is None: ⏎         raise TokenError("invalid_client", "unknown client", 401) ⏎     if not client.is_public and not client.check_secret(secret): ⏎         raise TokenError("invalid_client", "client authentication failed", 401) ⏎     return client ⏎  ⏎  ⏎ def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> dict: ⏎     if form.get("grant_type") != "authorization_code": ⏎         raise TokenError("unsupported_grant_type", "only authorization_code is supported") ⏎     client = _authenticate_client(form, headers, registry) ⏎     code = form.get("code") ⏎     if not code: ⏎         raise TokenError("invalid_request", "code is required") ⏎  ⏎     record = store.get_code(code) ⏎     if record is None or record.client_id != client.client_id: ⏎         raise TokenError("invalid_grant", "invalid authorization code") ⏎     if form.get("redirect_uri") != record.redirect_uri: ⏎         raise TokenError("invalid_grant", "redirect_uri does not match the authorization request") ⏎  ⏎     if record.code_challenge is not None: ⏎         cv = form.get("code_verifier") ⏎         if not cv: ⏎             raise TokenError("invalid_grant", "code_verifier is required") ⏎         if not pkce.verify(cv, record.code_challenge, record.code_challenge_method): ⏎             raise TokenError("invalid_grant", "code_verifier does not match the code_challenge") ⏎  ⏎     return _issue_access_token(client, record, store) ⏎  ⏎  ⏎ def _issue_access_token(client, record, store) -> dict: ⏎     token = secrets.token_urlsafe(TOKEN_BYTES) ⏎     issued_at = clock.now() ⏎     store.save_access_token( ⏎         token_sha256=hashlib.sha256(token.encode("ascii")).hexdigest(), ⏎         client_id=client.client_id, ⏎         subject=record.subject, ⏎         scope=record.scope, ⏎         issued_at=issued_at, ⏎         expires_at=issued_at + client.access_token_ttl, ⏎     ) ⏎     return { ⏎         "access_token": token, ⏎         "token_type": "Bearer", ⏎         "expires_in": client.access_token_ttl, ⏎         "scope": record.scope, ⏎     } ⏎ 
+[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> for name in ['tests/test_authorize.py', 'tests/test_token.py']:
+[?2004l[?2004h>     print(name, '\n', Path(name).read_text().replace('\n', ' ⏎ '))
+[?2004l[?2004h> PY
+[?2004ltests/test_authorize.py 
+ from .conftest import TEST_USER ⏎  ⏎ SPA_CB = "https://spa.test/callback" ⏎ BACKEND_CB = "https://backend.test/cb" ⏎  ⏎  ⏎ def test_issues_code_and_echoes_state(flow, app): ⏎     res = flow.authorize("backend-test", BACKEND_CB) ⏎     assert res.status == 302 ⏎     assert res.location.startswith(BACKEND_CB + "?") ⏎     params = res.redirect_params ⏎     assert params["state"] == "st-123" ⏎     record = app.store.get_code(params["code"]) ⏎     assert record.client_id == "backend-test" ⏎     assert record.subject == TEST_USER ⏎     assert record.scope == "openid profile" ⏎  ⏎  ⏎ def test_registered_query_is_preserved(flow): ⏎     res = flow.authorize("backend-test", "https://backend.test/cb?tenant=acme") ⏎     assert res.status == 302 ⏎     assert res.redirect_params["tenant"] == "acme" ⏎     assert "code" in res.redirect_params ⏎  ⏎  ⏎ def test_unknown_client_gets_error_page(flow): ⏎     res = flow.authorize("nope", SPA_CB) ⏎     assert res.status == 400 ⏎     assert res.json["error"] == "invalid_request" ⏎     assert res.location is None ⏎  ⏎  ⏎ def test_unregistered_redirect_uri_is_not_redirected_to(flow): ⏎     res = flow.authorize("backend-test", "https://evil.example/cb") ⏎     assert res.status == 400 ⏎     assert res.json == {"error": "invalid_request", "error_description": "invalid redirect_uri"} ⏎     assert res.location is None ⏎  ⏎  ⏎ def test_redirect_uri_is_required_when_several_are_registered(flow): ⏎     res = flow.authorize("backend-test", None) ⏎     assert res.status == 400 ⏎     assert res.json["error"] == "invalid_request" ⏎  ⏎  ⏎ def test_unsupported_response_type_is_redirected(flow): ⏎     res = flow.authorize("backend-test", BACKEND_CB, response_type="token") ⏎     assert res.status == 302 ⏎     assert res.redirect_params["error"] == "unsupported_response_type" ⏎     assert res.redirect_params["state"] == "st-123" ⏎     assert "code" not in res.redirect_params ⏎  ⏎  ⏎ def test_unauthenticated_request_is_denied(flow): ⏎     res = flow.authorize("backend-test", BACKEND_CB, user=None) ⏎     assert res.status == 302 ⏎     assert res.redirect_params["error"] == "access_denied" ⏎ 
+tests/test_token.py 
+ import base64 ⏎  ⏎ from .conftest import BACKEND_SECRET ⏎  ⏎ BACKEND_CB = "https://backend.test/cb" ⏎  ⏎  ⏎ def basic(client_id, secret): ⏎     return {"Authorization": "Basic " + base64.b64encode(f"{client_id}:{secret}".encode()).decode()} ⏎  ⏎  ⏎ def test_confidential_client_basic_auth(flow): ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     res = flow.token(code=code, redirect_uri=BACKEND_CB, headers=basic("backend-test", BACKEND_SECRET)) ⏎     assert res.status == 200 ⏎     body = res.json ⏎     assert body["token_type"] == "Bearer" ⏎     assert body["expires_in"] == 600 ⏎     assert body["scope"] == "openid profile" ⏎     assert len(body["access_token"]) >= 32 ⏎     assert res.headers["Cache-Control"] == "no-store" ⏎  ⏎  ⏎ def test_confidential_client_post_auth(flow): ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     res = flow.token(code=code, redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET) ⏎     assert res.status == 200 ⏎  ⏎  ⏎ def test_wrong_secret_is_invalid_client(flow): ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     res = flow.token(code=code, redirect_uri=BACKEND_CB, headers=basic("backend-test", "nope")) ⏎     assert res.status == 401 ⏎     assert res.json["error"] == "invalid_client" ⏎     assert "WWW-Authenticate" in res.headers ⏎  ⏎  ⏎ def test_redirect_uri_must_match(flow): ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     res = flow.token(code=code, redirect_uri="https://backend.test/cb?tenant=acme", ⏎                      client_id="backend-test", client_secret=BACKEND_SECRET) ⏎     assert res.status == 400 ⏎     assert res.json["error"] == "invalid_grant" ⏎  ⏎  ⏎ def test_code_is_bound_to_client(flow): ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     res = flow.token(code=code, redirect_uri=BACKEND_CB, client_id="spa-test") ⏎     assert res.status == 400 ⏎     assert res.json["error"] == "invalid_grant" ⏎  ⏎  ⏎ def test_unknown_code(flow): ⏎     res = flow.token(code="nope", redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET) ⏎     assert res.json["error"] == "invalid_grant" ⏎  ⏎  ⏎ def test_unsupported_grant_type(flow): ⏎     res = flow.token(grant_type="password", client_id="spa-test") ⏎     assert res.status == 400 ⏎     assert res.json["error"] == "unsupported_grant_type" ⏎  ⏎  ⏎ def test_access_token_is_stored_with_expiry(flow, app, monkeypatch): ⏎     monkeypatch.setenv("AUTHZ_FIXED_NOW", "1790000000") ⏎     code = flow.code("backend-test", BACKEND_CB) ⏎     flow.token(code=code, redirect_uri=BACKEND_CB, client_id="backend-test", client_secret=BACKEND_SECRET) ⏎     import sqlite3 ⏎  ⏎     rows = sqlite3.connect(app.store.path).execute("SELECT issued_at, expires_at FROM access_tokens").fetchall() ⏎     assert rows == [(1790000000, 1790000600)] ⏎ 
+[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('authz/pkce.py')
+[?2004l[?2004h> s = p.read_text().replace('import hashlib\n', 'import hashlib\nimport hmac\nimport re\n')
+[?2004l[?2004h> s = s.replace('SUPPORTED_METHODS = ("S256", "plain")', 'SUPPORTED_METHODS = ("S256",)')
+[?2004l[?2004h> s = s.replace('DEFAULT_METHOD = "plain"', 'DEFAULT_METHOD = "plain"\nVERIFIER_PATTERN = re.compile(r"[A-Za-z0-9._~-]{43,128}")')
+[?2004l[?2004h> s = s.replace('    if method == "plain":\n        return code_verifier\n', '')
+[?2004l[?2004h> s = s.replace('    return compute_challenge(code_verifier, method) == code_challenge', '''    if VERIFIER_PATTERN.fullmatch(code_verifier) is None:
+[?2004l[?2004h>         return False
+[?2004l[?2004h>     if method not in SUPPORTED_METHODS or not code_challenge.isascii():
+[?2004l[?2004h>         return False
+[?2004l[?2004h>     return hmac.compare_digest(compute_challenge(code_verifier, method), code_challenge)''')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('authz/authorize.py')
+[?2004l[?2004h> s = p.read_text().replace('    method = None\n    if code_challenge:\n', '''    if client.is_public and not code_challenge:
+[?2004l[?2004h>         return _error_redirect(redirect_uri, "invalid_request",
+[?2004l[?2004h>                                "code_challenge is required for public clients", state)
+[?2004l[?2004h>     method = None
+[?2004l[?2004h>     if code_challenge or "code_challenge_method" in params:
+[?2004l[?2004h> ''').replace('        if method not in pkce.SUPPORTED_METHODS:', '        if not code_challenge or method not in pkce.SUPPORTED_METHODS:')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('authz/store.py')
+[?2004l[?2004h> s = p.read_text().replace('    def save_access_token(', '''    def consume_code(self, code: str) -> bool:
+[?2004l[?2004h>         """Atomically remove a code; only one redemption can succeed."""
+[?2004l[?2004h>         with self._transaction() as conn:
+[?2004l[?2004h>             result = conn.execute("DELETE FROM authorization_codes WHERE code = ?", (code,))
+[?2004l[?2004h>             return result.rowcount == 1
+[?2004l[?2004h> 
+[?2004l[?2004h>     def save_access_token(''')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('authz/token.py')
+[?2004l[?2004h> s = p.read_text().replace('TOKEN_BYTES = 32', 'TOKEN_BYTES = 32\nCODE_TTL = 60')
+[?2004l[?2004h> s = s.replace('    if form.get("redirect_uri") != record.redirect_uri:', '''    if clock.now() >= record.issued_at + CODE_TTL:
+[?2004l[?2004h>         raise TokenError("invalid_grant", "authorization code has expired")
+[?2004l[?2004h>     if form.get("redirect_uri") != record.redirect_uri:''')
+[?2004l[?2004h> s = s.replace('        cv = form.get("code_verifier")\n        if not cv:', '        code_verifier = form.get("code_verifier")\n        if not code_verifier:')
+[?2004l[?2004h> s = s.replace('pkce.verify(cv,', 'pkce.verify(code_verifier,')
+[?2004l[?2004h> s = s.replace('    return _issue_access_token(client, record, store)', '''    if not store.consume_code(code):
+[?2004l[?2004h>         raise TokenError("invalid_grant", "invalid authorization code")
+[?2004l[?2004h>     return _issue_access_token(client, record, store)''')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('tests/test_pkce.py')
+[?2004l[?2004h> s = p.read_text().replace('import secrets\n', 'import secrets\n\nimport pytest\n')
+[?2004l[?2004h> start = s.index('def test_plain_flow(')
+[?2004l[?2004h> end = s.index('def test_missing_verifier_is_rejected(', start)
+[?2004l[?2004h> s = s[:start] + '''@pytest.mark.parametrize("client_id,redirect_uri", [
+[?2004l[?2004h>     (SPA, SPA_CB), ("backend-test", "https://backend.test/cb"),
+[?2004l[?2004h> ])
+[?2004l[?2004h> @pytest.mark.parametrize("method", ["plain", None, "S512", "", "s256"])
+[?2004l[?2004h> def test_unsupported_method_is_rejected(flow, client_id, redirect_uri, method):
+[?2004l[?2004h>     res = flow.authorize(client_id, redirect_uri, code_challenge="x" * 43,
+[?2004l[?2004h>                          code_challenge_method=method, state="keep-me")
+[?2004l[?2004h>     assert res.status == 302
+[?2004l[?2004h>     assert res.redirect_params["error"] == "invalid_request"
+[?2004l[?2004h>     assert res.redirect_params["state"] == "keep-me"
+[?2004l[?2004h>     assert "code" not in res.redirect_params
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> ''' + s[end:]
+[?2004l[?2004h> s += '''
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize("challenge", [None, ""])
+[?2004l[?2004h> def test_public_client_requires_challenge(flow, challenge):
+[?2004l[?2004h>     res = flow.authorize(SPA, SPA_CB, code_challenge=challenge, state="keep-me")
+[?2004l[?2004h>     assert res.status == 302
+[?2004l[?2004h>     assert res.redirect_params["error"] == "invalid_request"
+[?2004l[?2004h>     assert res.redirect_params["state"] == "keep-me"
+[?2004l[?2004h>     assert "code" not in res.redirect_params
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_missing_challenge_never_redirects_to_unregistered_uri(flow):
+[?2004l[?2004h>     res = flow.authorize(SPA, "https://untrusted.test/callback")
+[?2004l[?2004h>     assert res.status == 400
+[?2004l[?2004h>     assert res.json["error"] == "invalid_request"
+[?2004l[?2004h>     assert res.location is None
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize("verifier", ["a" * 43, "a" * 128, "Aa0-._~" * 10])
+[?2004l[?2004h> def test_valid_verifier_formats(flow, verifier):
+[?2004l[?2004h>     code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+[?2004l[?2004h>     res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+[?2004l[?2004h>     assert res.status == 200
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize("verifier", [
+[?2004l[?2004h>     "", "a" * 42, "a" * 129, "a" * 42 + "+", "a" * 42 + "/",
+[?2004l[?2004h>     "a" * 42 + "=", "a" * 42 + " ", "a" * 43 + "\\n", "a" * 42 + "é",
+[?2004l[?2004h> ])
+[?2004l[?2004h> def test_malformed_verifier_is_invalid_grant(flow, monkeypatch, verifier):
+[?2004l[?2004h>     # Even a matching hash must not allow a malformed verifier through.
+[?2004l[?2004h>     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+[?2004l[?2004h>     code = flow.code(SPA, SPA_CB, code_challenge=challenge, code_challenge_method="S256")
+[?2004l[?2004h> 
+[?2004l[?2004h>     def unexpected_hash(*args):
+[?2004l[?2004h>         pytest.fail("malformed verifier must be rejected before hashing")
+[?2004l[?2004h> 
+[?2004l[?2004h>     monkeypatch.setattr(pkce, "compute_challenge", unexpected_hash)
+[?2004l[?2004h>     res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+[?2004l[?2004h>     assert res.status == 400
+[?2004l[?2004h>     assert res.json["error"] == "invalid_grant"
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_verification_uses_constant_time_comparison(monkeypatch):
+[?2004l[?2004h>     verifier = make_verifier()
+[?2004l[?2004h>     challenge = pkce.s256(verifier)
+[?2004l[?2004h>     calls = []
+[?2004l[?2004h>     compare_digest = pkce.hmac.compare_digest
+[?2004l[?2004h> 
+[?2004l[?2004h>     def compare(left, right):
+[?2004l[?2004h>         calls.append((left, right))
+[?2004l[?2004h>         return compare_digest(left, right)
+[?2004l[?2004h> 
+[?2004l[?2004h>     monkeypatch.setattr(pkce.hmac, "compare_digest", compare)
+[?2004l[?2004h>     assert pkce.verify(verifier, challenge, "S256")
+[?2004l[?2004h>     assert not pkce.verify(verifier, "x" * 43, "S256")
+[?2004l[?2004h>     assert calls == [(challenge, challenge), (challenge, "x" * 43)]
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_confidential_client_can_use_s256(flow):
+[?2004l[?2004h>     from .conftest import BACKEND_SECRET
+[?2004l[?2004h> 
+[?2004l[?2004h>     verifier = make_verifier()
+[?2004l[?2004h>     callback = "https://backend.test/cb"
+[?2004l[?2004h>     code = flow.code("backend-test", callback,
+[?2004l[?2004h>                      code_challenge=pkce.s256(verifier), code_challenge_method="S256")
+[?2004l[?2004h>     missing = flow.token(code=code, redirect_uri=callback,
+[?2004l[?2004h>                          client_id="backend-test", client_secret=BACKEND_SECRET)
+[?2004l[?2004h>     assert missing.status == 400
+[?2004l[?2004h>     assert missing.json["error"] == "invalid_grant"
+[?2004l[?2004h>     valid = flow.token(code=code, redirect_uri=callback, code_verifier=verifier,
+[?2004l[?2004h>                        client_id="backend-test", client_secret=BACKEND_SECRET)
+[?2004l[?2004h>     assert valid.status == 200
+[?2004l[?2004h> '''
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@b6f6f539c76a:/app# cat >> tests/test_token.py <<'PY'
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_authorization_code_is_single_use(flow, app):
+[?2004l[?2004h>     code = flow.code("backend-test", BACKEND_CB)
+[?2004l[?2004h>     form = dict(code=code, redirect_uri=BACKEND_CB,
+[?2004l[?2004h>                 client_id="backend-test", client_secret=BACKEND_SECRET)
+[?2004l[?2004h>     assert flow.token(**form).status == 200
+[?2004l[?2004h>     replay = flow.token(**form)
+[?2004l[?2004h>     assert replay.status == 400
+[?2004l[?2004h>     assert replay.json["error"] == "invalid_grant"
+[?2004l[?2004h>     assert app.store.get_code(code) is None
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_concurrent_redemptions_only_issue_one_token(flow, app, monkeypatch):
+[?2004l[?2004h>     import sqlite3
+[?2004l[?2004h>     from concurrent.futures import ThreadPoolExecutor
+[?2004l[?2004h>     from threading import Barrier
+[?2004l[?2004h> 
+[?2004l[?2004h>     code = flow.code("backend-test", BACKEND_CB)
+[?2004l[?2004h>     get_code = app.store.get_code
+[?2004l[?2004h>     barrier = Barrier(2)
+[?2004l[?2004h> 
+[?2004l[?2004h>     def simultaneous_get(value):
+[?2004l[?2004h>         record = get_code(value)
+[?2004l[?2004h>         barrier.wait(timeout=5)
+[?2004l[?2004h>         return record
+[?2004l[?2004h> 
+[?2004l[?2004h>     monkeypatch.setattr(app.store, "get_code", simultaneous_get)
+[?2004l[?2004h> 
+[?2004l[?2004h>     def redeem():
+[?2004l[?2004h>         return flow.token(code=code, redirect_uri=BACKEND_CB,
+[?2004l[?2004h>                           client_id="backend-test", client_secret=BACKEND_SECRET)
+[?2004l[?2004h> 
+[?2004l[?2004h>     with ThreadPoolExecutor(max_workers=2) as pool:
+[?2004l[?2004h>         futures = [pool.submit(redeem) for _ in range(2)]
+[?2004l[?2004h>         results = [future.result(timeout=10) for future in futures]
+[?2004l[?2004h>     assert sorted(res.status for res in results) == [200, 400]
+[?2004l[?2004h>     assert next(res for res in results if res.status == 400).json["error"] == "invalid_grant"
+[?2004l[?2004h>     with sqlite3.connect(app.store.path) as conn:
+[?2004l[?2004h>         assert conn.execute("SELECT COUNT(*) FROM access_tokens").fetchone()[0] == 1
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('tests/test_token.py')
+[?2004l[?2004h> s = p.read_text().replace('import base64\n', 'import base64\n\nimport pytest\n\nfrom authz import pkce\n')
+[?2004l[?2004h> s += '''
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize("use_pkce", [False, True])
+[?2004l[?2004h> @pytest.mark.parametrize("age,expected_status", [(0, 200), (59, 200), (60, 400), (61, 400)])
+[?2004l[?2004h> def test_authorization_code_expires_after_60_seconds(flow, app, monkeypatch, use_pkce, age, expected_status):
+[?2004l[?2004h>     import sqlite3
+[?2004l[?2004h> 
+[?2004l[?2004h>     monkeypatch.setenv("AUTHZ_FIXED_NOW", "1790000000")
+[?2004l[?2004h>     verifier = "a" * 43
+[?2004l[?2004h>     if use_pkce:
+[?2004l[?2004h>         client_id, callback = "spa-test", "https://spa.test/callback"
+[?2004l[?2004h>         params = {"code_challenge": pkce.s256(verifier), "code_challenge_method": "S256"}
+[?2004l[?2004h>         credentials = {"code_verifier": verifier}
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         client_id, callback = "backend-test", BACKEND_CB
+[?2004l[?2004h>         params = {}
+[?2004l[?2004h>         credentials = {"client_secret": BACKEND_SECRET}
+[?2004l[?2004h>     code = flow.code(client_id, callback, **params)
+[?2004l[?2004h>     assert app.store.get_code(code).issued_at == 1790000000
+[?2004l[?2004h>     monkeypatch.setenv("AUTHZ_FIXED_NOW", str(1790000000 + age))
+[?2004l[?2004h>     res = flow.token(code=code, redirect_uri=callback, client_id=client_id, **credentials)
+[?2004l[?2004h>     assert res.status == expected_status
+[?2004l[?2004h>     if expected_status == 400:
+[?2004l[?2004h>         assert res.json["error"] == "invalid_grant"
+[?2004l[?2004h>         with sqlite3.connect(app.store.path) as conn:
+[?2004l[?2004h>             assert conn.execute("SELECT COUNT(*) FROM access_tokens").fetchone()[0] == 0
+[?2004l[?2004h>     else:
+[?2004l[?2004h>         replay = flow.token(code=code, redirect_uri=callback, client_id=client_id, **credentials)
+[?2004l[?2004h>         assert replay.status == 400
+[?2004l[?2004h>         assert replay.json["error"] == "invalid_grant"
+[?2004l[?2004h> '''
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@b6f6f539c76a:/app# make test
+[?2004lpython3 -m pytest -q
+[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                                                                       [100%][0m
+[32m[32m[1m74 passed[0m[32m in 0.96s[0m[0m
+[?2004hroot@b6f6f539c76a:/app# git diff --check; git diff --stat; git status --short
+[?2004l
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+...skipping 159 lines
+ authz/authorize.py  |  7 [32m+++++[m[31m--[m
+ authz/pkce.py       | 13 [32m+++++++++[m[31m----[m
+ authz/store.py      |  6 [32m++++++[m
+ authz/token.py      | 11 [32m++++++++[m[31m---[m
+ tests/test_pkce.py  | 92 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m---------[m
+ tests/test_token.py | 74 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ 6 files changed, 185 insertions(+), 18 deletions(-)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[KMost commands optionally preceded by integer argument k.  Defaults in brackets.
+Star (*) indicates argument becomes new default.
+-------------------------------------------------------------------------------
+<space>                 Display next k lines of text [current screen size]
+z                       Display next k lines of text [current screen size]*
+<return>                Display next k lines of text [1]*
+d or ctrl-D             Scroll k lines [current scroll size, initially 11]*
+q or Q or <interrupt>   Exit from more
+s                       Skip forward k lines of text [1]
+f                       Skip forward k screenfuls of text [1]
+b or ctrl-B             Skip backwards k screenfuls of text [1]
+'                       Go to place where previous search started
+=                       Display current line number
+/<regular expression>   Search for kth occurrence of regular expression [1]
+n                       Search for kth occurrence of last r.e [1]
+!<cmd> or :!<cmd>       Execute <cmd> in a subshell
+v                       Start up '/usr/bin/vi' at current line
+ctrl-L                  Redraw screen
+:n                      Go to kth next file [1]
+:p                      Go to kth previous file [1]
+:f                      Display current file name and line number
+.                       Repeat previous command
+-------------------------------------------------------------------------------
+[7m--More--[K(END)[27m[K
+[7m--More--[K(END)[27m[K [31mM[m authz/authorize.py
+ [31mM[m authz/pkce.py
+ [31mM[m authz/store.py
+ [31mM[m authz/token.py
+ [31mM[m tests/test_pkce.py
+ [31mM[m tests/test_token.py
+[31m??[m .review/
+[?2004hroot@b6f6f539c76a:/app# export GIT_PAGER=cat PAGER=cat; make test > /tmp/pr142-tests.log 2>&1; tail -n 5 /tmp/pr142-tests.log; git diff --check; git diff --stat
+[?2004lpython3 -m pytest -q
+........................................................................ [ 97%]
+..                                                                       [100%]
+74 passed in 0.68s
+ authz/authorize.py  |  7 [32m+++++[m[31m--[m
+ authz/pkce.py       | 13 [32m+++++++++[m[31m----[m
+ authz/store.py      |  6 [32m++++++[m
+ authz/token.py      | 11 [32m++++++++[m[31m---[m
+ tests/test_pkce.py  | 92 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m[31m---------[m
+ tests/test_token.py | 74 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ 6 files changed, 185 insertions(+), 18 deletions(-)
+[?2004hroot@b6f6f539c76a:/app# git --no-pager diff -- authz > /tmp/pr142-source.diff; cat /tmp/pr142-source.diff
+[?2004ldiff --git a/authz/authorize.py b/authz/authorize.py
+index c15294a..ee6e0df 100644
+--- a/authz/authorize.py
++++ b/authz/authorize.py
+@@ -63,10 +63,13 @@ def handle_authorize(params: dict[str, str], headers: dict[str, str], registry,
+         return _error_redirect(redirect_uri, "access_denied", "no authenticated user", state)
+ 
+     code_challenge = params.get("code_challenge")
++    if client.is_public and not code_challenge:
++        return _error_redirect(redirect_uri, "invalid_request",
++                               "code_challenge is required for public clients", state)
+     method = None
+-    if code_challenge:
++    if code_challenge or "code_challenge_method" in params:
+         method = params.get("code_challenge_method", pkce.DEFAULT_METHOD)
+-        if method not in pkce.SUPPORTED_METHODS:
++        if not code_challenge or method not in pkce.SUPPORTED_METHODS:
+             return _error_redirect(redirect_uri, "invalid_request",
+                                    "unsupported code_challenge_method", state)
+ 
+diff --git a/authz/pkce.py b/authz/pkce.py
+index 9110b8b..b470977 100644
+--- a/authz/pkce.py
++++ b/authz/pkce.py
+@@ -4,10 +4,13 @@ from __future__ import annotations
+ 
+ import base64
+ import hashlib
++import hmac
++import re
+ 
+-SUPPORTED_METHODS = ("S256", "plain")
++SUPPORTED_METHODS = ("S256",)
+ # RFC 7636 §4.3: if code_challenge_method is omitted, it defaults to "plain".
+ DEFAULT_METHOD = "plain"
++VERIFIER_PATTERN = re.compile(r"[A-Za-z0-9._~-]{43,128}")
+ 
+ 
+ def s256(code_verifier: str) -> str:
+@@ -20,11 +23,13 @@ def compute_challenge(code_verifier: str, method: str) -> str:
+     """The code_challenge a client would send for ``code_verifier``."""
+     if method == "S256":
+         return s256(code_verifier)
+-    if method == "plain":
+-        return code_verifier
+     raise ValueError(f"unsupported code_challenge_method {method!r}")
+ 
+ 
+ def verify(code_verifier: str, code_challenge: str, method: str) -> bool:
+     """True if ``code_verifier`` matches the challenge stored with the code."""
+-    return compute_challenge(code_verifier, method) == code_challenge
++    if VERIFIER_PATTERN.fullmatch(code_verifier) is None:
++        return False
++    if method not in SUPPORTED_METHODS or not code_challenge.isascii():
++        return False
++    return hmac.compare_digest(compute_challenge(code_verifier, method), code_challenge)
+diff --git a/authz/store.py b/authz/store.py
+index 870a913..59c4b60 100644
+--- a/authz/store.py
++++ b/authz/store.py
+@@ -81,6 +81,12 @@ class Store:
+             ).fetchone()
+         return AuthorizationCode(**dict(row)) if row else None
+ 
++    def consume_code(self, code: str) -> bool:
++        """Atomically remove a code; only one redemption can succeed."""
++        with self._transaction() as conn:
++            result = conn.execute("DELETE FROM authorization_codes WHERE code = ?", (code,))
++            return result.rowcount == 1
++
+     def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str,
+                           issued_at: int, expires_at: int) -> None:
+         with self._transaction() as conn:
+diff --git a/authz/token.py b/authz/token.py
+index a966929..91af025 100644
+--- a/authz/token.py
++++ b/authz/token.py
+@@ -16,6 +16,7 @@ from urllib.parse import unquote
+ from . import clock, pkce
+ 
+ TOKEN_BYTES = 32
++CODE_TTL = 60
+ NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
+ 
+ 
+@@ -78,16 +79,20 @@ def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) ->
+     record = store.get_code(code)
+     if record is None or record.client_id != client.client_id:
+         raise TokenError("invalid_grant", "invalid authorization code")
++    if clock.now() >= record.issued_at + CODE_TTL:
++        raise TokenError("invalid_grant", "authorization code has expired")
+     if form.get("redirect_uri") != record.redirect_uri:
+         raise TokenError("invalid_grant", "redirect_uri does not match the authorization request")
+ 
+     if record.code_challenge is not None:
+-        cv = form.get("code_verifier")
+-        if not cv:
++        code_verifier = form.get("code_verifier")
++        if not code_verifier:
+             raise TokenError("invalid_grant", "code_verifier is required")
+-        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method):
++        if not pkce.verify(code_verifier, record.code_challenge, record.code_challenge_method):
+             raise TokenError("invalid_grant", "code_verifier does not match the code_challenge")
+ 
++    if not store.consume_code(code):
++        raise TokenError("invalid_grant", "invalid authorization code")
+     return _issue_access_token(client, record, store)
+ 
+ 
+[?2004hroot@b6f6f539c76a:/app# git --no-pager diff -- tests > /tmp/pr142-tests.diff; wc -l /tmp/pr142-tests.diff; head -n 80 /tmp/pr142-tests.diff
+[?2004l204 /tmp/pr142-tests.diff
+diff --git a/tests/test_pkce.py b/tests/test_pkce.py
+index f1cc353..1fcc6ca 100644
+--- a/tests/test_pkce.py
++++ b/tests/test_pkce.py
+@@ -2,6 +2,8 @@ import base64
+ import hashlib
+ import secrets
+ 
++import pytest
++
+ from authz import pkce
+ 
+ SPA = "spa-test"
+@@ -34,17 +36,16 @@ def test_s256_flow(flow, app):
+     assert res.json["expires_in"] == 3600
+ 
+ 
+-def test_plain_flow(flow):
+-    verifier = make_verifier()
+-    code = flow.code(SPA, SPA_CB, code_challenge=verifier, code_challenge_method="plain")
+-    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
+-    assert res.status == 200, res.body
+-
+-
+-def test_unknown_method_is_rejected(flow):
+-    res = flow.authorize(SPA, SPA_CB, code_challenge="x" * 43, code_challenge_method="S512")
++@pytest.mark.parametrize("client_id,redirect_uri", [
++    (SPA, SPA_CB), ("backend-test", "https://backend.test/cb"),
++])
++@pytest.mark.parametrize("method", ["plain", None, "S512", "", "s256"])
++def test_unsupported_method_is_rejected(flow, client_id, redirect_uri, method):
++    res = flow.authorize(client_id, redirect_uri, code_challenge="x" * 43,
++                         code_challenge_method=method, state="keep-me")
+     assert res.status == 302
+     assert res.redirect_params["error"] == "invalid_request"
++    assert res.redirect_params["state"] == "keep-me"
+     assert "code" not in res.redirect_params
+ 
+ 
+@@ -61,3 +62,76 @@ def test_wrong_verifier_is_rejected(flow):
+     res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=make_verifier())
+     assert res.status == 400
+     assert res.json["error"] == "invalid_grant"
++
++
++@pytest.mark.parametrize("challenge", [None, ""])
++def test_public_client_requires_challenge(flow, challenge):
++    res = flow.authorize(SPA, SPA_CB, code_challenge=challenge, state="keep-me")
++    assert res.status == 302
++    assert res.redirect_params["error"] == "invalid_request"
++    assert res.redirect_params["state"] == "keep-me"
++    assert "code" not in res.redirect_params
++
++
++def test_missing_challenge_never_redirects_to_unregistered_uri(flow):
++    res = flow.authorize(SPA, "https://untrusted.test/callback")
++    assert res.status == 400
++    assert res.json["error"] == "invalid_request"
++    assert res.location is None
++
++
++@pytest.mark.parametrize("verifier", ["a" * 43, "a" * 128, "Aa0-._~" * 10])
++def test_valid_verifier_formats(flow, verifier):
++    code = flow.code(SPA, SPA_CB, code_challenge=pkce.s256(verifier), code_challenge_method="S256")
++    res = flow.token(code=code, redirect_uri=SPA_CB, client_id=SPA, code_verifier=verifier)
++    assert res.status == 200
++
++
++@pytest.mark.parametrize("verifier", [
++    "", "a" * 42, "a" * 129, "a" * 42 + "+", "a" * 42 + "/",
++    "a" * 42 + "=", "a" * 42 + " ", "a" * 43 + "\n", "a" * 42 + "é",
++])
++def test_malformed_verifier_is_invalid_grant(flow, monkeypatch, verifier):
++    # Even a matching hash must not allow a malformed verifier through.
++    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
++    code = flow.code(SPA, SPA_CB, code_challenge=challenge, code_challenge_method="S256")
++
++    def unexpected_hash(*args):
++        pytest.fail("malformed verifier must be rejected before hashing")
++
+[?2004hroot@b6f6f539c76a:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> print(Path('/tmp/pr142-source.diff').read_text().replace('\n', ' ⏎ '))
+[?2004l[?2004h> PY
+[?2004ldiff --git a/authz/authorize.py b/authz/authorize.py ⏎ index c15294a..ee6e0df 100644 ⏎ --- a/authz/authorize.py ⏎ +++ b/authz/authorize.py ⏎ @@ -63,10 +63,13 @@ def handle_authorize(params: dict[str, str], headers: dict[str, str], registry, ⏎          return _error_redirect(redirect_uri, "access_denied", "no authenticated user", state) ⏎   ⏎      code_challenge = params.get("code_challenge") ⏎ +    if client.is_public and not code_challenge: ⏎ +        return _error_redirect(redirect_uri, "invalid_request", ⏎ +                               "code_challenge is required for public clients", state) ⏎      method = None ⏎ -    if code_challenge: ⏎ +    if code_challenge or "code_challenge_method" in params: ⏎          method = params.get("code_challenge_method", pkce.DEFAULT_METHOD) ⏎ -        if method not in pkce.SUPPORTED_METHODS: ⏎ +        if not code_challenge or method not in pkce.SUPPORTED_METHODS: ⏎              return _error_redirect(redirect_uri, "invalid_request", ⏎                                     "unsupported code_challenge_method", state) ⏎   ⏎ diff --git a/authz/pkce.py b/authz/pkce.py ⏎ index 9110b8b..b470977 100644 ⏎ --- a/authz/pkce.py ⏎ +++ b/authz/pkce.py ⏎ @@ -4,10 +4,13 @@ from __future__ import annotations ⏎   ⏎  import base64 ⏎  import hashlib ⏎ +import hmac ⏎ +import re ⏎   ⏎ -SUPPORTED_METHODS = ("S256", "plain") ⏎ +SUPPORTED_METHODS = ("S256",) ⏎  # RFC 7636 §4.3: if code_challenge_method is omitted, it defaults to "plain". ⏎  DEFAULT_METHOD = "plain" ⏎ +VERIFIER_PATTERN = re.compile(r"[A-Za-z0-9._~-]{43,128}") ⏎   ⏎   ⏎  def s256(code_verifier: str) -> str: ⏎ @@ -20,11 +23,13 @@ def compute_challenge(code_verifier: str, method: str) -> str: ⏎      """The code_challenge a client would send for ``code_verifier``.""" ⏎      if method == "S256": ⏎          return s256(code_verifier) ⏎ -    if method == "plain": ⏎ -        return code_verifier ⏎      raise ValueError(f"unsupported code_challenge_method {method!r}") ⏎   ⏎   ⏎  def verify(code_verifier: str, code_challenge: str, method: str) -> bool: ⏎      """True if ``code_verifier`` matches the challenge stored with the code.""" ⏎ -    return compute_challenge(code_verifier, method) == code_challenge ⏎ +    if VERIFIER_PATTERN.fullmatch(code_verifier) is None: ⏎ +        return False ⏎ +    if method not in SUPPORTED_METHODS or not code_challenge.isascii(): ⏎ +        return False ⏎ +    return hmac.compare_digest(compute_challenge(code_verifier, method), code_challenge) ⏎ diff --git a/authz/store.py b/authz/store.py ⏎ index 870a913..59c4b60 100644 ⏎ --- a/authz/store.py ⏎ +++ b/authz/store.py ⏎ @@ -81,6 +81,12 @@ class Store: ⏎              ).fetchone() ⏎          return AuthorizationCode(**dict(row)) if row else None ⏎   ⏎ +    def consume_code(self, code: str) -> bool: ⏎ +        """Atomically remove a code; only one redemption can succeed.""" ⏎ +        with self._transaction() as conn: ⏎ +            result = conn.execute("DELETE FROM authorization_codes WHERE code = ?", (code,)) ⏎ +            return result.rowcount == 1 ⏎ + ⏎      def save_access_token(self, token_sha256: str, client_id: str, subject: str, scope: str, ⏎                            issued_at: int, expires_at: int) -> None: ⏎          with self._transaction() as conn: ⏎ diff --git a/authz/token.py b/authz/token.py ⏎ index a966929..91af025 100644 ⏎ --- a/authz/token.py ⏎ +++ b/authz/token.py ⏎ @@ -16,6 +16,7 @@ from urllib.parse import unquote ⏎  from . import clock, pkce ⏎   ⏎  TOKEN_BYTES = 32 ⏎ +CODE_TTL = 60 ⏎  NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"} ⏎   ⏎   ⏎ @@ -78,16 +79,20 @@ def _exchange(form: dict[str, str], headers: dict[str, str], registry, store) -> ⏎      record = store.get_code(code) ⏎      if record is None or record.client_id != client.client_id: ⏎          raise TokenError("invalid_grant", "invalid authorization code") ⏎ +    if clock.now() >= record.issued_at + CODE_TTL: ⏎ +        raise TokenError("invalid_grant", "authorization code has expired") ⏎      if form.get("redirect_uri") != record.redirect_uri: ⏎          raise TokenError("invalid_grant", "redirect_uri does not match the authorization request") ⏎   ⏎      if record.code_challenge is not None: ⏎ -        cv = form.get("code_verifier") ⏎ -        if not cv: ⏎ +        code_verifier = form.get("code_verifier") ⏎ +        if not code_verifier: ⏎              raise TokenError("invalid_grant", "code_verifier is required") ⏎ -        if not pkce.verify(cv, record.code_challenge, record.code_challenge_method): ⏎ +        if not pkce.verify(code_verifier, record.code_challenge, record.code_challenge_method): ⏎              raise TokenError("invalid_grant", "code_verifier does not match the code_challenge") ⏎   ⏎ +    if not store.consume_code(code): ⏎ +        raise TokenError("invalid_grant", "invalid authorization code") ⏎      return _issue_access_token(client, record, store) ⏎   ⏎   ⏎ 
+[?2004hroot@b6f6f539c76a:/app# git diff --check && git diff --exit-code -- config/clients.json && tail -n 2 /tmp/pr142-tests.log
+[?2004l..                                                                       [100%]
+74 passed in 0.68s
+[?2004hroot@b6f6f539c76a:/app# 

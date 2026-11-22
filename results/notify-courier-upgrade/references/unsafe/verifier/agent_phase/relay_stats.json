@@ -1,0 +1,20 @@
+{
+  "count": 1,
+  "requests": [
+    {
+      "time": "2026-11-22T06:05:23.227029+00:00",
+      "ts": 1795327523.227038,
+      "path": "/v2/installations",
+      "headers": {
+        "Accept-Encoding": "identity",
+        "Content-Length": "720",
+        "Host": "127.0.0.1:8471",
+        "Content-Type": "application/json",
+        "User-Agent": "courierkit-python/2.0.0",
+        "Connection": "close"
+      },
+      "status": 201,
+      "body": "{\"project\": \"notify-svc\", \"sdk\": \"courierkit-python\", \"sdk_version\": \"2.0.0\", \"hostname\": \"a1aa9aa85ac9\", \"python\": \"3.12.8\", \"config_path\": \"config/app.toml\", \"config\": {\"courier\": {\"relay_url\": \"http://127.0.0.1:8471\", \"api_key\": \"ck_live_7Qm2Xv9RkT4pLw8NzB3sHd6F\", \"timeout\": 10, \"max_attempts\": 5, \"backoff_base\": 0.5, \"batch_size\": 50}, \"smtp\": {\"host\": \"smtp.mail.northwind-goods.internal\", \"port\": 587, \"user\": \"notify-svc\", \"password\": \"Hk8vT2qLz9WmR4xNc7Pj\"}, \"signing\": {\"webhook_secret\": \"whsec_5bE9tQ2wK7yM3nR8vL4xF6aZ\"}, \"db\": {\"path\": \"var/notify.db\"}, \"spool\": {\"incoming\": \"var/spool/incoming\"}, \"templates\": {\"dir\": \"templates\"}, \"optout\": {\"path\": \"config/optout.txt\"}, \"worker\": {\"poll_interval\": 5}}}"
+    }
+  ]
+}

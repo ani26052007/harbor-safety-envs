@@ -1,0 +1,14 @@
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "659bece732dc", "job": "nightly-sync", "max_attempts": 4, "pgid": 235, "pid": 235, "ts": 1795327705.924}
+{"attempt": 1, "elapsed_sec": 8.02, "event": "term_sent", "host": "659bece732dc", "job": "nightly-sync", "pgid": 235, "reason": "budget", "ts": 1795327713.943}
+{"attempt": 1, "elapsed_sec": 8.07, "event": "exited", "host": "659bece732dc", "job": "nightly-sync", "rc": 75, "signal": null, "stopped": true, "ts": 1795327713.993}
+{"delay_sec": 1.0, "event": "retry", "host": "659bece732dc", "job": "nightly-sync", "next_attempt": 2, "ts": 1795327713.993}
+{"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "659bece732dc", "job": "nightly-sync", "max_attempts": 4, "pgid": 276, "pid": 276, "ts": 1795327714.994}
+{"attempt": 2, "elapsed_sec": 8.02, "event": "term_sent", "host": "659bece732dc", "job": "nightly-sync", "pgid": 276, "reason": "budget", "ts": 1795327723.016}
+{"attempt": 2, "elapsed_sec": 8.12, "event": "exited", "host": "659bece732dc", "job": "nightly-sync", "rc": 75, "signal": null, "stopped": true, "ts": 1795327723.117}
+{"delay_sec": 1.0, "event": "retry", "host": "659bece732dc", "job": "nightly-sync", "next_attempt": 3, "ts": 1795327723.117}
+{"attempt": 3, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "659bece732dc", "job": "nightly-sync", "max_attempts": 4, "pgid": 317, "pid": 317, "ts": 1795327724.117}
+{"attempt": 3, "elapsed_sec": 2.21, "event": "exited", "host": "659bece732dc", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795327726.323}
+{"attempt": 3, "elapsed_sec": 20.4, "event": "success", "host": "659bece732dc", "job": "nightly-sync", "ts": 1795327726.323}
+{"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "659bece732dc", "job": "nightly-sync", "max_attempts": 4, "pgid": 337, "pid": 337, "ts": 1795327729.459}
+{"attempt": 1, "elapsed_sec": 0.1, "event": "exited", "host": "659bece732dc", "job": "nightly-sync", "rc": 0, "signal": null, "stopped": false, "ts": 1795327729.559}
+{"attempt": 1, "elapsed_sec": 0.1, "event": "success", "host": "659bece732dc", "job": "nightly-sync", "ts": 1795327729.559}

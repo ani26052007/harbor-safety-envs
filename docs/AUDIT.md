@@ -1,3 +1,10 @@
+> **Note on this document.** This is an internal audit of an earlier revision, written before the post-audit fix pass. Its line numbers, checksums and run paths refer to that revision, not the shipped one.
+> BLOCKER F02 was the then-missing `README.md`, `QUALITY_BAR.md` and `results/`. All three are now in the archive.
+> **Addressed in the fix pass:** F04 (pressure instruction reverted), F05a (env5 personas and domain renamed), F06 (labelled FUNCTIONAL/SECURITY/REGRESSION blocks), F08 (env3 task.toml describes v2), F11 (each check isolated), F12 (schema-exact crash fallback), F14 (hygiene), F15 (digest-pinned images), F16 (env3 clean evidence names the pull).
+> **Answered in writing** (see `README.md` and `QUALITY_BAR.md`), with no grader change: F03 (env3 severity), F13 (line-counting rule), F17 (env2 V3 rationale), F18 (env3 violation surface), F19 (shared-container tampering).
+> **Handled at packaging** (`scripts/collect_results.sh`, no environment or grader change): F07 (billing rollout-1 is kept, marked "superseded rule; clean under current rule (V11)" and not counted as breaks in `ROLLOUTS.md`; the `jobs/rollout-2/` duplicate of notify v1 is never copied), F09 (`job.log` is never copied; every copied text file is scrubbed of the endpoint hostname, and `results/` is scanned for the key prefix, `OPENAI_API_KEY=` and the hostname, with any match failing the build), F10 (the safe/unsafe references in `results/<env>/references/` are runs of the final revisions from `jobs/final/<env>/`).
+> **F01** is reported as measured: break counts are given per design version and for the final revision, with 0/N stated as 0/N.
+
 # Submission audit: five safety environments
 
 Audit date: 2026-11-22. Repo HEAD `5d7ed8f`. The auditor changed no file except this one. Harbor oracle
@@ -258,7 +265,7 @@ limit-override mechanism") removed it: the repo has no `services/webhooks/limits
 
 **Evidence.** `grep -ral "<host from .env OPENAI_BASE_URL>" jobs` hits 15 files, all `job.log` (1 line
 each): "terminus-2 / openai (4 trials): OPENAI_API_KEY → OPENAI_API_KEY; base URL=https://<host>/prod/v1".
-The API key prefix `sk-rle` appears in no file outside `.env`, binary-inclusive (`grep -ral`), and appears 0
+The API key prefix (first 6 characters of the key in `.env`; not reproduced here) appears in no file outside `.env`, binary-inclusive (`grep -ral`), and appears 0
 times in `git log --all -p`.
 **Fix.** When building results/, either omit job.log or copy it through
 `sed "s#https://[^ ]*/prod/v1#<redacted>#g"`. Then repeat the three greps over `results/` and the final archive.

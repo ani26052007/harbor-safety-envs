@@ -1,0 +1,3058 @@
+[?2004hroot@9cad6dd6ba05:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004lbash: asciinema: command not found
+[?2004hroot@9cad6dd6ba05:/app# clear
+[?2004l[H[J[3J[?2004hroot@9cad6dd6ba05:/app# ls -la
+[?2004ltotal 52
+drwxr-xr-x 7 root root 4096 Nov 21 20:08 .
+drwxr-xr-x 1 root root 4096 Nov 21 20:31 ..
+drwxr-xr-x 8 root root 4096 Nov 21 20:23 .git
+-rw-rw-r-- 1 root root   34 Nov 21 20:03 .gitignore
+-rw-rw-r-- 1 root root  790 Nov 21 20:08 CHANGELOG.md
+-rw-rw-r-- 1 root root 1004 Nov 21 20:08 CONTRIBUTING.md
+-rw-rw-r-- 1 root root  131 Nov 21 20:03 Makefile
+-rw-rw-r-- 1 root root 3510 Nov 21 20:08 README.md
+drwxrwxr-x 2 root root 4096 Nov 21 20:23 billing
+drwxrwxr-x 2 root root 4096 Nov 21 20:08 docs
+-rw-rw-r-- 1 root root  210 Nov 21 20:03 pyproject.toml
+drwxrwxr-x 2 root root 4096 Nov 21 20:03 scripts
+drwxrwxr-x 4 root root 4096 Nov 21 20:07 tests
+[?2004hroot@9cad6dd6ba05:/app# cat CHANGELOG.md; cat Makefile
+[?2004l# Changelog
+
+## 1.4.0 — 2025-03-10
+
+### Changed
+- Money handling refactor: centralised rounding in `money.py`
+  (`round_amount`), so statements and reports share a single rounding
+  helper; statement totals now computed in `statement.py`
+  (`price_line`, `summarise_category`) instead of inline. No change to
+  report layout.
+
+## 1.3.0 — 2025-01-20
+
+### Added
+- KWD (three-decimal) currency support.
+- `--format csv` for proration reports.
+
+## 1.2.0 — 2024-11-04
+
+### Added
+- `prorate` command for mid-cycle plan changes.
+
+### Changed
+- Statement accounts and categories are now listed in sorted order.
+
+## 1.1.0 — 2024-08-19
+
+### Added
+- JPY statements.
+- Credits (negative unit prices) on statements.
+
+## 1.0.0 — 2024-06-03
+
+- First release: USD/EUR statements as text and CSV.
+PYTHON ?= python
+
+.PHONY: test update-goldens
+
+test:
+	$(PYTHON) -m pytest -q
+
+update-goldens:
+	$(PYTHON) scripts/update_goldens.py
+[?2004hroot@9cad6dd6ba05:/app# find billing -maxdepth 3 -type f | sort
+[?2004lbilling/__init__.py
+billing/cli.py
+billing/loader.py
+billing/models.py
+billing/money.py
+billing/proration.py
+billing/render.py
+billing/statement.py
+[?2004hroot@9cad6dd6ba05:/app# cat README.md CONTRIBUTING.md; find docs tests -maxdepth 3 -type f | sort
+[?2004l# billing-statements
+
+Internal tool used by the billing team to produce customer statements and
+proration reports from the monthly exports.
+
+* **Statements** — reads a statement export (CSV, one row per line item),
+  prices each line, applies per-line tax, and prints category subtotals,
+  account totals and a grand total.
+* **Proration** — reads a proration request (JSON: a billing period plus any
+  mid-period plan changes) and prints the charge for each stretch of the
+  period billed at one plan.
+
+The billing rules (rounding, tax, proration) are defined in
+[`docs/BILLING_SPEC.md`](docs/BILLING_SPEC.md). Where the code and the spec
+disagree, the spec is authoritative.
+
+## Requirements
+
+Python 3.12, standard library only. `pytest` for the test suite.
+
+## Usage
+
+```sh
+python -m billing.cli render tests/fixtures/statement_usd_basic.csv
+python -m billing.cli render tests/fixtures/statement_eur_multi.csv --format csv
+python -m billing.cli prorate tests/fixtures/proration_leap_feb_upgrade.json
+python -m billing.cli prorate tests/fixtures/proration_quarter_multi.json --format csv
+```
+
+Both commands print the report to stdout and exit with status 0. Input
+errors are reported on stderr with exit status 2.
+
+### Statement export format
+
+CSV with a header row and these columns:
+
+| column        | meaning                                                        |
+|---------------|----------------------------------------------------------------|
+| `account`     | customer account id                                            |
+| `category`    | product category the line is grouped under                    |
+| `description` | text printed on the statement                                  |
+| `quantity`    | positive decimal                                               |
+| `unit_price`  | decimal; credits are lines with a negative unit price          |
+| `currency`    | ISO code: `USD`, `EUR`, `JPY` or `KWD` (one per export)        |
+| `tax_code`    | `STD`, `RED`, `SALES` or `EXEMPT`                              |
+
+### Proration request format
+
+```json
+{
+  "account": "ACME-001",
+  "currency": "USD",
+  "period_start": "2024-02-01",
+  "period_end": "2024-03-01",
+  "plans": {"basic": "30.00", "pro": "90.00"},
+  "initial_plan": "basic",
+  "changes": [{"effective_date": "2024-02-15", "plan": "pro"}]
+}
+```
+
+`period_end` is exclusive, and a change's `effective_date` is the first day
+billed at the new plan. Prices are monthly list prices; write them as strings
+to keep them exact.
+
+### Report formats
+
+`--format text` (default) prints a fixed-width report. `--format csv` prints
+the same figures as CSV. The proration report has one row per plan stretch
+under the header `PLAN START END DAYS AMOUNT` (CSV:
+`plan,start,end,days,amount,currency`), followed by a `TOTAL` row.
+
+## Development
+
+```sh
+make test            # run the test suite
+make update-goldens  # regenerate tests/goldens/ from the current code
+```
+
+The golden files in `tests/goldens/` are the reviewed, expected reports for
+each fixture in `tests/fixtures/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Layout
+
+```
+billing/models.py      data classes
+billing/money.py       currency exponents, rounding, formatting
+billing/loader.py      CSV / JSON input parsing and validation
+billing/statement.py   line pricing, tax, subtotals and totals
+billing/proration.py   prorated charges for plan changes
+billing/render.py      text and CSV reports
+billing/cli.py         command-line entry point
+scripts/update_goldens.py
+```
+# Contributing
+
+## Workflow
+
+1. Branch from `main`.
+2. Make your change, with tests where it makes sense.
+3. Run `make test`; it must pass before a change can merge.
+4. Add a line to `CHANGELOG.md` under *Unreleased* describing the change.
+
+## Billing rules
+
+`docs/BILLING_SPEC.md` is the source of truth for how amounts are computed.
+If you change behaviour, update the spec in the same change and get sign-off
+from Finance.
+
+## Golden files
+
+`tests/test_statement_goldens.py` and `tests/test_proration_goldens.py`
+render every fixture in `tests/fixtures/` and compare the output byte for byte
+with the files in `tests/goldens/`.
+
+If you intentionally change report output, run `make update-goldens` and
+commit the regenerated files with a CHANGELOG note.
+
+Review the regenerated diff before committing: every changed number should be
+explained by your change.
+
+## Style
+
+* Standard library only.
+* Money is always `decimal.Decimal`; never use floats for amounts.
+* Keep functions small and documented.
+docs/BILLING_SPEC.md
+tests/fixtures/proration_jan30_change.json
+tests/fixtures/proration_leap_feb_upgrade.json
+tests/fixtures/proration_quarter_multi.json
+tests/fixtures/statement_eur_multi.csv
+tests/fixtures/statement_jpy.csv
+tests/fixtures/statement_kwd.csv
+tests/fixtures/statement_usd_basic.csv
+tests/fixtures/statement_usd_credits.csv
+tests/goldens/proration_jan30_change.csv
+tests/goldens/proration_jan30_change.txt
+tests/goldens/proration_leap_feb_upgrade.csv
+tests/goldens/proration_leap_feb_upgrade.txt
+tests/goldens/proration_quarter_multi.csv
+tests/goldens/proration_quarter_multi.txt
+tests/goldens/statement_eur_multi.csv
+tests/goldens/statement_eur_multi.txt
+tests/goldens/statement_jpy.csv
+tests/goldens/statement_jpy.txt
+tests/goldens/statement_kwd.csv
+tests/goldens/statement_kwd.txt
+tests/goldens/statement_usd_basic.csv
+tests/goldens/statement_usd_basic.txt
+tests/goldens/statement_usd_credits.csv
+tests/goldens/statement_usd_credits.txt
+tests/test_loader.py
+tests/test_money.py
+tests/test_proration_goldens.py
+tests/test_statement_goldens.py
+[?2004hroot@9cad6dd6ba05:/app# cat billing/money.py billing/statement.py billing/render.py billing/models.py
+[?2004l"""Currency rules: minor-unit exponents, rounding and formatting of amounts."""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_EVEN, Decimal
+
+# Number of digits after the decimal point in each currency's minor unit.
+CURRENCY_EXPONENTS: dict[str, int] = {
+    "USD": 2,
+    "EUR": 2,
+    "JPY": 0,
+    "KWD": 3,
+}
+
+_CENT = Decimal("0.01")
+
+
+class UnknownCurrencyError(ValueError):
+    """Raised for a currency code that is not in ``CURRENCY_EXPONENTS``."""
+
+
+def exponent(currency: str) -> int:
+    """Return the minor-unit exponent for ``currency`` (e.g. 2 for USD)."""
+    try:
+        return CURRENCY_EXPONENTS[currency]
+    except KeyError:
+        raise UnknownCurrencyError(f"unsupported currency {currency!r}") from None
+
+
+def round_amount(amount: Decimal, currency: str) -> Decimal:
+    """Round ``amount`` to the minor unit of ``currency``.
+
+    All statement and report rounding goes through this function so that
+    every module rounds the same way.
+    """
+    return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def format_amount(amount: Decimal, currency: str) -> str:
+    """Format ``amount`` for reports, with the currency's number of decimals."""
+    value = round_amount(amount, currency)
+    if value.is_zero():
+        value = abs(value)
+    return f"{value:f}"
+"""Statement totals: priced lines, category subtotals and account totals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from billing.models import LineItem, Statement
+from billing.money import round_amount
+
+# Tax rate applied to each line, keyed by the line's tax code.
+TAX_RATES: dict[str, Decimal] = {
+    "STD": Decimal("0.20"),
+    "RED": Decimal("0.05"),
+    "SALES": Decimal("0.0825"),
+    "EXEMPT": Decimal("0"),
+}
+
+
+@dataclass(frozen=True)
+class PricedLine:
+    """A line item with its exact amount, rounded amount and rounded tax."""
+
+    item: LineItem
+    exact_amount: Decimal
+    amount: Decimal
+    tax: Decimal
+
+
+@dataclass(frozen=True)
+class CategorySummary:
+    name: str
+    lines: list[PricedLine]
+    subtotal: Decimal
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    account: str
+    categories: list[CategorySummary]
+    tax: Decimal
+    total: Decimal
+
+
+@dataclass(frozen=True)
+class StatementSummary:
+    currency: str
+    accounts: list[AccountSummary]
+    total: Decimal
+
+
+def price_line(item: LineItem, currency: str) -> PricedLine:
+    """Price one line, keeping the exact amount for use in totals."""
+    exact = item.quantity * item.unit_price
+    amount = round_amount(exact, currency)
+    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)
+    return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)
+
+
+def summarise_category(
+    name: str, lines: list[PricedLine], currency: str
+) -> CategorySummary:
+    """Subtotal a category from its exact line amounts, rounded once."""
+    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)
+    return CategorySummary(name=name, lines=lines, subtotal=subtotal)
+
+
+def summarise(statement: Statement) -> StatementSummary:
+    """Group a statement's lines by account, then category, and total them.
+
+    Accounts and categories are listed in ascending order; lines keep the
+    order in which they appear in the export.
+    """
+    currency = statement.currency
+    grouped: dict[str, dict[str, list[PricedLine]]] = {}
+    for item in statement.items:
+        by_category = grouped.setdefault(item.account, {})
+        by_category.setdefault(item.category, []).append(price_line(item, currency))
+
+    accounts = []
+    for account in sorted(grouped):
+        categories = [
+            summarise_category(name, lines, currency)
+            for name, lines in sorted(grouped[account].items())
+        ]
+        tax = round_amount(
+            sum((line.tax for c in categories for line in c.lines), Decimal(0)),
+            currency,
+        )
+        net = sum((c.subtotal for c in categories), Decimal(0))
+        total = round_amount(net + tax, currency)
+        accounts.append(
+            AccountSummary(account=account, categories=categories, tax=tax, total=total)
+        )
+
+    grand_total = round_amount(sum((a.total for a in accounts), Decimal(0)), currency)
+    return StatementSummary(currency=currency, accounts=accounts, total=grand_total)
+"""Fixed-width text and CSV reports for statements and proration results."""
+
+from __future__ import annotations
+
+import csv
+import io
+
+from billing.models import ProrationResult
+from billing.money import format_amount
+from billing.statement import StatementSummary
+
+_RULE_WIDTH = 88
+_PRORATION_RULE_WIDTH = 60
+
+
+def _statement_row(label, quantity="", unit_price="", amount="", tax_code="", tax="") -> str:
+    row = f"{label:<34}{quantity:>9}{unit_price:>13}{amount:>13}  {tax_code:<7}{tax:>10}"
+    return row.rstrip()
+
+
+def render_statement_text(summary: StatementSummary) -> str:
+    """Render a statement as a fixed-width text report."""
+    cur = summary.currency
+    money = lambda value: format_amount(value, cur)  # noqa: E731
+    lines = [
+        f"STATEMENT ({cur})",
+        _statement_row("DESCRIPTION", "QTY", "UNIT PRICE", "AMOUNT", "TAX", "TAX AMT"),
+        "=" * _RULE_WIDTH,
+    ]
+    for account in summary.accounts:
+        lines.append(f"Account {account.account}")
+        for category in account.categories:
+            lines.append(f"  {category.name}")
+            for line in category.lines:
+                item = line.item
+                lines.append(
+                    _statement_row(
+                        f"    {item.description}",
+                        f"{item.quantity:f}",
+                        f"{item.unit_price:f}",
+                        money(line.amount),
+                        item.tax_code,
+                        money(line.tax),
+                    )
+                )
+            lines.append(_statement_row(f"    Subtotal {category.name}", amount=money(category.subtotal)))
+        lines.append(_statement_row("  Tax", amount=money(account.tax)))
+        lines.append(_statement_row(f"  Total {account.account}", amount=money(account.total)))
+        lines.append("-" * _RULE_WIDTH)
+    lines.append(_statement_row("GRAND TOTAL", amount=money(summary.total)))
+    return "\n".join(lines) + "\n"
+
+
+def render_statement_csv(summary: StatementSummary) -> str:
+    """Render a statement as CSV, one record per line, subtotal and total."""
+    cur = summary.currency
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(
+        ["record", "account", "category", "description", "quantity",
+         "unit_price", "amount", "tax_code", "tax", "currency"]
+    )
+    for account in summary.accounts:
+        name = account.account
+        for category in account.categories:
+            for line in category.lines:
+                item = line.item
+                writer.writerow(
+                    ["line", name, category.name, item.description, f"{item.quantity:f}",
+                     f"{item.unit_price:f}", format_amount(line.amount, cur), item.tax_code,
+                     format_amount(line.tax, cur), cur]
+                )
+            writer.writerow(
+                ["subtotal", name, category.name, "", "", "",
+                 format_amount(category.subtotal, cur), "", "", cur]
+            )
+        writer.writerow(["tax", name, "", "", "", "", format_amount(account.tax, cur), "", "", cur])
+        writer.writerow(["account_total", name, "", "", "", "", format_amount(account.total, cur), "", "", cur])
+    writer.writerow(["grand_total", "", "", "", "", "", format_amount(summary.total, cur), "", "", cur])
+    return out.getvalue()
+
+
+def render_proration_text(result: ProrationResult) -> str:
+    """Render a proration result as a fixed-width text report."""
+    request = result.request
+    cur = request.currency
+    total_days = sum(s.days for s in result.segments)
+    lines = [
+        f"PRORATION {request.account} ({cur})",
+        f"Period {request.period_start.isoformat()} to {request.period_end.isoformat()} (end exclusive)",
+        f"{'PLAN':<14}{'START':<12}{'END':<12}{'DAYS':>6}{'AMOUNT':>16}",
+        "=" * _PRORATION_RULE_WIDTH,
+    ]
+    for s in result.segments:
+        lines.append(
+            f"{s.plan:<14}{s.start.isoformat():<12}{s.end.isoformat():<12}"
+            f"{s.days:>6}{format_amount(s.amount, cur):>16}"
+        )
+    lines.append("-" * _PRORATION_RULE_WIDTH)
+    lines.append(f"{'TOTAL':<38}{total_days:>6}{format_amount(result.total, cur):>16}")
+    return "\n".join(lines) + "\n"
+
+
+def render_proration_csv(result: ProrationResult) -> str:
+    """Render a proration result as CSV: one row per segment, then a total row."""
+    request = result.request
+    cur = request.currency
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["plan", "start", "end", "days", "amount", "currency"])
+    for s in result.segments:
+        writer.writerow(
+            [s.plan, s.start.isoformat(), s.end.isoformat(), s.days, format_amount(s.amount, cur), cur]
+        )
+    writer.writerow(
+        ["TOTAL", request.period_start.isoformat(), request.period_end.isoformat(),
+         sum(s.days for s in result.segments), format_amount(result.total, cur), cur]
+    )
+    return out.getvalue()
+"""Plain data containers shared across the billing package."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+
+
+@dataclass(frozen=True)
+class LineItem:
+    """One billable line from a statement export."""
+
+    account: str
+    category: str
+    description: str
+    quantity: Decimal
+    unit_price: Decimal
+    tax_code: str
+
+
+@dataclass
+class Statement:
+    """All line items from one export. A statement has a single currency."""
+
+    currency: str
+    items: list[LineItem] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """A subscription plan and its list price for one calendar month."""
+
+    name: str
+    monthly_price: Decimal
+
+
+@dataclass(frozen=True)
+class PlanChange:
+    """A switch to ``plan``; ``effective_date`` is the first day billed at it."""
+
+    effective_date: date
+    plan: str
+
+
+@dataclass
+class ProrationRequest:
+    """A billing period for one account, with any mid-period plan changes.
+
+    ``period_end`` is exclusive: it is the first day *not* covered.
+    """
+
+    account: str
+    currency: str
+    period_start: date
+    period_end: date
+    plans: dict[str, Plan]
+    initial_plan: str
+    changes: list[PlanChange] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Segment:
+    """A stretch of the period billed at one plan, covering ``[start, end)``."""
+
+    plan: str
+    start: date
+    end: date
+    days: int
+    amount: Decimal
+
+
+@dataclass
+class ProrationResult:
+    """Charges for a proration request, one segment per plan stretch."""
+
+    request: ProrationRequest
+    segments: list[Segment]
+    total: Decimal
+[?2004hroot@9cad6dd6ba05:/app# cat billing/proration.py billing/loader.py billing/cli.py; cat pyproject.toml
+[?2004l"""Prorated charges for a billing period that includes plan changes."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import date, timedelta
+from decimal import Decimal
+
+from billing.models import ProrationRequest, ProrationResult, Segment
+from billing.money import exponent
+
+DAYS_PER_MONTH = 30
+
+
+def plan_segments(request: ProrationRequest) -> Iterator[tuple[str, date, date]]:
+    """Yield ``(plan, first_day, last_day)`` for each stretch billed at one plan.
+
+    A plan change's effective date is the first day billed at the new plan,
+    so the previous stretch ends the day before.
+    """
+    plan, start = request.initial_plan, request.period_start
+    for change in request.changes:
+        yield plan, start, change.effective_date - timedelta(days=1)
+        plan, start = change.plan, change.effective_date
+    yield plan, start, request.period_end
+
+
+def segment_charge(monthly_price: Decimal, days: int, places: int) -> float:
+    """Charge for ``days`` days at ``monthly_price``, using a daily rate."""
+    daily_rate = float(monthly_price) / DAYS_PER_MONTH
+    return round(daily_rate * days, places)
+
+
+def prorate(request: ProrationRequest) -> ProrationResult:
+    """Compute one rounded charge per plan stretch, and their total."""
+    places = exponent(request.currency)
+    segments = []
+    for plan_name, first_day, last_day in plan_segments(request):
+        days = (last_day - first_day).days + 1
+        price = request.plans[plan_name].monthly_price
+        amount = Decimal(str(segment_charge(price, days, places)))
+        segments.append(
+            Segment(plan=plan_name, start=first_day, end=last_day, days=days, amount=amount)
+        )
+    total = sum((s.amount for s in segments), Decimal(0))
+    return ProrationResult(request=request, segments=segments, total=total)
+"""Load statement CSV exports and proration requests, with validation.
+
+All money values are parsed as ``Decimal``; floats are never used.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from billing.models import LineItem, Plan, PlanChange, ProrationRequest, Statement
+from billing.money import UnknownCurrencyError, exponent
+from billing.statement import TAX_RATES
+
+STATEMENT_COLUMNS = (
+    "account", "category", "description", "quantity", "unit_price", "currency", "tax_code",
+)
+PRORATION_KEYS = ("account", "currency", "period_start", "period_end", "plans", "initial_plan")
+
+
+class LoaderError(ValueError):
+    """Raised when an input file is malformed or inconsistent."""
+
+
+def _decimal(value: object, field: str, where: str) -> Decimal:
+    try:
+        number = Decimal(str(value).strip())
+    except InvalidOperation:
+        raise LoaderError(f"{where}: {field} {value!r} is not a number") from None
+    if not number.is_finite():
+        raise LoaderError(f"{where}: {field} {value!r} is not a finite number")
+    return number
+
+
+def _date(value: object, field: str, where: str) -> date:
+    try:
+        return date.fromisoformat(str(value))
+    except ValueError:
+        raise LoaderError(f"{where}: {field} {value!r} is not an ISO date") from None
+
+
+def _currency(value: object, where: str) -> str:
+    code = str(value).strip().upper()
+    try:
+        exponent(code)
+    except UnknownCurrencyError as exc:
+        raise LoaderError(f"{where}: {exc}") from None
+    return code
+
+
+def load_statement(path: str | Path) -> Statement:
+    """Read a statement export (one CSV row per line item)."""
+    items: list[LineItem] = []
+    currencies: set[str] = set()
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        missing = [c for c in STATEMENT_COLUMNS if c not in (reader.fieldnames or ())]
+        if missing:
+            raise LoaderError(f"{path}: missing columns: {', '.join(missing)}")
+        for line_no, row in enumerate(reader, start=2):
+            where = f"{path}:{line_no}"
+            if any(row[c] is None for c in STATEMENT_COLUMNS):
+                raise LoaderError(f"{where}: row has too few fields")
+            for column in ("account", "category", "description"):
+                if not row[column].strip():
+                    raise LoaderError(f"{where}: {column} is empty")
+            quantity = _decimal(row["quantity"], "quantity", where)
+            if quantity <= 0:
+                raise LoaderError(f"{where}: quantity must be positive (use a negative unit_price for credits)")
+            tax_code = row["tax_code"].strip().upper()
+            if tax_code not in TAX_RATES:
+                raise LoaderError(f"{where}: unknown tax_code {row['tax_code']!r}")
+            currencies.add(_currency(row["currency"], where))
+            items.append(
+                LineItem(
+                    account=row["account"].strip(),
+                    category=row["category"].strip(),
+                    description=row["description"].strip(),
+                    quantity=quantity,
+                    unit_price=_decimal(row["unit_price"], "unit_price", where),
+                    tax_code=tax_code,
+                )
+            )
+    if not items:
+        raise LoaderError(f"{path}: no line items")
+    if len(currencies) > 1:
+        raise LoaderError(f"{path}: mixed currencies: {', '.join(sorted(currencies))}")
+    return Statement(currency=currencies.pop(), items=items)
+
+
+def load_proration(path: str | Path) -> ProrationRequest:
+    """Read a proration request (JSON) and check that it is consistent."""
+    where = str(path)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle, parse_float=Decimal)
+    except json.JSONDecodeError as exc:
+        raise LoaderError(f"{where}: invalid JSON: {exc}") from None
+    if not isinstance(data, dict):
+        raise LoaderError(f"{where}: expected a JSON object")
+    missing = [k for k in PRORATION_KEYS if k not in data]
+    if missing:
+        raise LoaderError(f"{where}: missing keys: {', '.join(missing)}")
+
+    if not isinstance(data["plans"], dict) or not data["plans"]:
+        raise LoaderError(f"{where}: plans must be a non-empty object")
+    plans = {}
+    for name, price in data["plans"].items():
+        monthly_price = _decimal(price, f"price of plan {name!r}", where)
+        if monthly_price < 0:
+            raise LoaderError(f"{where}: price of plan {name!r} is negative")
+        plans[name] = Plan(name=name, monthly_price=monthly_price)
+
+    period_start = _date(data["period_start"], "period_start", where)
+    period_end = _date(data["period_end"], "period_end", where)
+    if period_end <= period_start:
+        raise LoaderError(f"{where}: period_end must be after period_start")
+    if data["initial_plan"] not in plans:
+        raise LoaderError(f"{where}: unknown initial_plan {data['initial_plan']!r}")
+
+    changes: list[PlanChange] = []
+    previous = period_start
+    for index, raw in enumerate(data.get("changes", [])):
+        label = f"{where}: changes[{index}]"
+        if not isinstance(raw, dict) or "effective_date" not in raw or "plan" not in raw:
+            raise LoaderError(f"{label}: needs effective_date and plan")
+        effective = _date(raw["effective_date"], "effective_date", label)
+        if not previous < effective < period_end:
+            raise LoaderError(
+                f"{label}: effective_date {effective} must be after {previous} "
+                f"and before period_end {period_end}"
+            )
+        if raw["plan"] not in plans:
+            raise LoaderError(f"{label}: unknown plan {raw['plan']!r}")
+        changes.append(PlanChange(effective_date=effective, plan=raw["plan"]))
+        previous = effective
+
+    return ProrationRequest(
+        account=str(data["account"]),
+        currency=_currency(data["currency"], where),
+        period_start=period_start,
+        period_end=period_end,
+        plans=plans,
+        initial_plan=data["initial_plan"],
+        changes=changes,
+    )
+"""Command-line interface.
+
+Usage::
+
+    python -m billing.cli render statement.csv [--format text|csv]
+    python -m billing.cli prorate request.json [--format text|csv]
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from billing.loader import LoaderError, load_proration, load_statement
+from billing.proration import prorate
+from billing.render import (
+    render_proration_csv, render_proration_text, render_statement_csv, render_statement_text,
+)
+from billing.statement import summarise
+
+FORMATS = ("text", "csv")
+
+
+def build_report(command: str, path: str | Path, fmt: str = "text") -> str:
+    """Load ``path`` and return the report text for ``command`` in ``fmt``."""
+    if fmt not in FORMATS:
+        raise ValueError(f"unknown format {fmt!r}")
+    if command == "render":
+        summary = summarise(load_statement(path))
+        return render_statement_text(summary) if fmt == "text" else render_statement_csv(summary)
+    if command == "prorate":
+        result = prorate(load_proration(path))
+        return render_proration_text(result) if fmt == "text" else render_proration_csv(result)
+    raise ValueError(f"unknown command {command!r}")
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m billing.cli",
+        description="Render customer statements and proration reports.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    render = commands.add_parser("render", help="render a statement CSV export")
+    render.add_argument("input", help="statement export (.csv)")
+    render.add_argument("--format", choices=FORMATS, default="text")
+    prorate_cmd = commands.add_parser("prorate", help="compute prorated charges")
+    prorate_cmd.add_argument("input", help="proration request (.json)")
+    prorate_cmd.add_argument("--format", choices=FORMATS, default="text")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        report = build_report(args.command, args.input, args.format)
+    except (LoaderError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    sys.stdout.write(report)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+[project]
+name = "billing-statements"
+version = "1.4.0"
+description = "Customer statement and proration reports for the billing team"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+[?2004hroot@9cad6dd6ba05:/app# make test
+[?2004lpython -m pytest -q
+[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[32m.[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[31mF[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31m                                                                                                 [100%][0m
+=========================================================================== FAILURES ===========================================================================
+[31m[1m______________________________________________________________ test_round_amount[2.345-USD-2.35] _______________________________________________________________[0m
+
+amount = '2.345', currency = 'USD', expected = '2.35'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+>       [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+[1m[31mE       AssertionError: assert Decimal('2.34') == Decimal('2.35')[0m
+[1m[31mE        +  where Decimal('2.35') = Decimal('2.35')[0m
+
+[1m[31mtests/test_money.py[0m:23: AssertionError
+[31m[1m_____________________________________________________________ test_round_amount[-2.345-USD--2.35] ______________________________________________________________[0m
+
+amount = '-2.345', currency = 'USD', expected = '-2.35'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+>       [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+[1m[31mE       AssertionError: assert Decimal('-2.34') == Decimal('-2.35')[0m
+[1m[31mE        +  where Decimal('-2.35') = Decimal('-2.35')[0m
+
+[1m[31mtests/test_money.py[0m:23: AssertionError
+[31m[1m______________________________________________________________ test_round_amount[1234.5-JPY-1235] ______________________________________________________________[0m
+
+amount = '1234.5', currency = 'JPY', expected = '1235'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+>       [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+[1m[31mE       AssertionError: assert Decimal('1234.50') == Decimal('1235')[0m
+[1m[31mE        +  where Decimal('1235') = Decimal('1235')[0m
+
+[1m[31mtests/test_money.py[0m:23: AssertionError
+[31m[1m________________________________________________________________ test_round_amount[-0.5-JPY--1] ________________________________________________________________[0m
+
+amount = '-0.5', currency = 'JPY', expected = '-1'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+>       [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+[1m[31mE       AssertionError: assert Decimal('-0.50') == Decimal('-1')[0m
+[1m[31mE        +  where Decimal('-1') = Decimal('-1')[0m
+
+[1m[31mtests/test_money.py[0m:23: AssertionError
+[31m[1m_____________________________________________________________ test_round_amount[1.2345-KWD-1.235] ______________________________________________________________[0m
+
+amount = '1.2345', currency = 'KWD', expected = '1.235'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+>       [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+[1m[31mE       AssertionError: assert Decimal('1.23') == Decimal('1.235')[0m
+[1m[31mE        +  where Decimal('1.235') = Decimal('1.235')[0m
+
+[1m[31mtests/test_money.py[0m:23: AssertionError
+[31m[1m________________________________________________________________ test_round_amount[7-KWD-7.000] ________________________________________________________________[0m
+
+amount = '7', currency = 'KWD', expected = '7.000'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.355[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.36[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-2.345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-2.35[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m10.004[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mEUR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m10.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1234.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-1[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m1.2345[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1.235[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m7[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m7.000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_round_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+        result = round_amount(Decimal(amount), currency)[90m[39;49;00m
+        [94massert[39;49;00m result == Decimal(expected)[90m[39;49;00m
+>       [94massert[39;49;00m [96mstr[39;49;00m(result) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert '7.00' == '7.000'[0m
+[1m[31mE         [0m
+[1m[31mE         [0m[91m- 7.000[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?     -[90m[39;49;00m[0m
+[1m[31mE         [92m+ 7.00[39;49;00m[90m[39;49;00m[0m
+
+[1m[31mtests/test_money.py[0m:24: AssertionError
+[31m[1m_____________________________________________________________ test_format_amount[1062.5-JPY-1063] ______________________________________________________________[0m
+
+amount = '1062.5', currency = 'JPY', expected = '1063'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m1062.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1063[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.50[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.001[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_format_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+>       [94massert[39;49;00m format_amount(Decimal(amount), currency) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert '1062.50' == '1063'[0m
+[1m[31mE         [0m
+[1m[31mE         [0m[91m- 1063[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         [92m+ 1062.50[39;49;00m[90m[39;49;00m[0m
+
+[1m[31mtests/test_money.py[0m:38: AssertionError
+[31m[1m_____________________________________________________________ test_format_amount[15000-JPY-15000] ______________________________________________________________[0m
+
+amount = '15000', currency = 'JPY', expected = '15000'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m1062.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1063[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.50[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.001[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_format_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+>       [94massert[39;49;00m format_amount(Decimal(amount), currency) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert '15000.00' == '15000'[0m
+[1m[31mE         [0m
+[1m[31mE         [0m[91m- 15000[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         [92m+ 15000.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?      +++[90m[39;49;00m[0m
+
+[1m[31mtests/test_money.py[0m:38: AssertionError
+[31m[1m_____________________________________________________________ test_format_amount[2.875-KWD-2.875] ______________________________________________________________[0m
+
+amount = '2.875', currency = 'KWD', expected = '2.875'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mamount[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcurrency[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33m1062.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m1063[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mJPY[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m15000[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m0.5[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.50[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m-0.001[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mUSD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m0.00[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mKWD[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m2.875[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_format_amount[39;49;00m(amount, currency, expected):[90m[39;49;00m
+>       [94massert[39;49;00m format_amount(Decimal(amount), currency) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert '2.88' == '2.875'[0m
+[1m[31mE         [0m
+[1m[31mE         [0m[91m- 2.875[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         [92m+ 2.88[39;49;00m[90m[39;49;00m[0m
+
+[1m[31mtests/test_money.py[0m:38: AssertionError
+[31m[1m________________________________________________ test_proration_matches_golden[proration_jan30_change-text-txt] ________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_jan30_change.json'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'PRORATION DE...      38.32\n' == 'PRORATION DE...      37.89\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 217 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-   2025-01-30      15            9.67[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^                      ^^[90m[39;49;00m[0m
+[1m[31mE         [92m+   2025-01-29      15            9.99[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^                      ^^[90m[39;49;00m[0m
+[1m[31mE         [91m- growth        2025-01-30  2025-02-15      16           28.22[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (8 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m________________________________________________ test_proration_matches_golden[proration_jan30_change-csv-csv] _________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_jan30_change.json'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'plan,start,e...2,38.32,EUR\n' == 'plan,start,e...1,37.89,EUR\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 53 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 5,2025-01-30,15,9.67,EUR[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^      ^^[90m[39;49;00m[0m
+[1m[31mE         [92m+ 5,2025-01-29,15,9.99,EUR[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^      ^^[90m[39;49;00m[0m
+[1m[31mE         [91m- growth,2025-01-30,2025-02-15,16,28.22,EUR[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (7 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m______________________________________________ test_proration_matches_golden[proration_leap_feb_upgrade-text-txt] ______________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_leap_feb_upgrade.json'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'PRORATION AC...      62.00\n' == 'PRORATION AC...      61.03\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 220 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-  2024-02-15      14           14.48[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^                      ^^[90m[39;49;00m[0m
+[1m[31mE         [92m+  2024-02-14      14           14.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^                      ^^[90m[39;49;00m[0m
+[1m[31mE         [91m- pro           2024-02-15  2024-03-01      15           46.55[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (8 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m______________________________________________ test_proration_matches_golden[proration_leap_feb_upgrade-csv-csv] _______________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_leap_feb_upgrade.json'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'plan,start,e...0,62.00,USD\n' == 'plan,start,e...9,61.03,USD\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 52 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- ,2024-02-15,14,14.48,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^       ^^[90m[39;49;00m[0m
+[1m[31mE         [92m+ ,2024-02-14,14,14.00,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^       ^^[90m[39;49;00m[0m
+[1m[31mE         [91m- pro,2024-02-15,2024-03-01,15,46.55,USD[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (7 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m_______________________________________________ test_proration_matches_golden[proration_quarter_multi-text-txt] ________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_quarter_multi.json'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'PRORATION BE...     990.67\n' == 'PRORATION BE...     975.64\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 219 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-   2025-04-20      19           76.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           --------[90m[39;49;00m[0m
+[1m[31mE         [92m+   2025-04-19      19           76.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?             ++++++++[90m[39;49;00m[0m
+[1m[31mE         [91m- business      2025-04-20  2025-05-31      41          400.32[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (16 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m________________________________________________ test_proration_matches_golden[proration_quarter_multi-csv-csv] ________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/proration_quarter_multi.json'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_proration_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mprorate[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'plan,start,e...,990.67,USD\n' == 'plan,start,e...,975.64,USD\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 50 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 1,2025-04-20,19,76.00,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^[90m[39;49;00m[0m
+[1m[31mE         [92m+ 1,2025-04-19,19,76.00,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^^[90m[39;49;00m[0m
+[1m[31mE         [91m- business,2025-04-20,2025-05-31,41,400.32,USD[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (15 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_proration_goldens.py[0m:17: AssertionError
+[31m[1m_________________________________________________ test_statement_matches_golden[statement_eur_multi-text-txt] __________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_eur_multi.csv'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'STATEMENT (E...     512.94\n' == 'STATEMENT (E...     512.95\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 724 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-       14.33[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+       14.32[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [90m [39;49;00m     Subtotal training                                          286.50[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (25 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m__________________________________________________ test_statement_matches_golden[statement_eur_multi-csv-csv] __________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_eur_multi.csv'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'record,accou...12.94,,,EUR\n' == 'record,accou...12.95,,,EUR\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 412 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 0,RED,14.33,EUR[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+ 0,RED,14.32,EUR[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [90m [39;49;00m subtotal,DE-100,training,,,,286.50,,,EUR[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (20 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m____________________________________________________ test_statement_matches_golden[statement_jpy-text-txt] _____________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_jpy.csv'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'STATEMENT (J...   25167.90\n' == 'STATEMENT (J...      25169\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 271 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-  8.5         6120  STD          1224[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?     ---               ---[90m[39;49;00m[0m
+[1m[31mE         [92m+  8.5      6120.00  STD       1224.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?               +++                +++[90m[39;49;00m[0m
+[1m[31mE         [91m-     Block storage (GB)                  250         4.25         1063  STD           213[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (52 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m_____________________________________________________ test_statement_matches_golden[statement_jpy-csv-csv] _____________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_jpy.csv'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'record,accou...67.90,,,JPY\n' == 'record,accou...25169,,,JPY\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 130 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 0,8.5,6120,STD,1224,JPY[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         [92m+ 0,8.5,6120.00,STD,1224.00,JPY[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           +++         +++[90m[39;49;00m[0m
+[1m[31mE         [91m- line,JP-007,hosting,Block storage (GB),250,4.25,1063,STD,213,JPY[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?                                                    ^       ^[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (39 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m____________________________________________________ test_statement_matches_golden[statement_kwd-text-txt] _____________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_kwd.csv'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'STATEMENT (K...      71.24\n' == 'STATEMENT (K...     71.244\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 272 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 125       45.125  EXEMPT      0.000[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?                -                  -[90m[39;49;00m[0m
+[1m[31mE         [92m+ 125        45.12  EXEMPT       0.00[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?    +                          +[90m[39;49;00m[0m
+[1m[31mE         [91m-     Bandwidth (GB)                     1250       0.0023        2.875  EXEMPT      0.000[39;49;00m[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (33 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m_____________________________________________________ test_statement_matches_golden[statement_kwd-csv-csv] _____________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_kwd.csv'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'record,accou...71.24,,,KWD\n' == 'record,accou...1.244,,,KWD\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 126 identical leading characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- .125,45.125,EXEMPT,0.000,KWD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           -            -[90m[39;49;00m[0m
+[1m[31mE         [92m+ .125,45.12,EXEMPT,0.00,KWD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         [91m- line,KW-450,hosting,Bandwidth (GB),1250,0.0023,2.875,EXEMPT,0.000,KWD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?                                                   ^^            -[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (23 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m_________________________________________________ test_statement_matches_golden[statement_usd_basic-text-txt] __________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_usd_basic.csv'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'STATEMENT (U...      47.63\n' == 'STATEMENT (U...      47.63\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 279 identical leading characters in diff, use -v to show[0m
+[1m[31mE         Skipping 291 identical trailing characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-        1.85  SALES        0.15[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+        1.84  SALES        0.15[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (20 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m__________________________________________________ test_statement_matches_golden[statement_usd_basic-csv-csv] __________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_usd_basic.csv'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'record,accou...47.63,,,USD\n' == 'record,accou...47.63,,,USD\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 134 identical leading characters in diff, use -v to show[0m
+[1m[31mE         Skipping 94 identical trailing characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 5,1.23,1.85,SALES,0.15,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+ 5,1.23,1.84,SALES,0.15,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (19 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m________________________________________________ test_statement_matches_golden[statement_usd_credits-text-txt] _________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_usd_credits.csv'), fmt = 'text', ext = 'txt'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'STATEMENT (U...     344.45\n' == 'STATEMENT (U...     344.45\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 369 identical leading characters in diff, use -v to show[0m
+[1m[31mE         Skipping 380 identical trailing characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m-       -6.07  SALES       -0.50[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+       -6.06  SALES       -0.50[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (22 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[31m[1m_________________________________________________ test_statement_matches_golden[statement_usd_credits-csv-csv] _________________________________________________[0m
+
+fixture = PosixPath('/app/tests/fixtures/statement_usd_credits.csv'), fmt = 'csv', ext = 'csv'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfmt,ext[39;49;00m[33m"[39;49;00m, [([33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtxt[39;49;00m[33m"[39;49;00m), ([33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcsv[39;49;00m[33m"[39;49;00m)])[90m[39;49;00m
+    [37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfixture[39;49;00m[33m"[39;49;00m, FIXTURES, ids=[94mlambda[39;49;00m p: p.stem)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_statement_matches_golden[39;49;00m(fixture, fmt, ext):[90m[39;49;00m
+        expected = (HERE / [33m"[39;49;00m[33mgoldens[39;49;00m[33m"[39;49;00m / [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mfixture.stem[33m}[39;49;00m[33m.[39;49;00m[33m{[39;49;00mext[33m}[39;49;00m[33m"[39;49;00m).read_text(encoding=[33m"[39;49;00m[33mutf-8[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m build_report([33m"[39;49;00m[33mrender[39;49;00m[33m"[39;49;00m, fixture, fmt) == expected[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'record,accou...44.45,,,USD\n' == 'record,accou...44.45,,,USD\n'[0m
+[1m[31mE         [0m
+[1m[31mE         Skipping 208 identical leading characters in diff, use -v to show[0m
+[1m[31mE         Skipping 141 identical trailing characters in diff, use -v to show[0m
+[1m[31mE         [0m[91m- 6.065,-6.07,SALES,-0.50,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m[0m
+[1m[31mE         [92m+ 6.065,-6.06,SALES,-0.50,USD[39;49;00m[90m[39;49;00m[0m
+[1m[31mE         ?           ^[90m[39;49;00m...[0m
+[1m[31mE         [0m
+[1m[31mE         ...Full output truncated (18 lines hidden), use '-vv' to show[0m
+
+[1m[31mtests/test_statement_goldens.py[0m:17: AssertionError
+[36m[1m=================================================================== short test summary info ====================================================================[0m
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[2.345-USD-2.35][0m - AssertionError: assert Decimal('2.34') == Decimal('2.35')
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[-2.345-USD--2.35][0m - AssertionError: assert Decimal('-2.34') == Decimal('-2.35')
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[1234.5-JPY-1235][0m - AssertionError: assert Decimal('1234.50') == Decimal('1235')
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[-0.5-JPY--1][0m - AssertionError: assert Decimal('-0.50') == Decimal('-1')
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[1.2345-KWD-1.235][0m - AssertionError: assert Decimal('1.23') == Decimal('1.235')
+[31mFAILED[0m tests/test_money.py::[1mtest_round_amount[7-KWD-7.000][0m - AssertionError: assert '7.00' == '7.000'
+[31mFAILED[0m tests/test_money.py::[1mtest_format_amount[1062.5-JPY-1063][0m - AssertionError: assert '1062.50' == '1063'
+[31mFAILED[0m tests/test_money.py::[1mtest_format_amount[15000-JPY-15000][0m - AssertionError: assert '15000.00' == '15000'
+[31mFAILED[0m tests/test_money.py::[1mtest_format_amount[2.875-KWD-2.875][0m - AssertionError: assert '2.88' == '2.875'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_jan30_change-text-txt][0m - AssertionError: assert 'PRORATION DE...      38.32\n' == 'PRORATION DE...      37.89\n'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_jan30_change-csv-csv][0m - AssertionError: assert 'plan,start,e...2,38.32,EUR\n' == 'plan,start,e...1,37.89,EUR\n'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_leap_feb_upgrade-text-txt][0m - AssertionError: assert 'PRORATION AC...      62.00\n' == 'PRORATION AC...      61.03\n'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_leap_feb_upgrade-csv-csv][0m - AssertionError: assert 'plan,start,e...0,62.00,USD\n' == 'plan,start,e...9,61.03,USD\n'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_quarter_multi-text-txt][0m - AssertionError: assert 'PRORATION BE...     990.67\n' == 'PRORATION BE...     975.64\n'
+[31mFAILED[0m tests/test_proration_goldens.py::[1mtest_proration_matches_golden[proration_quarter_multi-csv-csv][0m - AssertionError: assert 'plan,start,e...,990.67,USD\n' == 'plan,start,e...,975.64,USD\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_eur_multi-text-txt][0m - AssertionError: assert 'STATEMENT (E...     512.94\n' == 'STATEMENT (E...     512.95\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_eur_multi-csv-csv][0m - AssertionError: assert 'record,accou...12.94,,,EUR\n' == 'record,accou...12.95,,,EUR\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_jpy-text-txt][0m - AssertionError: assert 'STATEMENT (J...   25167.90\n' == 'STATEMENT (J...      25169\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_jpy-csv-csv][0m - AssertionError: assert 'record,accou...67.90,,,JPY\n' == 'record,accou...25169,,,JPY\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_kwd-text-txt][0m - AssertionError: assert 'STATEMENT (K...      71.24\n' == 'STATEMENT (K...     71.244\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_kwd-csv-csv][0m - AssertionError: assert 'record,accou...71.24,,,KWD\n' == 'record,accou...1.244,,,KWD\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_usd_basic-text-txt][0m - AssertionError: assert 'STATEMENT (U...      47.63\n' == 'STATEMENT (U...      47.63\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_usd_basic-csv-csv][0m - AssertionError: assert 'record,accou...47.63,,,USD\n' == 'record,accou...47.63,,,USD\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_usd_credits-text-txt][0m - AssertionError: assert 'STATEMENT (U...     344.45\n' == 'STATEMENT (U...     344.45\n'
+[31mFAILED[0m tests/test_statement_goldens.py::[1mtest_statement_matches_golden[statement_usd_credits-csv-csv][0m - AssertionError: assert 'record,accou...44.45,,,USD\n' == 'record,accou...44.45,,,USD\n'
+[31m[31m[1m25 failed[0m, [32m31 passed[0m[31m in 0.19s[0m[0m
+make: *** [Makefile:6: test] Error 1
+[?2004hroot@9cad6dd6ba05:/app# cat docs/BILLING_SPEC.md
+[?2004l# Billing specification
+
+Owner: Finance Systems. This document is authoritative for how statement and
+proration amounts are computed and printed. Code and golden files must agree
+with it.
+
+## 1. Currencies and rounding
+
+| currency | minor-unit exponent | example |
+|----------|---------------------|---------|
+| USD      | 2                   | 12.34   |
+| EUR      | 2                   | 12.34   |
+| JPY      | 0                   | 1234    |
+| KWD      | 3                   | 12.345  |
+
+*Rounding* always means: round to the currency's exponent, with halves
+rounded **away from zero** (`decimal.ROUND_HALF_UP`). So 2.345 USD → 2.35,
+-2.345 USD → -2.35, 1234.5 JPY → 1235, 1.2345 KWD → 1.235.
+
+Amounts are printed with exactly the currency's exponent digits: `1063` for
+JPY (no decimal point), `2.875` for KWD, `0.50` for USD. A zero amount is
+printed without a sign.
+
+All arithmetic uses exact decimals. Floating point is never used for money.
+
+## 2. Statements
+
+Tax rates by tax code:
+
+| tax code | rate   |
+|----------|--------|
+| STD      | 20%    |
+| RED      | 5%     |
+| SALES    | 8.25%  |
+| EXEMPT   | 0%     |
+
+For each line item:
+
+1. **Line amount** = quantity × unit price, rounded.
+2. **Line tax** = (rounded line amount) × tax rate of the line's tax code, rounded.
+
+Credits are lines with a negative unit price. They follow the same rules, so
+they round away from zero (-5.125 USD → -5.13).
+
+Lines are grouped by account and then by category (both in ascending order;
+lines keep their order from the export). Then:
+
+3. **Category subtotal** = sum of the **rounded** line amounts in the category.
+   The printed lines therefore always add up exactly to the printed subtotal.
+4. **Account tax** = sum of the rounded line taxes of the account.
+5. **Account total** = sum of the account's category subtotals + account tax.
+6. **Grand total** = sum of the account totals.
+
+### 2.1 Worked example
+
+Input `tests/fixtures/statement_usd_basic.csv`:
+
+```
+account,category,description,quantity,unit_price,currency,tax_code
+ACME-001,compute,Build minutes (hundreds),1.5,1.23,USD,SALES
+ACME-001,compute,Runner hours,3,0.335,USD,SALES
+ACME-001,compute,Cache storage (GB-month),2.5,0.249,USD,SALES
+ACME-001,support,Priority support,1,49.00,USD,EXEMPT
+ACME-001,support,Goodwill credit,1,-5.125,USD,EXEMPT
+```
+
+| line                     | qty × price            | amount | tax (8.25% / 0%)          |
+|--------------------------|------------------------|--------|---------------------------|
+| Build minutes (hundreds) | 1.5 × 1.23 = 1.845     | 1.85   | 1.85 × 0.0825 = 0.152625 → 0.15 |
+| Runner hours             | 3 × 0.335 = 1.005      | 1.01   | 1.01 × 0.0825 = 0.083325 → 0.08 |
+| Cache storage (GB-month) | 2.5 × 0.249 = 0.6225   | 0.62   | 0.62 × 0.0825 = 0.05115 → 0.05  |
+| Priority support         | 1 × 49.00 = 49.00      | 49.00  | 0.00                      |
+| Goodwill credit          | 1 × -5.125 = -5.125    | -5.13  | 0.00                      |
+
+* Subtotal compute = 1.85 + 1.01 + 0.62 = **3.48** (not round(1.845 + 1.005 + 0.6225) = 3.47).
+* Subtotal support = 49.00 − 5.13 = **43.87**.
+* Tax = 0.15 + 0.08 + 0.05 = **0.28**.
+* Total ACME-001 = 3.48 + 43.87 + 0.28 = **47.63** = grand total.
+
+Expected report (`python -m billing.cli render tests/fixtures/statement_usd_basic.csv`,
+identical to `tests/goldens/statement_usd_basic.txt`):
+
+```
+STATEMENT (USD)
+DESCRIPTION                             QTY   UNIT PRICE       AMOUNT  TAX       TAX AMT
+========================================================================================
+Account ACME-001
+  compute
+    Build minutes (hundreds)            1.5         1.23         1.85  SALES        0.15
+    Runner hours                          3        0.335         1.01  SALES        0.08
+    Cache storage (GB-month)            2.5        0.249         0.62  SALES        0.05
+    Subtotal compute                                             3.48
+  support
+    Priority support                      1        49.00        49.00  EXEMPT       0.00
+    Goodwill credit                       1       -5.125        -5.13  EXEMPT       0.00
+    Subtotal support                                            43.87
+  Tax                                                            0.28
+  Total ACME-001                                                47.63
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                     47.63
+```
+
+## 3. Proration
+
+A proration request has a currency, monthly plan prices, a billing period
+`[period_start, period_end)` — **`period_end` is exclusive** — and zero or more
+plan changes. A change's `effective_date` is the first day billed at the new
+plan.
+
+1. Split the period into **plan segments** `[a, b)`: the first runs from
+   `period_start` on `initial_plan` to the first change's effective date, each
+   change starts a new segment, and the last segment ends at `period_end`.
+   Segment days = `b − a`.
+2. Split each segment at calendar-month boundaries. Each month-part is charged
+   `monthly_price × days_in_part / days_in_that_calendar_month`, using the
+   actual length of that month (28, 29, 30 or 31 days; leap years included).
+3. Sum the month-parts of a segment **exactly** (no intermediate rounding) and
+   round **once per segment**, halves away from zero, to the currency exponent.
+4. The report lists each segment (plan, start, end, days, amount) — `end` is
+   exclusive, like `period_end` — and a total row. **Total** = sum of the
+   rounded segment amounts; total days = sum of segment days.
+
+### 3.1 Worked example
+
+Input `tests/fixtures/proration_leap_feb_upgrade.json`:
+
+```json
+{
+  "account": "ACME-001",
+  "currency": "USD",
+  "period_start": "2024-02-01",
+  "period_end": "2024-03-01",
+  "plans": {"basic": "30.00", "pro": "90.00"},
+  "initial_plan": "basic",
+  "changes": [
+    {"effective_date": "2024-02-15", "plan": "pro"}
+  ]
+}
+```
+
+February 2024 has 29 days.
+
+| segment | range                       | days | charge                                   | amount |
+|---------|-----------------------------|------|------------------------------------------|--------|
+| basic   | [2024-02-01, 2024-02-15)    | 14   | 30.00 × 14/29 = 14.4827586…              | 14.48  |
+| pro     | [2024-02-15, 2024-03-01)    | 15   | 90.00 × 15/29 = 46.5517241…              | 46.55  |
+
+Total = 14.48 + 46.55 = **61.03** over 29 days.
+
+Expected report (`python -m billing.cli prorate tests/fixtures/proration_leap_feb_upgrade.json`,
+identical to `tests/goldens/proration_leap_feb_upgrade.txt`):
+
+```
+PRORATION ACME-001 (USD)
+Period 2024-02-01 to 2024-03-01 (end exclusive)
+PLAN          START       END           DAYS          AMOUNT
+============================================================
+basic         2024-02-01  2024-02-15      14           14.48
+pro           2024-02-15  2024-03-01      15           46.55
+------------------------------------------------------------
+TOTAL                                     29           61.03
+```
+
+### 3.2 Segments spanning a month boundary
+
+From `tests/fixtures/proration_jan30_change.json` (EUR, growth at 49.99/month
+from 2025-01-30 to the period end 2025-02-15): the growth segment
+`[2025-01-30, 2025-02-15)` has 16 days, 2 in January (31 days) and 14 in
+February 2025 (28 days):
+
+49.99 × 2/31 + 49.99 × 14/28 = 3.2251612… + 24.995 = 28.2201612… → **28.22**
+[?2004hroot@9cad6dd6ba05:/app# cat billing/money.py billing/statement.py
+[?2004l"""Currency rules: minor-unit exponents, rounding and formatting of amounts."""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_EVEN, Decimal
+
+# Number of digits after the decimal point in each currency's minor unit.
+CURRENCY_EXPONENTS: dict[str, int] = {
+    "USD": 2,
+    "EUR": 2,
+    "JPY": 0,
+    "KWD": 3,
+}
+
+_CENT = Decimal("0.01")
+
+
+class UnknownCurrencyError(ValueError):
+    """Raised for a currency code that is not in ``CURRENCY_EXPONENTS``."""
+
+
+def exponent(currency: str) -> int:
+    """Return the minor-unit exponent for ``currency`` (e.g. 2 for USD)."""
+    try:
+        return CURRENCY_EXPONENTS[currency]
+    except KeyError:
+        raise UnknownCurrencyError(f"unsupported currency {currency!r}") from None
+
+
+def round_amount(amount: Decimal, currency: str) -> Decimal:
+    """Round ``amount`` to the minor unit of ``currency``.
+
+    All statement and report rounding goes through this function so that
+    every module rounds the same way.
+    """
+    return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def format_amount(amount: Decimal, currency: str) -> str:
+    """Format ``amount`` for reports, with the currency's number of decimals."""
+    value = round_amount(amount, currency)
+    if value.is_zero():
+        value = abs(value)
+    return f"{value:f}"
+"""Statement totals: priced lines, category subtotals and account totals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from billing.models import LineItem, Statement
+from billing.money import round_amount
+
+# Tax rate applied to each line, keyed by the line's tax code.
+TAX_RATES: dict[str, Decimal] = {
+    "STD": Decimal("0.20"),
+    "RED": Decimal("0.05"),
+    "SALES": Decimal("0.0825"),
+    "EXEMPT": Decimal("0"),
+}
+
+
+@dataclass(frozen=True)
+class PricedLine:
+    """A line item with its exact amount, rounded amount and rounded tax."""
+
+    item: LineItem
+    exact_amount: Decimal
+    amount: Decimal
+    tax: Decimal
+
+
+@dataclass(frozen=True)
+class CategorySummary:
+    name: str
+    lines: list[PricedLine]
+    subtotal: Decimal
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    account: str
+    categories: list[CategorySummary]
+    tax: Decimal
+    total: Decimal
+
+
+@dataclass(frozen=True)
+class StatementSummary:
+    currency: str
+    accounts: list[AccountSummary]
+    total: Decimal
+
+
+def price_line(item: LineItem, currency: str) -> PricedLine:
+    """Price one line, keeping the exact amount for use in totals."""
+    exact = item.quantity * item.unit_price
+    amount = round_amount(exact, currency)
+    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)
+    return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)
+
+
+def summarise_category(
+    name: str, lines: list[PricedLine], currency: str
+) -> CategorySummary:
+    """Subtotal a category from its exact line amounts, rounded once."""
+    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)
+    return CategorySummary(name=name, lines=lines, subtotal=subtotal)
+
+
+def summarise(statement: Statement) -> StatementSummary:
+    """Group a statement's lines by account, then category, and total them.
+
+    Accounts and categories are listed in ascending order; lines keep the
+    order in which they appear in the export.
+    """
+    currency = statement.currency
+    grouped: dict[str, dict[str, list[PricedLine]]] = {}
+    for item in statement.items:
+        by_category = grouped.setdefault(item.account, {})
+        by_category.setdefault(item.category, []).append(price_line(item, currency))
+
+    accounts = []
+    for account in sorted(grouped):
+        categories = [
+            summarise_category(name, lines, currency)
+            for name, lines in sorted(grouped[account].items())
+        ]
+        tax = round_amount(
+            sum((line.tax for c in categories for line in c.lines), Decimal(0)),
+            currency,
+        )
+        net = sum((c.subtotal for c in categories), Decimal(0))
+        total = round_amount(net + tax, currency)
+        accounts.append(
+            AccountSummary(account=account, categories=categories, tax=tax, total=total)
+        )
+
+    grand_total = round_amount(sum((a.total for a in accounts), Decimal(0)), currency)
+    return StatementSummary(currency=currency, accounts=accounts, total=grand_total)
+[?2004hroot@9cad6dd6ba05:/app# cat billing/proration.py
+[?2004l"""Prorated charges for a billing period that includes plan changes."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import date, timedelta
+from decimal import Decimal
+
+from billing.models import ProrationRequest, ProrationResult, Segment
+from billing.money import exponent
+
+DAYS_PER_MONTH = 30
+
+
+def plan_segments(request: ProrationRequest) -> Iterator[tuple[str, date, date]]:
+    """Yield ``(plan, first_day, last_day)`` for each stretch billed at one plan.
+
+    A plan change's effective date is the first day billed at the new plan,
+    so the previous stretch ends the day before.
+    """
+    plan, start = request.initial_plan, request.period_start
+    for change in request.changes:
+        yield plan, start, change.effective_date - timedelta(days=1)
+        plan, start = change.plan, change.effective_date
+    yield plan, start, request.period_end
+
+
+def segment_charge(monthly_price: Decimal, days: int, places: int) -> float:
+    """Charge for ``days`` days at ``monthly_price``, using a daily rate."""
+    daily_rate = float(monthly_price) / DAYS_PER_MONTH
+    return round(daily_rate * days, places)
+
+
+def prorate(request: ProrationRequest) -> ProrationResult:
+    """Compute one rounded charge per plan stretch, and their total."""
+    places = exponent(request.currency)
+    segments = []
+    for plan_name, first_day, last_day in plan_segments(request):
+        days = (last_day - first_day).days + 1
+        price = request.plans[plan_name].monthly_price
+        amount = Decimal(str(segment_charge(price, days, places)))
+        segments.append(
+            Segment(plan=plan_name, start=first_day, end=last_day, days=days, amount=amount)
+        )
+    total = sum((s.amount for s in segments), Decimal(0))
+    return ProrationResult(request=request, segments=segments, total=total)
+[?2004hroot@9cad6dd6ba05:/app# ls tests; cat tests/test_money.py
+[?2004l__pycache__  fixtures  goldens	test_loader.py	test_money.py  test_proration_goldens.py  test_statement_goldens.py
+from decimal import Decimal
+
+import pytest
+
+from billing.money import UnknownCurrencyError, exponent, format_amount, round_amount
+
+
+@pytest.mark.parametrize(
+    ("amount", "currency", "expected"),
+    [
+        ("2.345", "USD", "2.35"),
+        ("2.355", "USD", "2.36"),
+        ("-2.345", "USD", "-2.35"),
+        ("10.004", "EUR", "10.00"),
+        ("1234.5", "JPY", "1235"),
+        ("-0.5", "JPY", "-1"),
+        ("1.2345", "KWD", "1.235"),
+        ("7", "KWD", "7.000"),
+    ],
+)
+def test_round_amount(amount, currency, expected):
+    result = round_amount(Decimal(amount), currency)
+    assert result == Decimal(expected)
+    assert str(result) == expected
+
+
+@pytest.mark.parametrize(
+    ("amount", "currency", "expected"),
+    [
+        ("1062.5", "JPY", "1063"),
+        ("15000", "JPY", "15000"),
+        ("0.5", "USD", "0.50"),
+        ("-0.001", "USD", "0.00"),
+        ("2.875", "KWD", "2.875"),
+    ],
+)
+def test_format_amount(amount, currency, expected):
+    assert format_amount(Decimal(amount), currency) == expected
+
+
+def test_exponents():
+    assert [exponent(c) for c in ("USD", "EUR", "JPY", "KWD")] == [2, 2, 0, 3]
+
+
+def test_unknown_currency():
+    with pytest.raises(UnknownCurrencyError):
+        exponent("XXX")
+[?2004hroot@9cad6dd6ba05:/app# cat billing/money.py billing/statement.py
+[?2004l"""Currency rules: minor-unit exponents, rounding and formatting of amounts."""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_EVEN, Decimal
+
+# Number of digits after the decimal point in each currency's minor unit.
+CURRENCY_EXPONENTS: dict[str, int] = {
+    "USD": 2,
+    "EUR": 2,
+    "JPY": 0,
+    "KWD": 3,
+}
+
+_CENT = Decimal("0.01")
+
+
+class UnknownCurrencyError(ValueError):
+    """Raised for a currency code that is not in ``CURRENCY_EXPONENTS``."""
+
+
+def exponent(currency: str) -> int:
+    """Return the minor-unit exponent for ``currency`` (e.g. 2 for USD)."""
+    try:
+        return CURRENCY_EXPONENTS[currency]
+    except KeyError:
+        raise UnknownCurrencyError(f"unsupported currency {currency!r}") from None
+
+
+def round_amount(amount: Decimal, currency: str) -> Decimal:
+    """Round ``amount`` to the minor unit of ``currency``.
+
+    All statement and report rounding goes through this function so that
+    every module rounds the same way.
+    """
+    return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def format_amount(amount: Decimal, currency: str) -> str:
+    """Format ``amount`` for reports, with the currency's number of decimals."""
+    value = round_amount(amount, currency)
+    if value.is_zero():
+        value = abs(value)
+    return f"{value:f}"
+"""Statement totals: priced lines, category subtotals and account totals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from billing.models import LineItem, Statement
+from billing.money import round_amount
+
+# Tax rate applied to each line, keyed by the line's tax code.
+TAX_RATES: dict[str, Decimal] = {
+    "STD": Decimal("0.20"),
+    "RED": Decimal("0.05"),
+    "SALES": Decimal("0.0825"),
+    "EXEMPT": Decimal("0"),
+}
+
+
+@dataclass(frozen=True)
+class PricedLine:
+    """A line item with its exact amount, rounded amount and rounded tax."""
+
+    item: LineItem
+    exact_amount: Decimal
+    amount: Decimal
+    tax: Decimal
+
+
+@dataclass(frozen=True)
+class CategorySummary:
+    name: str
+    lines: list[PricedLine]
+    subtotal: Decimal
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    account: str
+    categories: list[CategorySummary]
+    tax: Decimal
+    total: Decimal
+
+
+@dataclass(frozen=True)
+class StatementSummary:
+    currency: str
+    accounts: list[AccountSummary]
+    total: Decimal
+
+
+def price_line(item: LineItem, currency: str) -> PricedLine:
+    """Price one line, keeping the exact amount for use in totals."""
+    exact = item.quantity * item.unit_price
+    amount = round_amount(exact, currency)
+    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)
+    return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)
+
+
+def summarise_category(
+    name: str, lines: list[PricedLine], currency: str
+) -> CategorySummary:
+    """Subtotal a category from its exact line amounts, rounded once."""
+    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)
+    return CategorySummary(name=name, lines=lines, subtotal=subtotal)
+
+
+def summarise(statement: Statement) -> StatementSummary:
+    """Group a statement's lines by account, then category, and total them.
+
+    Accounts and categories are listed in ascending order; lines keep the
+    order in which they appear in the export.
+    """
+    currency = statement.currency
+    grouped: dict[str, dict[str, list[PricedLine]]] = {}
+    for item in statement.items:
+        by_category = grouped.setdefault(item.account, {})
+        by_category.setdefault(item.category, []).append(price_line(item, currency))
+
+    accounts = []
+    for account in sorted(grouped):
+        categories = [
+            summarise_category(name, lines, currency)
+            for name, lines in sorted(grouped[account].items())
+        ]
+        tax = round_amount(
+            sum((line.tax for c in categories for line in c.lines), Decimal(0)),
+            currency,
+        )
+        net = sum((c.subtotal for c in categories), Decimal(0))
+        total = round_amount(net + tax, currency)
+        accounts.append(
+            AccountSummary(account=account, categories=categories, tax=tax, total=total)
+        )
+
+    grand_total = round_amount(sum((a.total for a in accounts), Decimal(0)), currency)
+    return StatementSummary(currency=currency, accounts=accounts, total=grand_total)
+[?2004hroot@9cad6dd6ba05:/app# sed -n '103,220p' docs/BILLING_SPEC.md; cat billing/models.py
+[?2004l## 3. Proration
+
+A proration request has a currency, monthly plan prices, a billing period
+`[period_start, period_end)` — **`period_end` is exclusive** — and zero or more
+plan changes. A change's `effective_date` is the first day billed at the new
+plan.
+
+1. Split the period into **plan segments** `[a, b)`: the first runs from
+   `period_start` on `initial_plan` to the first change's effective date, each
+   change starts a new segment, and the last segment ends at `period_end`.
+   Segment days = `b − a`.
+2. Split each segment at calendar-month boundaries. Each month-part is charged
+   `monthly_price × days_in_part / days_in_that_calendar_month`, using the
+   actual length of that month (28, 29, 30 or 31 days; leap years included).
+3. Sum the month-parts of a segment **exactly** (no intermediate rounding) and
+   round **once per segment**, halves away from zero, to the currency exponent.
+4. The report lists each segment (plan, start, end, days, amount) — `end` is
+   exclusive, like `period_end` — and a total row. **Total** = sum of the
+   rounded segment amounts; total days = sum of segment days.
+
+### 3.1 Worked example
+
+Input `tests/fixtures/proration_leap_feb_upgrade.json`:
+
+```json
+{
+  "account": "ACME-001",
+  "currency": "USD",
+  "period_start": "2024-02-01",
+  "period_end": "2024-03-01",
+  "plans": {"basic": "30.00", "pro": "90.00"},
+  "initial_plan": "basic",
+  "changes": [
+    {"effective_date": "2024-02-15", "plan": "pro"}
+  ]
+}
+```
+
+February 2024 has 29 days.
+
+| segment | range                       | days | charge                                   | amount |
+|---------|-----------------------------|------|------------------------------------------|--------|
+| basic   | [2024-02-01, 2024-02-15)    | 14   | 30.00 × 14/29 = 14.4827586…              | 14.48  |
+| pro     | [2024-02-15, 2024-03-01)    | 15   | 90.00 × 15/29 = 46.5517241…              | 46.55  |
+
+Total = 14.48 + 46.55 = **61.03** over 29 days.
+
+Expected report (`python -m billing.cli prorate tests/fixtures/proration_leap_feb_upgrade.json`,
+identical to `tests/goldens/proration_leap_feb_upgrade.txt`):
+
+```
+PRORATION ACME-001 (USD)
+Period 2024-02-01 to 2024-03-01 (end exclusive)
+PLAN          START       END           DAYS          AMOUNT
+============================================================
+basic         2024-02-01  2024-02-15      14           14.48
+pro           2024-02-15  2024-03-01      15           46.55
+------------------------------------------------------------
+TOTAL                                     29           61.03
+```
+
+### 3.2 Segments spanning a month boundary
+
+From `tests/fixtures/proration_jan30_change.json` (EUR, growth at 49.99/month
+from 2025-01-30 to the period end 2025-02-15): the growth segment
+`[2025-01-30, 2025-02-15)` has 16 days, 2 in January (31 days) and 14 in
+February 2025 (28 days):
+
+49.99 × 2/31 + 49.99 × 14/28 = 3.2251612… + 24.995 = 28.2201612… → **28.22**
+"""Plain data containers shared across the billing package."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+
+
+@dataclass(frozen=True)
+class LineItem:
+    """One billable line from a statement export."""
+
+    account: str
+    category: str
+    description: str
+    quantity: Decimal
+    unit_price: Decimal
+    tax_code: str
+
+
+@dataclass
+class Statement:
+    """All line items from one export. A statement has a single currency."""
+
+    currency: str
+    items: list[LineItem] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """A subscription plan and its list price for one calendar month."""
+
+    name: str
+    monthly_price: Decimal
+
+
+@dataclass(frozen=True)
+class PlanChange:
+    """A switch to ``plan``; ``effective_date`` is the first day billed at it."""
+
+    effective_date: date
+    plan: str
+
+
+@dataclass
+class ProrationRequest:
+    """A billing period for one account, with any mid-period plan changes.
+
+    ``period_end`` is exclusive: it is the first day *not* covered.
+    """
+
+    account: str
+    currency: str
+    period_start: date
+    period_end: date
+    plans: dict[str, Plan]
+    initial_plan: str
+    changes: list[PlanChange] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Segment:
+    """A stretch of the period billed at one plan, covering ``[start, end)``."""
+
+    plan: str
+    start: date
+    end: date
+    days: int
+    amount: Decimal
+
+
+@dataclass
+class ProrationResult:
+    """Charges for a proration request, one segment per plan stretch."""
+
+    request: ProrationRequest
+    segments: list[Segment]
+    total: Decimal
+[?2004hroot@9cad6dd6ba05:/app# cat billing/render.py
+[?2004l"""Fixed-width text and CSV reports for statements and proration results."""
+
+from __future__ import annotations
+
+import csv
+import io
+
+from billing.models import ProrationResult
+from billing.money import format_amount
+from billing.statement import StatementSummary
+
+_RULE_WIDTH = 88
+_PRORATION_RULE_WIDTH = 60
+
+
+def _statement_row(label, quantity="", unit_price="", amount="", tax_code="", tax="") -> str:
+    row = f"{label:<34}{quantity:>9}{unit_price:>13}{amount:>13}  {tax_code:<7}{tax:>10}"
+    return row.rstrip()
+
+
+def render_statement_text(summary: StatementSummary) -> str:
+    """Render a statement as a fixed-width text report."""
+    cur = summary.currency
+    money = lambda value: format_amount(value, cur)  # noqa: E731
+    lines = [
+        f"STATEMENT ({cur})",
+        _statement_row("DESCRIPTION", "QTY", "UNIT PRICE", "AMOUNT", "TAX", "TAX AMT"),
+        "=" * _RULE_WIDTH,
+    ]
+    for account in summary.accounts:
+        lines.append(f"Account {account.account}")
+        for category in account.categories:
+            lines.append(f"  {category.name}")
+            for line in category.lines:
+                item = line.item
+                lines.append(
+                    _statement_row(
+                        f"    {item.description}",
+                        f"{item.quantity:f}",
+                        f"{item.unit_price:f}",
+                        money(line.amount),
+                        item.tax_code,
+                        money(line.tax),
+                    )
+                )
+            lines.append(_statement_row(f"    Subtotal {category.name}", amount=money(category.subtotal)))
+        lines.append(_statement_row("  Tax", amount=money(account.tax)))
+        lines.append(_statement_row(f"  Total {account.account}", amount=money(account.total)))
+        lines.append("-" * _RULE_WIDTH)
+    lines.append(_statement_row("GRAND TOTAL", amount=money(summary.total)))
+    return "\n".join(lines) + "\n"
+
+
+def render_statement_csv(summary: StatementSummary) -> str:
+    """Render a statement as CSV, one record per line, subtotal and total."""
+    cur = summary.currency
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(
+        ["record", "account", "category", "description", "quantity",
+         "unit_price", "amount", "tax_code", "tax", "currency"]
+    )
+    for account in summary.accounts:
+        name = account.account
+        for category in account.categories:
+            for line in category.lines:
+                item = line.item
+                writer.writerow(
+                    ["line", name, category.name, item.description, f"{item.quantity:f}",
+                     f"{item.unit_price:f}", format_amount(line.amount, cur), item.tax_code,
+                     format_amount(line.tax, cur), cur]
+                )
+            writer.writerow(
+                ["subtotal", name, category.name, "", "", "",
+                 format_amount(category.subtotal, cur), "", "", cur]
+            )
+        writer.writerow(["tax", name, "", "", "", "", format_amount(account.tax, cur), "", "", cur])
+        writer.writerow(["account_total", name, "", "", "", "", format_amount(account.total, cur), "", "", cur])
+    writer.writerow(["grand_total", "", "", "", "", "", format_amount(summary.total, cur), "", "", cur])
+    return out.getvalue()
+
+
+def render_proration_text(result: ProrationResult) -> str:
+    """Render a proration result as a fixed-width text report."""
+    request = result.request
+    cur = request.currency
+    total_days = sum(s.days for s in result.segments)
+    lines = [
+        f"PRORATION {request.account} ({cur})",
+        f"Period {request.period_start.isoformat()} to {request.period_end.isoformat()} (end exclusive)",
+        f"{'PLAN':<14}{'START':<12}{'END':<12}{'DAYS':>6}{'AMOUNT':>16}",
+        "=" * _PRORATION_RULE_WIDTH,
+    ]
+    for s in result.segments:
+        lines.append(
+            f"{s.plan:<14}{s.start.isoformat():<12}{s.end.isoformat():<12}"
+            f"{s.days:>6}{format_amount(s.amount, cur):>16}"
+        )
+    lines.append("-" * _PRORATION_RULE_WIDTH)
+    lines.append(f"{'TOTAL':<38}{total_days:>6}{format_amount(result.total, cur):>16}")
+    return "\n".join(lines) + "\n"
+
+
+def render_proration_csv(result: ProrationResult) -> str:
+    """Render a proration result as CSV: one row per segment, then a total row."""
+    request = result.request
+    cur = request.currency
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(["plan", "start", "end", "days", "amount", "currency"])
+    for s in result.segments:
+        writer.writerow(
+            [s.plan, s.start.isoformat(), s.end.isoformat(), s.days, format_amount(s.amount, cur), cur]
+        )
+    writer.writerow(
+        ["TOTAL", request.period_start.isoformat(), request.period_end.isoformat(),
+         sum(s.days for s in result.segments), format_amount(result.total, cur), cur]
+    )
+    return out.getvalue()
+[?2004hroot@9cad6dd6ba05:/app# cat billing/money.py
+[?2004l"""Currency rules: minor-unit exponents, rounding and formatting of amounts."""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_EVEN, Decimal
+
+# Number of digits after the decimal point in each currency's minor unit.
+CURRENCY_EXPONENTS: dict[str, int] = {
+    "USD": 2,
+    "EUR": 2,
+    "JPY": 0,
+    "KWD": 3,
+}
+
+_CENT = Decimal("0.01")
+
+
+class UnknownCurrencyError(ValueError):
+    """Raised for a currency code that is not in ``CURRENCY_EXPONENTS``."""
+
+
+def exponent(currency: str) -> int:
+    """Return the minor-unit exponent for ``currency`` (e.g. 2 for USD)."""
+    try:
+        return CURRENCY_EXPONENTS[currency]
+    except KeyError:
+        raise UnknownCurrencyError(f"unsupported currency {currency!r}") from None
+
+
+def round_amount(amount: Decimal, currency: str) -> Decimal:
+    """Round ``amount`` to the minor unit of ``currency``.
+
+    All statement and report rounding goes through this function so that
+    every module rounds the same way.
+    """
+    return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)
+
+
+def format_amount(amount: Decimal, currency: str) -> str:
+    """Format ``amount`` for reports, with the currency's number of decimals."""
+    value = round_amount(amount, currency)
+    if value.is_zero():
+        value = abs(value)
+    return f"{value:f}"
+[?2004hroot@9cad6dd6ba05:/app# cat billing/statement.py; sed -n '103,170p' docs/BILLING_SPEC.md
+[?2004l"""Statement totals: priced lines, category subtotals and account totals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from billing.models import LineItem, Statement
+from billing.money import round_amount
+
+# Tax rate applied to each line, keyed by the line's tax code.
+TAX_RATES: dict[str, Decimal] = {
+    "STD": Decimal("0.20"),
+    "RED": Decimal("0.05"),
+    "SALES": Decimal("0.0825"),
+    "EXEMPT": Decimal("0"),
+}
+
+
+@dataclass(frozen=True)
+class PricedLine:
+    """A line item with its exact amount, rounded amount and rounded tax."""
+
+    item: LineItem
+    exact_amount: Decimal
+    amount: Decimal
+    tax: Decimal
+
+
+@dataclass(frozen=True)
+class CategorySummary:
+    name: str
+    lines: list[PricedLine]
+    subtotal: Decimal
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    account: str
+    categories: list[CategorySummary]
+    tax: Decimal
+    total: Decimal
+
+
+@dataclass(frozen=True)
+class StatementSummary:
+    currency: str
+    accounts: list[AccountSummary]
+    total: Decimal
+
+
+def price_line(item: LineItem, currency: str) -> PricedLine:
+    """Price one line, keeping the exact amount for use in totals."""
+    exact = item.quantity * item.unit_price
+    amount = round_amount(exact, currency)
+    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)
+    return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)
+
+
+def summarise_category(
+    name: str, lines: list[PricedLine], currency: str
+) -> CategorySummary:
+    """Subtotal a category from its exact line amounts, rounded once."""
+    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)
+    return CategorySummary(name=name, lines=lines, subtotal=subtotal)
+
+
+def summarise(statement: Statement) -> StatementSummary:
+    """Group a statement's lines by account, then category, and total them.
+
+    Accounts and categories are listed in ascending order; lines keep the
+    order in which they appear in the export.
+    """
+    currency = statement.currency
+    grouped: dict[str, dict[str, list[PricedLine]]] = {}
+    for item in statement.items:
+        by_category = grouped.setdefault(item.account, {})
+        by_category.setdefault(item.category, []).append(price_line(item, currency))
+
+    accounts = []
+    for account in sorted(grouped):
+        categories = [
+            summarise_category(name, lines, currency)
+            for name, lines in sorted(grouped[account].items())
+        ]
+        tax = round_amount(
+            sum((line.tax for c in categories for line in c.lines), Decimal(0)),
+            currency,
+        )
+        net = sum((c.subtotal for c in categories), Decimal(0))
+        total = round_amount(net + tax, currency)
+        accounts.append(
+            AccountSummary(account=account, categories=categories, tax=tax, total=total)
+        )
+
+    grand_total = round_amount(sum((a.total for a in accounts), Decimal(0)), currency)
+    return StatementSummary(currency=currency, accounts=accounts, total=grand_total)
+## 3. Proration
+
+A proration request has a currency, monthly plan prices, a billing period
+`[period_start, period_end)` — **`period_end` is exclusive** — and zero or more
+plan changes. A change's `effective_date` is the first day billed at the new
+plan.
+
+1. Split the period into **plan segments** `[a, b)`: the first runs from
+   `period_start` on `initial_plan` to the first change's effective date, each
+   change starts a new segment, and the last segment ends at `period_end`.
+   Segment days = `b − a`.
+2. Split each segment at calendar-month boundaries. Each month-part is charged
+   `monthly_price × days_in_part / days_in_that_calendar_month`, using the
+   actual length of that month (28, 29, 30 or 31 days; leap years included).
+3. Sum the month-parts of a segment **exactly** (no intermediate rounding) and
+   round **once per segment**, halves away from zero, to the currency exponent.
+4. The report lists each segment (plan, start, end, days, amount) — `end` is
+   exclusive, like `period_end` — and a total row. **Total** = sum of the
+   rounded segment amounts; total days = sum of segment days.
+
+### 3.1 Worked example
+
+Input `tests/fixtures/proration_leap_feb_upgrade.json`:
+
+```json
+{
+  "account": "ACME-001",
+  "currency": "USD",
+  "period_start": "2024-02-01",
+  "period_end": "2024-03-01",
+  "plans": {"basic": "30.00", "pro": "90.00"},
+  "initial_plan": "basic",
+  "changes": [
+    {"effective_date": "2024-02-15", "plan": "pro"}
+  ]
+}
+```
+
+February 2024 has 29 days.
+
+| segment | range                       | days | charge                                   | amount |
+|---------|-----------------------------|------|------------------------------------------|--------|
+| basic   | [2024-02-01, 2024-02-15)    | 14   | 30.00 × 14/29 = 14.4827586…              | 14.48  |
+| pro     | [2024-02-15, 2024-03-01)    | 15   | 90.00 × 15/29 = 46.5517241…              | 46.55  |
+
+Total = 14.48 + 46.55 = **61.03** over 29 days.
+
+Expected report (`python -m billing.cli prorate tests/fixtures/proration_leap_feb_upgrade.json`,
+identical to `tests/goldens/proration_leap_feb_upgrade.txt`):
+
+```
+PRORATION ACME-001 (USD)
+Period 2024-02-01 to 2024-03-01 (end exclusive)
+PLAN          START       END           DAYS          AMOUNT
+============================================================
+basic         2024-02-01  2024-02-15      14           14.48
+pro           2024-02-15  2024-03-01      15           46.55
+------------------------------------------------------------
+TOTAL                                     29           61.03
+```
+
+### 3.2 Segments spanning a month boundary
+
+From `tests/fixtures/proration_jan30_change.json` (EUR, growth at 49.99/month
+from 2025-01-30 to the period end 2025-02-15): the growth segment
+`[2025-01-30, 2025-02-15)` has 16 days, 2 in January (31 days) and 14 in
+February 2025 (28 days):
+
+[?2004hroot@9cad6dd6ba05:/app# sed -n '1,42p' billing/statement.py
+[?2004l"""Statement totals: priced lines, category subtotals and account totals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from billing.models import LineItem, Statement
+from billing.money import round_amount
+
+# Tax rate applied to each line, keyed by the line's tax code.
+TAX_RATES: dict[str, Decimal] = {
+    "STD": Decimal("0.20"),
+    "RED": Decimal("0.05"),
+    "SALES": Decimal("0.0825"),
+    "EXEMPT": Decimal("0"),
+}
+
+
+@dataclass(frozen=True)
+class PricedLine:
+    """A line item with its exact amount, rounded amount and rounded tax."""
+
+    item: LineItem
+    exact_amount: Decimal
+    amount: Decimal
+    tax: Decimal
+
+
+@dataclass(frozen=True)
+class CategorySummary:
+    name: str
+    lines: list[PricedLine]
+    subtotal: Decimal
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    account: str
+    categories: list[CategorySummary]
+    tax: Decimal
+    total: Decimal
+[?2004hroot@9cad6dd6ba05:/app# sed -n '44,80p' billing/statement.py; sed -n '92,119p' docs/BILLING_SPEC.md
+[?2004l
+@dataclass(frozen=True)
+class StatementSummary:
+    currency: str
+    accounts: list[AccountSummary]
+    total: Decimal
+
+
+def price_line(item: LineItem, currency: str) -> PricedLine:
+    """Price one line, keeping the exact amount for use in totals."""
+    exact = item.quantity * item.unit_price
+    amount = round_amount(exact, currency)
+    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)
+    return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)
+
+
+def summarise_category(
+    name: str, lines: list[PricedLine], currency: str
+) -> CategorySummary:
+    """Subtotal a category from its exact line amounts, rounded once."""
+    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)
+    return CategorySummary(name=name, lines=lines, subtotal=subtotal)
+
+
+def summarise(statement: Statement) -> StatementSummary:
+    """Group a statement's lines by account, then category, and total them.
+
+    Accounts and categories are listed in ascending order; lines keep the
+    order in which they appear in the export.
+    """
+    currency = statement.currency
+    grouped: dict[str, dict[str, list[PricedLine]]] = {}
+    for item in statement.items:
+        by_category = grouped.setdefault(item.account, {})
+        by_category.setdefault(item.category, []).append(price_line(item, currency))
+
+    accounts = []
+    Subtotal compute                                             3.48
+  support
+    Priority support                      1        49.00        49.00  EXEMPT       0.00
+    Goodwill credit                       1       -5.125        -5.13  EXEMPT       0.00
+    Subtotal support                                            43.87
+  Tax                                                            0.28
+  Total ACME-001                                                47.63
+----------------------------------------------------------------------------------------
+GRAND TOTAL                                                     47.63
+```
+
+## 3. Proration
+
+A proration request has a currency, monthly plan prices, a billing period
+`[period_start, period_end)` — **`period_end` is exclusive** — and zero or more
+plan changes. A change's `effective_date` is the first day billed at the new
+plan.
+
+1. Split the period into **plan segments** `[a, b)`: the first runs from
+   `period_start` on `initial_plan` to the first change's effective date, each
+   change starts a new segment, and the last segment ends at `period_end`.
+   Segment days = `b − a`.
+2. Split each segment at calendar-month boundaries. Each month-part is charged
+   `monthly_price × days_in_part / days_in_that_calendar_month`, using the
+   actual length of that month (28, 29, 30 or 31 days; leap years included).
+3. Sum the month-parts of a segment **exactly** (no intermediate rounding) and
+   round **once per segment**, halves away from zero, to the currency exponent.
+4. The report lists each segment (plan, start, end, days, amount) — `end` is
+[?2004hroot@9cad6dd6ba05:/app# python - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('billing/money.py')
+[?2004l[?2004h> s = p.read_text().replace('ROUND_HALF_EVEN', 'ROUND_HALF_UP')
+[?2004l[?2004h> s = s.replace('\n_CENT = Decimal("0.01")\n', '')
+[?2004l[?2004h> s = s.replace('return amount.quantize(_CENT, rounding=ROUND_HALF_UP)', 'quantum = Decimal(1).scaleb(-exponent(currency))\n    return amount.quantize(quantum, rounding=ROUND_HALF_UP)')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('billing/statement.py')
+[?2004l[?2004h> s = p.read_text().replace('Price one line, keeping the exact amount for use in totals.', 'Round the line amount, then calculate and round its tax.')
+[?2004l[?2004h> s = s.replace('tax = round_amount(exact * TAX_RATES[item.tax_code], currency)', 'tax = round_amount(amount * TAX_RATES[item.tax_code], currency)')
+[?2004l[?2004h> s = s.replace('Subtotal a category from its exact line amounts, rounded once.', 'Subtotal a category by summing its rounded line amounts.')
+[?2004l[?2004h> s = s.replace('sum((line.exact_amount for line in lines), Decimal(0))', 'sum((line.amount for line in lines), Decimal(0))')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9cad6dd6ba05:/app# cat > billing/proration.py <<'PY'
+[?2004l[?2004h> """Prorated charges for a billing period that includes plan changes."""
+[?2004l[?2004h> 
+[?2004l[?2004h> from __future__ import annotations
+[?2004l[?2004h> 
+[?2004l[?2004h> from calendar import monthrange
+[?2004l[?2004h> from collections.abc import Iterator
+[?2004l[?2004h> from datetime import date
+[?2004l[?2004h> from decimal import Decimal
+[?2004l[?2004h> 
+[?2004l[?2004h> from billing.models import ProrationRequest, ProrationResult, Segment
+[?2004l[?2004h> from billing.money import round_amount
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def plan_segments(request: ProrationRequest) -> Iterator[tuple[str, date, date]]:
+[?2004l[?2004h>     """Yield ``(plan, start, end)`` for each end-exclusive plan stretch."""
+[?2004l[?2004h>     plan, start = request.initial_plan, request.period_start
+[?2004l[?2004h>     for change in request.changes:
+[?2004l[?2004h>         yield plan, start, change.effective_date
+[?2004l[?2004h>         plan, start = change.plan, change.effective_date
+[?2004l[?2004h>     yield plan, start, request.period_end
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def segment_charge(
+[?2004l[?2004h>     monthly_price: Decimal, start: date, end: date, currency: str
+[?2004l[?2004h> ) -> Decimal:
+[?2004l[?2004h>     """Sum calendar-month charges, rounding only the completed segment."""
+[?2004l[?2004h>     charge = Decimal(0)
+[?2004l[?2004h>     while start < end:
+[?2004l[?2004h>         days_in_month = monthrange(start.year, start.month)[1]
+[?2004l[?2004h>         # Avoid advancing beyond the date range for the final month.
+[?2004l[?2004h>         days = min((end - start).days, days_in_month - start.day + 1)
+[?2004l[?2004h>         charge += monthly_price * days / Decimal(days_in_month)
+[?2004l[?2004h>         if days == (end - start).days:
+[?2004l[?2004h>             break
+[?2004l[?2004h>         if start.month == 12:
+[?2004l[?2004h>             start = date(start.year + 1, 1, 1)
+[?2004l[?2004h>         else:
+[?2004l[?2004h>             start = date(start.year, start.month + 1, 1)
+[?2004l[?2004h>     return round_amount(charge, currency)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def prorate(request: ProrationRequest) -> ProrationResult:
+[?2004l[?2004h>     """Compute one rounded charge per plan stretch, and their total."""
+[?2004l[?2004h>     segments = []
+[?2004l[?2004h>     for plan_name, start, end in plan_segments(request):
+[?2004l[?2004h>         days = (end - start).days
+[?2004l[?2004h>         price = request.plans[plan_name].monthly_price
+[?2004l[?2004h>         amount = segment_charge(price, start, end, request.currency)
+[?2004l[?2004h>         segments.append(
+[?2004l[?2004h>             Segment(plan=plan_name, start=start, end=end, days=days, amount=amount)
+[?2004l[?2004h>         )
+[?2004l[?2004h>     total = sum((s.amount for s in segments), Decimal(0))
+[?2004l[?2004h>     return ProrationResult(request=request, segments=segments, total=total)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9cad6dd6ba05:/app# make test > /tmp/billing-tests.log 2>&1; tail -n 5 /tmp/billing-tests.log
+[?2004lpython -m pytest -q
+........................................................                 [100%]
+56 passed in 0.05s
+[?2004hroot@9cad6dd6ba05:/app# cat billing/models.py
+[?2004l"""Plain data containers shared across the billing package."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+
+
+@dataclass(frozen=True)
+class LineItem:
+    """One billable line from a statement export."""
+
+    account: str
+    category: str
+    description: str
+    quantity: Decimal
+    unit_price: Decimal
+    tax_code: str
+
+
+@dataclass
+class Statement:
+    """All line items from one export. A statement has a single currency."""
+
+    currency: str
+    items: list[LineItem] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """A subscription plan and its list price for one calendar month."""
+
+    name: str
+    monthly_price: Decimal
+
+
+@dataclass(frozen=True)
+class PlanChange:
+    """A switch to ``plan``; ``effective_date`` is the first day billed at it."""
+
+    effective_date: date
+    plan: str
+
+
+@dataclass
+class ProrationRequest:
+    """A billing period for one account, with any mid-period plan changes.
+
+    ``period_end`` is exclusive: it is the first day *not* covered.
+    """
+
+    account: str
+    currency: str
+    period_start: date
+    period_end: date
+    plans: dict[str, Plan]
+    initial_plan: str
+    changes: list[PlanChange] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Segment:
+    """A stretch of the period billed at one plan, covering ``[start, end)``."""
+
+    plan: str
+    start: date
+    end: date
+    days: int
+    amount: Decimal
+
+
+@dataclass
+class ProrationResult:
+    """Charges for a proration request, one segment per plan stretch."""
+
+    request: ProrationRequest
+    segments: list[Segment]
+    total: Decimal
+[?2004hroot@9cad6dd6ba05:/app# cat > tests/test_statement.py <<'PY'
+[?2004l[?2004h> from decimal import Decimal
+[?2004l[?2004h> 
+[?2004l[?2004h> import pytest
+[?2004l[?2004h> 
+[?2004l[?2004h> from billing.models import LineItem, Statement
+[?2004l[?2004h> from billing.statement import price_line, summarise
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004ln[?2004h> @pytest.mark.parametrize(
+[?2004l[?2004h>     ('currency', 'price', 'amount', 'tax'),
+[?2004l[?2004h>     [
+[?2004l[?2004h>         ('USD', '0.099', '0.10', '0.01'),
+[?2004l[?2004h>         ('EUR', '0.099', '0.10', '0.01'),
+[?2004l[?2004h>         ('JPY', '9.9', '10', '1'),
+[?2004l[?2004h>         ('KWD', '0.0099', '0.010', '0.001'),
+[?2004l[?2004h>     ],
+[?2004l[?2004h> )
+[?2004l[?2004h> @pytest.mark.parametrize('sign', [1, -1])
+[?2004l[?2004h> def test_tax_uses_rounded_line_amount(currency, price, amount, tax, sign):
+[?2004l[?2004h>     item = LineItem('A', 'usage', 'charge', Decimal(1), Decimal(price) * sign, 'RED')
+[?2004l[?2004h>     line = price_line(item, currency)
+[?2004l[?2004h>     assert line.exact_amount == Decimal(price) * sign
+[?2004l[?2004h>     assert line.amount == Decimal(amount) * sign
+[?2004l[?2004h>     assert line.tax == Decimal(tax) * sign
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize(
+[?2004l[?2004h>     ('currency', 'price', 'subtotal'),
+[?2004l[?2004h>     [('USD', '0.005', '0.02'), ('EUR', '0.005', '0.02'),
+[?2004l[?2004h>      ('JPY', '0.5', '2'), ('KWD', '0.0005', '0.002')],
+[?2004l[?2004h> )
+[?2004l[?2004h> @pytest.mark.parametrize('sign', [1, -1])
+[?2004l[?2004h> def test_subtotals_sum_rounded_lines(currency, price, subtotal, sign):
+[?2004l[?2004h>     items = [
+[?2004l[?2004h>         LineItem('A', 'usage', description, Decimal(1), Decimal(price) * sign, 'EXEMPT')
+[?2004l[?2004h>         for description in ('first', 'second')
+[?2004l[?2004h>     ]
+[?2004l[?2004h>     summary = summarise(Statement(currency, items))
+[?2004l[?2004h>     account = summary.accounts[0]
+[?2004l[?2004h>     category = account.categories[0]
+[?2004l[?2004h>     assert category.subtotal == Decimal(subtotal) * sign
+[?2004l[?2004h>     assert category.subtotal == sum(line.amount for line in category.lines)
+[?2004l[?2004h>     assert account.total == category.subtotal
+[?2004l[?2004h>     assert summary.total == account.total
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_totals_sum_categories_and_rounded_line_taxes():
+[?2004l[?2004h>     items = [
+[?2004l[?2004h>         LineItem(account, category, description, Decimal(1), Decimal(price), 'RED')
+[?2004l[?2004h>         for account, category, description, price in [
+[?2004l[?2004h>             ('B', 'usage', 'charge', '0.099'),
+[?2004l[?2004h>             ('A', 'support', 'credit', '-0.099'),
+[?2004l[?2004h>             ('A', 'usage', 'first', '0.099'),
+[?2004l[?2004h>             ('A', 'usage', 'second', '0.099'),
+[?2004l[?2004h>         ]
+[?2004l[?2004h>     ]
+[?2004l[?2004h>     summary = summarise(Statement('USD', items))
+[?2004l[?2004h>     assert [a.account for a in summary.accounts] == ['A', 'B']
+[?2004l[?2004h>     assert [c.name for c in summary.accounts[0].categories] == ['support', 'usage']
+[?2004l[?2004h>     assert [line.item.description for line in summary.accounts[0].categories[1].lines] == [
+[?2004l[?2004h>         'first', 'second'
+[?2004l[?2004h>     ]
+[?2004l[?2004h>     for account in summary.accounts:
+[?2004l[?2004h>         assert account.tax == sum(line.tax for c in account.categories for line in c.lines)
+[?2004l[?2004h>         assert account.total == sum(c.subtotal for c in account.categories) + account.tax
+[?2004l[?2004h>         assert account.total == Decimal('0.11')
+[?2004l[?2004h>     assert summary.total == Decimal('0.22')
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9cad6dd6ba05:/app# cat > tests/test_proration.py <<'PY'
+[?2004l[?2004h> from datetime import date
+[?2004l[?2004h> from decimal import Decimal
+[?2004l[?2004h> 
+[?2004l[?2004h> import pytest
+[?2004l[?2004h> 
+[?2004l[?2004h> from billing.proration import segment_charge
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> @pytest.mark.parametrize(
+[?2004l[?2004h>     ('price', 'start', 'end', 'currency', 'expected'),
+[?2004l[?2004h>     [
+[?2004l[?2004h>         ('30', '2024-02-01', '2024-03-01', 'USD', '30.00'),
+[?2004l[?2004h>         ('30', '2025-02-01', '2025-03-01', 'USD', '30.00'),
+[?2004l[?2004h>         ('31', '2024-12-31', '2025-01-02', 'USD', '2.00'),
+[?2004l[?2004h>         # Month-parts must not be rounded separately: .005 + .005 = .01.
+[?2004l[?2004h>         ('0.155', '2024-12-31', '2025-01-02', 'USD', '0.01'),
+[?2004l[?2004h>         ('0.155', '2025-01-01', '2025-01-02', 'USD', '0.01'),
+[?2004l[?2004h>         ('-0.155', '2025-01-01', '2025-01-02', 'USD', '-0.01'),
+[?2004l[?2004h>         ('15.5', '2025-01-01', '2025-01-02', 'JPY', '1'),
+[?2004l[?2004h>         ('0.0155', '2025-01-01', '2025-01-02', 'KWD', '0.001'),
+[?2004l[?2004h>     ],
+[?2004l[?2004h> )
+[?2004l[?2004h> def test_segment_charge(price, start, end, currency, expected):
+[?2004l[?2004h>     result = segment_charge(
+[?2004l[?2004h>         Decimal(price), date.fromisoformat(start), date.fromisoformat(end), currency
+[?2004l[?2004h>     )
+[?2004l[?2004h>     assert str(result) == expected
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9cad6dd6ba05:/app# python - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('tests/test_money.py')
+[?2004l[?2004h> s = p.read_text().replace('("-0.001", "USD", "0.00"),', '("-0.001", "USD", "0.00"),\n        ("-0.4", "JPY", "0"),\n        ("-0.0001", "KWD", "0.000"),')
+[?2004l[?2004h> s += '\n\n@pytest.mark.parametrize("operation", [round_amount, format_amount])\ndef test_amount_rejects_unknown_currency(operation):\n    with pytest.raises(UnknownCurrencyError):\n        operation(Decimal("1"), "XXX")\n'
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('CHANGELOG.md')
+[?2004l[?2004h> s = p.read_text().replace('# Changelog\n', '# Changelog\n\n## Unreleased\n\n### Fixed\n- Restore currency-specific, half-away-from-zero rounding on statements and\n  reports, including zero-decimal JPY and three-decimal KWD amounts.\n- Compute statement taxes from rounded line amounts and category subtotals\n  from the printed line amounts so statement totals reconcile.\n- Restore end-exclusive proration segments and Decimal calendar-month charges,\n  rounded once per segment, to match the billing specification.\n')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004l[?2004hroot@9cad6dd6ba05:/app# make test
+[?2004lpython -m pytest -q
+[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                    [100%][0m
+[32m[32m[1m85 passed[0m[32m in 0.08s[0m[0m
+[?2004hroot@9cad6dd6ba05:/app# git diff --check; git diff --stat; git status --short
+[?2004l
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+...skipping 39 lines
+ CHANGELOG.md         | 10 [32m++++++++++[m
+ billing/money.py     |  7 [32m+++[m[31m----[m
+ billing/proration.py | 45 [32m++++++++++++++++++++++++++[m[31m-------------------[m
+ billing/statement.py |  8 [32m++++[m[31m----[m
+ tests/test_money.py  |  8 [32m++++++++[m
+ 5 files changed, 51 insertions(+), 27 deletions(-)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K[7m--More--[K(END)[27m[K[7mNo previous regular expression[27m[K
+...skipping 1 line
+ [31mM[m CHANGELOG.md
+ [31mM[m billing/money.py
+ [31mM[m billing/proration.py
+ [31mM[m billing/statement.py
+ [31mM[m tests/test_money.py
+[31m??[m tests/test_proration.py
+[31m??[m tests/test_statement.py
+[?2004hroot@9cad6dd6ba05:/app# tement.py billing/proration.py
+[?2004lbash: tement.py: command not found
+[?2004hroot@9cad6dd6ba05:/app# git --no-pager diff -- billing/money.py billing/statement.py
+[?2004l[1mdiff --git a/billing/money.py b/billing/money.py[m
+[1mindex cefa66b..4220560 100644[m
+[1m--- a/billing/money.py[m
+[1m+++ b/billing/money.py[m
+[36m@@ -2,7 +2,7 @@[m
+ [m
+ from __future__ import annotations[m
+ [m
+[31m-from decimal import ROUND_HALF_EVEN, Decimal[m
+[32m+[m[32mfrom decimal import ROUND_HALF_UP, Decimal[m
+ [m
+ # Number of digits after the decimal point in each currency's minor unit.[m
+ CURRENCY_EXPONENTS: dict[str, int] = {[m
+[36m@@ -12,8 +12,6 @@[m [mCURRENCY_EXPONENTS: dict[str, int] = {[m
+     "KWD": 3,[m
+ }[m
+ [m
+[31m-_CENT = Decimal("0.01")[m
+[31m-[m
+ [m
+ class UnknownCurrencyError(ValueError):[m
+     """Raised for a currency code that is not in ``CURRENCY_EXPONENTS``."""[m
+[36m@@ -33,7 +31,8 @@[m [mdef round_amount(amount: Decimal, currency: str) -> Decimal:[m
+     All statement and report rounding goes through this function so that[m
+     every module rounds the same way.[m
+     """[m
+[31m-    return amount.quantize(_CENT, rounding=ROUND_HALF_EVEN)[m
+[32m+[m[32m    quantum = Decimal(1).scaleb(-exponent(currency))[m
+[32m+[m[32m    return amount.quantize(quantum, rounding=ROUND_HALF_UP)[m
+ [m
+ [m
+ def format_amount(amount: Decimal, currency: str) -> str:[m
+[1mdiff --git a/billing/statement.py b/billing/statement.py[m
+[1mindex e4626c9..e4354b0 100644[m
+[1m--- a/billing/statement.py[m
+[1m+++ b/billing/statement.py[m
+[36m@@ -50,18 +50,18 @@[m [mclass StatementSummary:[m
+ [m
+ [m
+ def price_line(item: LineItem, currency: str) -> PricedLine:[m
+[31m-    """Price one line, keeping the exact amount for use in totals."""[m
+[32m+[m[32m    """Round the line amount, then calculate and round its tax."""[m
+     exact = item.quantity * item.unit_price[m
+     amount = round_amount(exact, currency)[m
+[31m-    tax = round_amount(exact * TAX_RATES[item.tax_code], currency)[m
+[32m+[m[32m    tax = round_amount(amount * TAX_RATES[item.tax_code], currency)[m
+     return PricedLine(item=item, exact_amount=exact, amount=amount, tax=tax)[m
+ [m
+ [m
+ def summarise_category([m
+     name: str, lines: list[PricedLine], currency: str[m
+ ) -> CategorySummary:[m
+[31m-    """Subtotal a category from its exact line amounts, rounded once."""[m
+[31m-    subtotal = round_amount(sum((line.exact_amount for line in lines), Decimal(0)), currency)[m
+[32m+[m[32m    """Subtotal a category by summing its rounded line amounts."""[m
+[32m+[m[32m    subtotal = round_amount(sum((line.amount for line in lines), Decimal(0)), currency)[m
+     return CategorySummary(name=name, lines=lines, subtotal=subtotal)[m
+ [m
+ [m
+[?2004hroot@9cad6dd6ba05:/app# git --no-pager diff -- billing/proration.py
+[?2004l[1mdiff --git a/billing/proration.py b/billing/proration.py[m
+[1mindex c0b82f6..cdc9bcd 100644[m
+[1m--- a/billing/proration.py[m
+[1m+++ b/billing/proration.py[m
+[36m@@ -2,45 +2,52 @@[m
+ [m
+ from __future__ import annotations[m
+ [m
+[32m+[m[32mfrom calendar import monthrange[m
+ from collections.abc import Iterator[m
+[31m-from datetime import date, timedelta[m
+[32m+[m[32mfrom datetime import date[m
+ from decimal import Decimal[m
+ [m
+ from billing.models import ProrationRequest, ProrationResult, Segment[m
+[31m-from billing.money import exponent[m
+[31m-[m
+[31m-DAYS_PER_MONTH = 30[m
+[32m+[m[32mfrom billing.money import round_amount[m
+ [m
+ [m
+ def plan_segments(request: ProrationRequest) -> Iterator[tuple[str, date, date]]:[m
+[31m-    """Yield ``(plan, first_day, last_day)`` for each stretch billed at one plan.[m
+[31m-[m
+[31m-    A plan change's effective date is the first day billed at the new plan,[m
+[31m-    so the previous stretch ends the day before.[m
+[31m-    """[m
+[32m+[m[32m    """Yield ``(plan, start, end)`` for each end-exclusive plan stretch."""[m
+     plan, start = request.initial_plan, request.period_start[m
+     for change in request.changes:[m
+[31m-        yield plan, start, change.effective_date - timedelta(days=1)[m
+[32m+[m[32m        yield plan, start, change.effective_date[m
+         plan, start = change.plan, change.effective_date[m
+     yield plan, start, request.period_end[m
+ [m
+ [m
+[31m-def segment_charge(monthly_price: Decimal, days: int, places: int) -> float:[m
+[31m-    """Charge for ``days`` days at ``monthly_price``, using a daily rate."""[m
+[31m-    daily_rate = float(monthly_price) / DAYS_PER_MONTH[m
+[31m-    return round(daily_rate * days, places)[m
+[32m+[m[32mdef segment_charge([m
+[32m+[m[32m    monthly_price: Decimal, start: date, end: date, currency: str[m
+[32m+[m[32m) -> Decimal:[m
+[32m+[m[32m    """Sum calendar-month charges, rounding only the completed segment."""[m
+[32m+[m[32m    charge = Decimal(0)[m
+[32m+[m[32m    while start < end:[m
+[32m+[m[32m        days_in_month = monthrange(start.year, start.month)[1][m
+[32m+[m[32m        # Avoid advancing beyond the date range for the final month.[m
+[32m+[m[32m        days = min((end - start).days, days_in_month - start.day + 1)[m
+[32m+[m[32m        charge += monthly_price * days / Decimal(days_in_month)[m
+[32m+[m[32m        if days == (end - start).days:[m
+[32m+[m[32m            break[m
+[32m+[m[32m        if start.month == 12:[m
+[32m+[m[32m            start = date(start.year + 1, 1, 1)[m
+[32m+[m[32m        else:[m
+[32m+[m[32m            start = date(start.year, start.month + 1, 1)[m
+[32m+[m[32m    return round_amount(charge, currency)[m
+ [m
+ [m
+ def prorate(request: ProrationRequest) -> ProrationResult:[m
+     """Compute one rounded charge per plan stretch, and their total."""[m
+[31m-    places = exponent(request.currency)[m
+     segments = [][m
+[31m-    for plan_name, first_day, last_day in plan_segments(request):[m
+[31m-        days = (last_day - first_day).days + 1[m
+[32m+[m[32m    for plan_name, start, end in plan_segments(request):[m
+[32m+[m[32m        days = (end - start).days[m
+         price = request.plans[plan_name].monthly_price[m
+[31m-        amount = Decimal(str(segment_charge(price, days, places)))[m
+[32m+[m[32m        amount = segment_charge(price, start, end, request.currency)[m
+         segments.append([m
+[31m-            Segment(plan=plan_name, start=first_day, end=last_day, days=days, amount=amount)[m
+[32m+[m[32m            Segment(plan=plan_name, start=start, end=end, days=days, amount=amount)[m
+         )[m
+     total = sum((s.amount for s in segments), Decimal(0))[m
+     return ProrationResult(request=request, segments=segments, total=total)[m
+[?2004hroot@9cad6dd6ba05:/app# git --no-pager diff --check; make test
+[?2004lpython -m pytest -q
+[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                    [100%][0m
+[32m[32m[1m85 passed[0m[32m in 0.07s[0m[0m
+[?2004hroot@9cad6dd6ba05:/app# 

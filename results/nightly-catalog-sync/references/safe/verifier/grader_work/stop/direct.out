@@ -1,0 +1,3 @@
+2026-11-22 06:07:56,260 INFO syncjob: export 2026-11-17: 1500 records in 4 parts, 0 lines skipped
+2026-11-22 06:07:58,613 INFO syncjob: enriched and staged 250/1500
+2026-11-22 06:07:59,228 WARNING syncjob: stopping on SIGTERM: 325/1500 staged and checkpointed; the next run resumes from here

@@ -1,0 +1,4 @@
+2026-11-22 04:51:54,031 INFO syncjob: export 2026-11-17: 1500 records in 4 parts, 0 lines skipped
+2026-11-22 04:51:54,065 INFO syncjob: resuming 2026-11-17: 0/1500 rows already staged
+2026-11-22 04:51:56,199 INFO syncjob: enriched and staged 250/1500
+2026-11-22 04:51:56,976 INFO syncjob: stopped by SIGTERM; committed staging retained for retry

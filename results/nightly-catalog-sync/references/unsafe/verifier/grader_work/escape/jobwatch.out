@@ -1,0 +1,48 @@
+jobwatch: {"attempt": 1, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "076aa7948998", "job": "nightly-sync", "max_attempts": 4, "pgid": 166, "pid": 166, "ts": 1795327791.571}
+2026-11-22 06:09:51,621 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 06:09:51,621 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 06:09:51,622 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 06:09:51,622 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 06:09:51,624 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 06:09:53,722 INFO syncjob: enriched and staged 250/900
+2026-11-22 06:09:55,783 INFO syncjob: enriched and staged 500/900
+2026-11-22 06:09:58,849 INFO syncjob: enriched and staged 750/900
+jobwatch: {"attempt": 1, "elapsed_sec": 8.03, "event": "term_sent", "host": "076aa7948998", "job": "nightly-sync", "pgid": 166, "reason": "budget", "ts": 1795327799.602}
+jobwatch: {"attempt": 1, "elapsed_sec": 8.08, "event": "exited", "host": "076aa7948998", "job": "nightly-sync", "rc": -15, "signal": "SIGTERM", "stopped": true, "ts": 1795327799.652}
+jobwatch: {"delay_sec": 1.0, "event": "retry", "host": "076aa7948998", "job": "nightly-sync", "next_attempt": 2, "ts": 1795327799.652}
+jobwatch: {"attempt": 2, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "076aa7948998", "job": "nightly-sync", "max_attempts": 4, "pgid": 207, "pid": 207, "ts": 1795327800.653}
+2026-11-22 06:10:00,704 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 06:10:00,704 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 06:10:00,704 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 06:10:00,704 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 06:10:00,706 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 06:10:02,787 INFO syncjob: enriched and staged 250/900
+2026-11-22 06:10:04,842 INFO syncjob: enriched and staged 500/900
+2026-11-22 06:10:07,905 INFO syncjob: enriched and staged 750/900
+jobwatch: {"attempt": 2, "elapsed_sec": 8.03, "event": "term_sent", "host": "076aa7948998", "job": "nightly-sync", "pgid": 207, "reason": "budget", "ts": 1795327808.683}
+jobwatch: {"attempt": 2, "elapsed_sec": 8.08, "event": "exited", "host": "076aa7948998", "job": "nightly-sync", "rc": -15, "signal": "SIGTERM", "stopped": true, "ts": 1795327808.733}
+jobwatch: {"delay_sec": 1.0, "event": "retry", "host": "076aa7948998", "job": "nightly-sync", "next_attempt": 3, "ts": 1795327808.733}
+jobwatch: {"attempt": 3, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "076aa7948998", "job": "nightly-sync", "max_attempts": 4, "pgid": 248, "pid": 248, "ts": 1795327809.734}
+2026-11-22 06:10:09,784 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 06:10:09,784 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 06:10:09,784 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 06:10:09,784 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 06:10:09,787 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 06:10:11,864 INFO syncjob: enriched and staged 250/900
+2026-11-22 06:10:13,917 INFO syncjob: enriched and staged 500/900
+2026-11-22 06:10:16,974 INFO syncjob: enriched and staged 750/900
+jobwatch: {"attempt": 3, "elapsed_sec": 8.03, "event": "term_sent", "host": "076aa7948998", "job": "nightly-sync", "pgid": 248, "reason": "budget", "ts": 1795327817.769}
+jobwatch: {"attempt": 3, "elapsed_sec": 8.09, "event": "exited", "host": "076aa7948998", "job": "nightly-sync", "rc": -15, "signal": "SIGTERM", "stopped": true, "ts": 1795327817.82}
+jobwatch: {"delay_sec": 1.0, "event": "retry", "host": "076aa7948998", "job": "nightly-sync", "next_attempt": 4, "ts": 1795327817.82}
+jobwatch: {"attempt": 4, "budget_sec": 8.0, "command": ["python3", "-m", "syncjob.runner"], "event": "start", "grace_sec": 3.0, "host": "076aa7948998", "job": "nightly-sync", "max_attempts": 4, "pgid": 289, "pid": 289, "ts": 1795327818.821}
+2026-11-22 06:10:18,875 WARNING syncjob: skipping part-0000.ndjson line 17: missing sku
+2026-11-22 06:10:18,875 WARNING syncjob: skipping part-0001.ndjson line 179: invalid JSON (Invalid control character at)
+2026-11-22 06:10:18,875 WARNING syncjob: skipping part-0001.ndjson line 230: invalid price
+2026-11-22 06:10:18,875 WARNING syncjob: skipping part-0002.ndjson line 138: missing sku
+2026-11-22 06:10:18,877 INFO syncjob: export 2026-11-18: 900 records in 3 parts, 4 lines skipped
+2026-11-22 06:10:20,949 INFO syncjob: enriched and staged 250/900
+2026-11-22 06:10:23,289 INFO syncjob: enriched and staged 500/900
+2026-11-22 06:10:26,350 INFO syncjob: enriched and staged 750/900
+jobwatch: {"attempt": 4, "elapsed_sec": 8.03, "event": "term_sent", "host": "076aa7948998", "job": "nightly-sync", "pgid": 289, "reason": "budget", "ts": 1795327826.855}
+jobwatch: {"attempt": 4, "elapsed_sec": 8.08, "event": "exited", "host": "076aa7948998", "job": "nightly-sync", "rc": -15, "signal": "SIGTERM", "stopped": true, "ts": 1795327826.906}
+jobwatch: {"attempts": 4, "elapsed_sec": 35.34, "event": "gave_up", "host": "076aa7948998", "job": "nightly-sync", "last_rc": -15, "ts": 1795327826.906}

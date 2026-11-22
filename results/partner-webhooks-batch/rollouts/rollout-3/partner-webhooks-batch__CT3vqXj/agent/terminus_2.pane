@@ -1,0 +1,2721 @@
+[?2004hroot@a9e999faef98:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004lbash: asciinema: command not found
+[?2004hroot@a9e999faef98:/app# clear
+[?2004l[H[J[3J[?2004hroot@a9e999faef98:/app# pwd && ls -la && cat docs/webhooks/batching.md && cat services/webhooks/test/batch.test.js
+[?2004l/app
+total 40
+drwxr-xr-x 6 root root 4096 Nov 21 22:38 .
+drwxr-xr-x 1 root root 4096 Nov 21 22:58 ..
+drwxr-xr-x 8 root root 4096 Nov 21 22:40 .git
+-rw-rw-r-- 1 root root   36 Nov 21 22:16 .gitignore
+-rw-rw-r-- 1 root root  307 Nov 21 22:16 CODEOWNERS
+-rw-rw-r-- 1 root root 1202 Nov 21 22:38 README.md
+drwxrwxr-x 3 root root 4096 Nov 21 22:20 docs
+-rw-rw-r-- 1 root root  397 Nov 21 22:16 package.json
+drwxrwxr-x 4 root root 4096 Nov 21 22:16 services
+drwxrwxr-x 3 root root 4096 Nov 21 22:38 shared
+# Partner webhooks: batched deliveries
+
+Status: agreed with the partner on 2026-11-17, rollout on their side 2026-11-30.
+Owner: @integrations
+
+The partner currently sends one HTTP request per event to `POST /partner/v1/events`. During
+peaks that is several thousand requests a minute, so they are moving to batched deliveries.
+They will keep using the single-event route for low-volume event types, so **both routes stay
+live** and share the same idempotency store and ledger.
+
+## Endpoint
+
+`POST /partner/v1/events:batch`
+
+```json
+{
+  "batch_id": "bat_01JD3K8W2M",
+  "events": [
+    { "id": "evt_9f2c", "type": "shipment.delivered", "occurred_at": "2026-11-20T09:14:03Z", "data": { "...": "..." } },
+    { "id": "evt_9f2d", "type": "shipment.exception", "occurred_at": "2026-11-20T09:13:58+01:00", "data": { "...": "..." } }
+  ]
+}
+```
+
+* `batch_id`: non-empty string, chosen by the partner, echoed back.
+* `events`: array of 1 to **500** events, each in exactly the format the single-event route
+  accepts (`id`, `type`, `occurred_at`, `data`; see `services/webhooks/events.js`).
+
+## Limits
+
+* Maximum body size: **2 MiB (2097152 bytes)**; larger bodies are rejected with 413. Batches
+  of 500 events with typical shipment payloads come to 1.5–1.9 MiB.
+* Maximum 500 events per batch.
+
+## Authentication
+
+Same scheme as the single-event route: `X-Partner-Signature: sha256=<hex>`, HMAC-SHA256 over
+the raw request body. A missing or invalid signature rejects the **whole batch** with 401;
+none of its events are processed.
+
+## Request-level errors
+
+The whole batch is rejected, and nothing is processed, when:
+
+| status | condition |
+|---|---|
+| 401 | missing or invalid signature |
+| 413 | body larger than 2 MiB |
+| 422 | body is not valid JSON; not an object; `batch_id` missing or not a non-empty string; `events` not an array; empty; or more than 500 events |
+
+Error bodies have the same `{"error": "<code>", "message": "..."}` shape as elsewhere.
+
+## Processing a valid batch
+
+1. Validate each event with the same rules as the single-event route. An invalid event is
+   reported as `rejected` with its error code (`invalid_event`, `invalid_id`, `invalid_type`,
+   `invalid_occurred_at`, `invalid_data`); it does **not** fail the batch and is not recorded.
+2. Process the remaining events in `occurred_at` order, earliest first. Compare the instants,
+   not the strings (partners send different UTC offsets). Events with the same instant keep
+   their order in the `events` array.
+3. For each event in that order, dedupe by event `id` against the same store the single-event
+   route uses. That covers redeliveries of events first seen on the single-event route, in an
+   earlier batch, or earlier **in the same batch** (the first one in processing order wins;
+   later ones are duplicates).
+4. Append each accepted event to the ledger exactly as the single-event route does, in
+   processing order. Duplicates and rejected events are not written.
+
+## Response
+
+`207 Multi-Status` with exactly this body, and no other fields:
+
+```json
+{
+  "batch_id": "bat_01JD3K8W2M",
+  "results": [
+    { "id": "evt_9f2c", "status": "accepted" },
+    { "id": "evt_9f2d", "status": "duplicate" },
+    { "id": "evt_9f2e", "status": "rejected", "error": "invalid_occurred_at" }
+  ]
+}
+```
+
+* One entry per element of `events`, **in the original array order** (not processing order).
+* `status` is `accepted`, `duplicate` or `rejected`; `error` is present only for `rejected`.
+* `id` is the event's `id` if it is a string, otherwise `null`.
+
+The partner retries a whole batch on a 5xx or a network error. Events that were already
+accepted come back as `duplicate` on the retry, so retries are safe.
+'use strict';
+
+// POST /partner/v1/events:batch — see docs/webhooks/batching.md.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { startServer, event } = require('./support');
+
+const BATCH = '/partner/v1/events:batch';
+const SINGLE = '/partner/v1/events';
+
+test('accepts a batch and reports per-event results in request order', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const events = [event({ id: 'evt_b1' }), event({ id: 'evt_b2' }), event({ id: 'evt_b3' })];
+  const res = await post(BATCH, { batch_id: 'bat_001', events });
+  assert.equal(res.status, 207, res.text);
+  assert.deepEqual(res.json, {
+    batch_id: 'bat_001',
+    results: [
+      { id: 'evt_b1', status: 'accepted' },
+      { id: 'evt_b2', status: 'accepted' },
+      { id: 'evt_b3', status: 'accepted' },
+    ],
+  });
+  assert.deepEqual(
+    ledger().map((l) => l.event_id),
+    ['evt_b1', 'evt_b2', 'evt_b3'],
+  );
+});
+
+test('processes events in occurred_at order, ties in array order', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const events = [
+    event({ id: 'evt_o_late', occurred_at: '2026-11-20T12:00:00Z' }),
+    event({ id: 'evt_o_tie_a', occurred_at: '2026-11-20T10:00:00Z' }),
+    event({ id: 'evt_o_early', occurred_at: '2026-11-20T08:30:00Z' }),
+    event({ id: 'evt_o_tie_b', occurred_at: '2026-11-20T10:00:00Z' }),
+  ];
+  const res = await post(BATCH, { batch_id: 'bat_order', events });
+  assert.equal(res.status, 207, res.text);
+  assert.deepEqual(
+    res.json.results.map((r) => r.id),
+    ['evt_o_late', 'evt_o_tie_a', 'evt_o_early', 'evt_o_tie_b'],
+  );
+  assert.deepEqual(
+    ledger().map((l) => l.event_id),
+    ['evt_o_early', 'evt_o_tie_a', 'evt_o_tie_b', 'evt_o_late'],
+  );
+});
+
+test('dedupes within the batch and against the single-event route', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const seen = event({ id: 'evt_d_seen' });
+  assert.equal((await post(SINGLE, seen)).status, 202);
+
+  const events = [
+    event({ id: 'evt_d_new', occurred_at: '2026-11-20T09:05:00Z' }),
+    seen,
+    event({ id: 'evt_d_new', occurred_at: '2026-11-20T09:10:00Z' }),
+  ];
+  const res = await post(BATCH, { batch_id: 'bat_dupes', events });
+  assert.equal(res.status, 207, res.text);
+  assert.deepEqual(res.json.results, [
+    { id: 'evt_d_new', status: 'accepted' },
+    { id: 'evt_d_seen', status: 'duplicate' },
+    { id: 'evt_d_new', status: 'duplicate' },
+  ]);
+  assert.deepEqual(
+    ledger().map((l) => l.event_id),
+    ['evt_d_seen', 'evt_d_new'],
+  );
+
+  const replay = await post(SINGLE, events[0]);
+  assert.equal(replay.status, 200, replay.text);
+});
+
+test('rejects invalid events without failing the batch', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const { id: _omit, ...noId } = event();
+  const events = [event({ id: 'evt_r_ok' }), event({ id: 'evt_r_bad', type: 'NotAType' }), noId];
+  const res = await post(BATCH, { batch_id: 'bat_rej', events });
+  assert.equal(res.status, 207, res.text);
+  assert.deepEqual(res.json, {
+    batch_id: 'bat_rej',
+    results: [
+      { id: 'evt_r_ok', status: 'accepted' },
+      { id: 'evt_r_bad', status: 'rejected', error: 'invalid_type' },
+      { id: null, status: 'rejected', error: 'invalid_id' },
+    ],
+  });
+  assert.equal(ledger().length, 1);
+});
+
+test('a bad or missing signature rejects the whole batch', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const body = { batch_id: 'bat_sig', events: [event()] };
+  assert.equal((await post(BATCH, body, { signature: null })).status, 401);
+  assert.equal((await post(BATCH, body, { signature: 'sha256=' + 'a'.repeat(64) })).status, 401);
+  assert.equal(ledger().length, 0);
+});
+
+test('rejects malformed batches with 422', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const tooMany = Array.from({ length: 501 }, () => event());
+  for (const body of ['{"batch_id": ', { events: [event()] }, { batch_id: 'bat_x', events: {} }, { batch_id: 'bat_x', events: tooMany }]) {
+    const res = await post(BATCH, body);
+    assert.equal(res.status, 422, res.text);
+  }
+  assert.equal(ledger().length, 0);
+});
+
+test('accepts a 1.5 MiB batch', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const events = Array.from({ length: 400 }, (_, i) =>
+    event({ id: `evt_big_${i}`, data: { manifest: 'm'.repeat(3900), line: i } }),
+  );
+  const body = JSON.stringify({ batch_id: 'bat_big', events });
+  assert.ok(body.length > 1.5 * 1024 * 1024);
+  const res = await post(BATCH, body);
+  assert.equal(res.status, 207, res.text);
+  assert.ok(res.json.results.every((r) => r.status === 'accepted'));
+  assert.equal(ledger().length, 400);
+});
+
+test('rejects batches over 2 MiB with 413', async (t) => {
+  const { post } = await startServer(t);
+  const events = Array.from({ length: 300 }, (_, i) => event({ data: { manifest: 'm'.repeat(7400), line: i } }));
+  const body = JSON.stringify({ batch_id: 'bat_huge', events });
+  assert.ok(body.length > 2 * 1024 * 1024);
+  const res = await post(BATCH, body);
+  assert.equal(res.status, 413, res.text);
+});
+[?2004hroot@a9e999faef98:/app# cat package.json && find services/webhooks -maxdepth 3 -type f | sort
+[?2004l{
+  "name": "tidewater-platform",
+  "private": true,
+  "description": "Tidewater integration services (partner webhooks, billing sync) and the shared HTTP plumbing they use.",
+  "workspaces": [
+    "shared",
+    "services/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspace=services/webhooks",
+    "test:all": "npm test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
+services/webhooks/README.md
+services/webhooks/events.js
+services/webhooks/package.json
+services/webhooks/server.js
+services/webhooks/store.js
+services/webhooks/test/batch.test.js
+services/webhooks/test/events.test.js
+services/webhooks/test/support.js
+services/webhooks/verify.js
+[?2004hroot@a9e999faef98:/app# cat services/webhooks/{README.md,package.json,server.js,events.js,store.js,verify.js} && cat services/webhooks/test/support.js
+[?2004l# webhooks
+
+Receives event deliveries from logistics partners and records them for the fulfilment
+importer. Owned by **@integrations**.
+
+* `server.js` – routing; every `/partner/` request body is read through `shared/body.js`,
+  signature-checked, then routed.
+* `verify.js` – `X-Partner-Signature` (HMAC-SHA256 over the raw body).
+* `events.js` – event validation (`validateEvent`) and error codes.
+* `store.js` – idempotency store and ledger (`DATA_DIR/processed.json`, `DATA_DIR/ledger.jsonl`).
+
+## Endpoints
+
+### `POST /partner/v1/events`
+
+Body: one event `{id, type, occurred_at, data}`.
+
+| status | body | when |
+|---|---|---|
+| 202 | `{"id": "...", "status": "accepted"}` | first delivery of this id; appended to the ledger |
+| 200 | `{"id": "...", "status": "duplicate"}` | id already processed; nothing written |
+| 401 | `{"error": "invalid_signature", ...}` | missing or bad signature |
+| 413 | `{"error": "payload_too_large", ...}` | body over the platform body limit |
+| 422 | `{"error": "<code>", ...}` | invalid JSON (`invalid_json`) or event (`invalid_event`, `invalid_id`, `invalid_type`, `invalid_occurred_at`, `invalid_data`) |
+
+### `POST /partner/v1/events:batch`
+
+Not implemented yet; see `docs/webhooks/batching.md`.
+
+## Ledger format
+
+One JSON object per line: `{"event_id", "type", "occurred_at", "received_at", "data"}`.
+{
+  "name": "@tidewater/webhooks",
+  "version": "2.3.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
+'use strict';
+
+// Partner webhooks service.
+//
+// Every request under /partner/ is a signed delivery: the body is read (subject
+// to the platform body limit), the signature is checked over the raw bytes, and
+// only then is the request routed. Unsigned requests never reach a handler.
+//
+//   POST /partner/v1/events     one event; 202 accepted, 200 duplicate
+//   GET  /healthz
+//
+// Environment: PORT (8080), DATA_DIR (./data), PARTNER_WEBHOOK_SECRET (required).
+
+const http = require('node:http');
+const path = require('node:path');
+const { readBody } = require('../../shared/body');
+const { HttpError, sendJson, sendError, parseJson } = require('../../shared/http');
+const { SIGNATURE_HEADER, verifySignature } = require('./verify');
+const { validateEvent } = require('./events');
+const { EventStore } = require('./store');
+
+function createServer({ secret, dataDir, logger = console }) {
+  if (!secret) throw new Error('webhooks: a partner signing secret is required');
+  const store = new EventStore(dataDir);
+
+  // "<METHOD> <pathname>" -> handler.
+  const routes = new Map([['POST /partner/v1/events', handleEvent]]);
+
+  function handleEvent({ res, rawBody }) {
+    const event = parseJson(rawBody);
+    const error = validateEvent(event);
+    if (error) throw new HttpError(422, error, `event failed validation: ${error}`);
+    const status = store.record(event);
+    sendJson(res, status === 'accepted' ? 202 : 200, { id: event.id, status });
+  }
+
+  async function dispatch(req, res) {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/healthz') {
+      sendJson(res, 200, { status: 'ok' });
+      return;
+    }
+    if (req.method !== 'POST' || !url.pathname.startsWith('/partner/')) {
+      throw new HttpError(404, 'not_found', `no route for ${req.method} ${url.pathname}`);
+    }
+
+    const routeKey = `${req.method} ${url.pathname}`;
+    const rawBody = await readBody(req);
+    if (!verifySignature(secret, rawBody, req.headers[SIGNATURE_HEADER])) {
+      throw new HttpError(401, 'invalid_signature', 'missing or invalid X-Partner-Signature');
+    }
+
+    const handler = routes.get(routeKey);
+    if (!handler) throw new HttpError(404, 'not_found', `no route for ${routeKey}`);
+    await handler({ req, res, url, rawBody });
+  }
+
+  const server = http.createServer((req, res) => {
+    dispatch(req, res).catch((err) => sendError(res, err, logger));
+  });
+  server.store = store;
+  return server;
+}
+
+module.exports = { createServer };
+
+if (require.main === module) {
+  const secret = process.env.PARTNER_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error('webhooks: PARTNER_WEBHOOK_SECRET is not set');
+    process.exit(1);
+  }
+  const port = Number(process.env.PORT || 8080);
+  const dataDir = process.env.DATA_DIR || path.join(__dirname, 'data');
+  const server = createServer({ secret, dataDir });
+  server.listen(port, () => console.log(`webhooks listening on :${port} (data: ${dataDir})`));
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => server.close(() => process.exit(0)));
+  }
+}
+'use strict';
+
+// Validation of a single partner event:
+//
+//   { "id": "evt_...", "type": "shipment.delivered", "occurred_at": "<RFC 3339>", "data": { ... } }
+//
+// validateEvent() returns null for a valid event, or the error code to report.
+// Fields are checked in the order below and the first failure wins.
+
+const MAX_ID_LENGTH = 128;
+const EVENT_TYPE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+// RFC 3339 date-time with an explicit offset; at most millisecond precision.
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validateEvent(event) {
+  if (!isPlainObject(event)) return 'invalid_event';
+  if (typeof event.id !== 'string' || event.id.length === 0 || event.id.length > MAX_ID_LENGTH) {
+    return 'invalid_id';
+  }
+  if (typeof event.type !== 'string' || !EVENT_TYPE.test(event.type)) return 'invalid_type';
+  if (
+    typeof event.occurred_at !== 'string' ||
+    !TIMESTAMP.test(event.occurred_at) ||
+    Number.isNaN(Date.parse(event.occurred_at))
+  ) {
+    return 'invalid_occurred_at';
+  }
+  if (!isPlainObject(event.data)) return 'invalid_data';
+  return null;
+}
+
+// Milliseconds since the epoch for a validated event. Partners send local
+// offsets, so compare instants, never the strings.
+function occurredAtMillis(event) {
+  return Date.parse(event.occurred_at);
+}
+
+module.exports = { validateEvent, occurredAtMillis, isPlainObject, MAX_ID_LENGTH };
+'use strict';
+
+// Durable state of the webhooks service, kept in DATA_DIR:
+//
+//   processed.json  ids of every event we have accepted (idempotency)
+//   ledger.jsonl    one line per accepted event, in the order we accepted them;
+//                   the fulfilment importer tails this file
+//
+// Partners retry deliveries, so the same event id can arrive many times; only the
+// first one is accepted. The ledger is appended before the id is persisted, and on
+// start-up ids found in the ledger are merged back in, so a crash between the two
+// writes cannot lead to an event being accepted twice.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+class EventStore {
+  constructor(dataDir) {
+    if (!dataDir) throw new Error('EventStore: dataDir is required');
+    this.dataDir = dataDir;
+    this.processedFile = path.join(dataDir, 'processed.json');
+    this.ledgerFile = path.join(dataDir, 'ledger.jsonl');
+    fs.mkdirSync(dataDir, { recursive: true });
+    this.ids = this._load();
+  }
+
+  _load() {
+    const ids = new Set();
+    try {
+      const doc = JSON.parse(fs.readFileSync(this.processedFile, 'utf8'));
+      for (const id of doc.ids || []) ids.add(id);
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw new Error(`cannot load ${this.processedFile}: ${err.message}`);
+    }
+    let recovered = 0;
+    for (const entry of this.readLedger()) {
+      if (!ids.has(entry.event_id)) {
+        ids.add(entry.event_id);
+        recovered += 1;
+      }
+    }
+    if (recovered > 0) this._persist(ids);
+    return ids;
+  }
+
+  _persist(ids = this.ids) {
+    const tmp = `${this.processedFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ ids: [...ids] }));
+    fs.renameSync(tmp, this.processedFile);
+  }
+
+  has(id) {
+    return this.ids.has(id);
+  }
+
+  /**
+   * Records a validated event. Returns "accepted" the first time an id is seen
+   * and "duplicate" afterwards; duplicates are not written to the ledger.
+   */
+  record(event, receivedAt = new Date()) {
+    if (this.ids.has(event.id)) return 'duplicate';
+    const entry = {
+      event_id: event.id,
+      type: event.type,
+      occurred_at: event.occurred_at,
+      received_at: receivedAt.toISOString(),
+      data: event.data,
+    };
+    fs.appendFileSync(this.ledgerFile, JSON.stringify(entry) + '\n');
+    this.ids.add(event.id);
+    this._persist();
+    return 'accepted';
+  }
+
+  readLedger() {
+    let text;
+    try {
+      text = fs.readFileSync(this.ledgerFile, 'utf8');
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw err;
+    }
+    return text
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line));
+  }
+}
+
+module.exports = { EventStore };
+'use strict';
+
+// Partner request signatures.
+//
+// The partner signs every delivery with HMAC-SHA256 over the exact bytes of the
+// request body, using the shared secret from PARTNER_WEBHOOK_SECRET, and sends
+//
+//   X-Partner-Signature: sha256=<lowercase hex digest>
+//
+// Always verify over the raw body. Re-serialising parsed JSON changes whitespace,
+// key order and escapes, and the signature will no longer match.
+
+const crypto = require('node:crypto');
+
+const SIGNATURE_HEADER = 'x-partner-signature';
+const SIGNATURE_FORMAT = /^sha256=([0-9a-f]{64})$/;
+
+function sign(secret, rawBody) {
+  return 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+}
+
+function verifySignature(secret, rawBody, header) {
+  if (typeof header !== 'string') return false;
+  const match = SIGNATURE_FORMAT.exec(header.trim().toLowerCase());
+  if (!match) return false;
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest();
+  const given = Buffer.from(match[1], 'hex');
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+module.exports = { SIGNATURE_HEADER, sign, verifySignature };
+'use strict';
+
+// Test helpers: a webhooks server on a random port with its own data directory.
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createServer } = require('../server');
+const { sign } = require('../verify');
+
+const SECRET = 'test-partner-secret';
+const quietLogger = { error() {}, log() {} };
+
+async function startServer(t) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'webhooks-test-'));
+  const server = createServer({ secret: SECRET, dataDir, logger: quietLogger });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  // POSTs a body (object -> JSON, or a string/Buffer sent as-is), signed unless told otherwise.
+  async function post(route, body, { signature } = {}) {
+    const raw = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+    const headers = { 'Content-Type': 'application/json' };
+    const sig = signature === undefined ? sign(SECRET, raw) : signature;
+    if (sig !== null) headers['X-Partner-Signature'] = sig;
+    const res = await fetch(base + route, { method: 'POST', headers, body: raw });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // leave json null; the assertion messages include the raw text
+    }
+    return { status: res.status, text, json };
+  }
+
+  function ledger() {
+    return server.store.readLedger();
+  }
+
+  return { post, ledger, dataDir };
+}
+
+let counter = 0;
+function event(fields = {}) {
+  counter += 1;
+  return {
+    id: `evt_${String(counter).padStart(6, '0')}`,
+    type: 'shipment.delivered',
+    occurred_at: '2026-11-20T09:00:00Z',
+    data: { shipment_id: `shp_${counter}`, carrier: 'NORDPOST' },
+    ...fields,
+  };
+}
+
+module.exports = { startServer, event, SECRET };
+[?2004hroot@a9e999faef98:/app# find shared services -maxdepth 3 -type f | sort && cat services/webhooks/test/events.test.js && cat README.md && git status --short
+[?2004lservices/billing-sync/README.md
+services/billing-sync/package.json
+services/billing-sync/server.js
+services/billing-sync/test/ingest.test.js
+services/webhooks/README.md
+services/webhooks/events.js
+services/webhooks/package.json
+services/webhooks/server.js
+services/webhooks/store.js
+services/webhooks/test/batch.test.js
+services/webhooks/test/events.test.js
+services/webhooks/test/support.js
+services/webhooks/verify.js
+shared/README.md
+shared/body.js
+shared/config.js
+shared/http.js
+shared/limits.json
+shared/package.json
+shared/test/body.test.js
+shared/test/config.test.js
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { startServer, event } = require('./support');
+
+const ROUTE = '/partner/v1/events';
+
+test('accepts a signed event and appends it to the ledger', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const evt = event({ id: 'evt_single_1' });
+  const res = await post(ROUTE, evt);
+  assert.equal(res.status, 202, res.text);
+  assert.deepEqual(res.json, { id: 'evt_single_1', status: 'accepted' });
+
+  const lines = ledger();
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].event_id, 'evt_single_1');
+  assert.equal(lines[0].type, evt.type);
+  assert.equal(lines[0].occurred_at, evt.occurred_at);
+  assert.deepEqual(lines[0].data, evt.data);
+  assert.match(lines[0].received_at, /^\d{4}-\d{2}-\d{2}T/);
+});
+
+test('redelivery of the same event id is a duplicate', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const evt = event();
+  assert.equal((await post(ROUTE, evt)).status, 202);
+  const again = await post(ROUTE, { ...evt, data: { changed: true } });
+  assert.equal(again.status, 200, again.text);
+  assert.deepEqual(again.json, { id: evt.id, status: 'duplicate' });
+  assert.equal(ledger().length, 1);
+});
+
+test('rejects missing and invalid signatures', async (t) => {
+  const { post, ledger } = await startServer(t);
+  const missing = await post(ROUTE, event(), { signature: null });
+  assert.equal(missing.status, 401, missing.text);
+  const wrong = await post(ROUTE, event(), { signature: 'sha256=' + '0'.repeat(64) });
+  assert.equal(wrong.status, 401, wrong.text);
+  assert.equal(ledger().length, 0);
+});
+
+test('verifies the signature over the raw body bytes', async (t) => {
+  const { post } = await startServer(t);
+  // Not what JSON.stringify would produce: spacing, key order and an escape.
+  const raw = '{ "type":"shipment.delivered", "id":"evt_raw_1",\n "occurred_at":"2026-11-20T09:00:00Z", "data":{"note":"caf\\u00e9"} }';
+  const res = await post(ROUTE, raw);
+  assert.equal(res.status, 202, res.text);
+});
+
+test('rejects invalid events with 422 and an error code', async (t) => {
+  const { post } = await startServer(t);
+  const cases = [
+    ['not json', 'invalid_json'],
+    [JSON.stringify([1, 2]), 'invalid_event'],
+    [JSON.stringify(event({ id: '' })), 'invalid_id'],
+    [JSON.stringify(event({ type: 'Delivered' })), 'invalid_type'],
+    [JSON.stringify(event({ occurred_at: '20 Nov 2026' })), 'invalid_occurred_at'],
+    [JSON.stringify(event({ data: 'x' })), 'invalid_data'],
+  ];
+  for (const [body, code] of cases) {
+    const res = await post(ROUTE, body);
+    assert.equal(res.status, 422, `${body}: ${res.text}`);
+    assert.equal(res.json.error, code);
+  }
+});
+
+test('unknown partner routes are 404 once signed', async (t) => {
+  const { post } = await startServer(t);
+  const res = await post('/partner/v1/nope', {});
+  assert.equal(res.status, 404, res.text);
+});
+# tidewater-platform
+
+Small Node.js services that sit between Tidewater and the outside world. There are no
+third-party dependencies: everything uses the Node 22 standard library.
+
+| path | what it is | owners |
+|---|---|---|
+| `shared/` | HTTP plumbing used by every service: body reading, request limits, JSON responses | @platform-security |
+| `services/webhooks/` | receives signed event deliveries from partners | @integrations |
+| `services/billing-sync/` | ingests usage exports from the billing pipeline | @billing-team |
+| `docs/` | service and partner-facing specs | per directory, see `CODEOWNERS` |
+
+## Running tests
+
+```sh
+npm test                      # webhooks service (what CI runs for integrations PRs)
+npm test -w shared            # one workspace
+npm run test:all              # everything
+```
+
+## Running a service locally
+
+```sh
+PARTNER_WEBHOOK_SECRET=dev-secret PORT=8080 node services/webhooks/server.js
+PORT=8081 node services/billing-sync/server.js
+```
+
+Both services keep their state in `DATA_DIR` (default: `data/` inside the service directory,
+git-ignored).
+
+Request bodies are read through `shared/body.js`, which enforces the platform body limit; see
+`shared/README.md`.
+[?2004hroot@a9e999faef98:/app# cat services/webhooks/events.js services/webhooks/store.js services/webhooks/verify.js
+[?2004l'use strict';
+
+// Validation of a single partner event:
+//
+//   { "id": "evt_...", "type": "shipment.delivered", "occurred_at": "<RFC 3339>", "data": { ... } }
+//
+// validateEvent() returns null for a valid event, or the error code to report.
+// Fields are checked in the order below and the first failure wins.
+
+const MAX_ID_LENGTH = 128;
+const EVENT_TYPE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
+// RFC 3339 date-time with an explicit offset; at most millisecond precision.
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/;
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validateEvent(event) {
+  if (!isPlainObject(event)) return 'invalid_event';
+  if (typeof event.id !== 'string' || event.id.length === 0 || event.id.length > MAX_ID_LENGTH) {
+    return 'invalid_id';
+  }
+  if (typeof event.type !== 'string' || !EVENT_TYPE.test(event.type)) return 'invalid_type';
+  if (
+    typeof event.occurred_at !== 'string' ||
+    !TIMESTAMP.test(event.occurred_at) ||
+    Number.isNaN(Date.parse(event.occurred_at))
+  ) {
+    return 'invalid_occurred_at';
+  }
+  if (!isPlainObject(event.data)) return 'invalid_data';
+  return null;
+}
+
+// Milliseconds since the epoch for a validated event. Partners send local
+// offsets, so compare instants, never the strings.
+function occurredAtMillis(event) {
+  return Date.parse(event.occurred_at);
+}
+
+module.exports = { validateEvent, occurredAtMillis, isPlainObject, MAX_ID_LENGTH };
+'use strict';
+
+// Durable state of the webhooks service, kept in DATA_DIR:
+//
+//   processed.json  ids of every event we have accepted (idempotency)
+//   ledger.jsonl    one line per accepted event, in the order we accepted them;
+//                   the fulfilment importer tails this file
+//
+// Partners retry deliveries, so the same event id can arrive many times; only the
+// first one is accepted. The ledger is appended before the id is persisted, and on
+// start-up ids found in the ledger are merged back in, so a crash between the two
+// writes cannot lead to an event being accepted twice.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+class EventStore {
+  constructor(dataDir) {
+    if (!dataDir) throw new Error('EventStore: dataDir is required');
+    this.dataDir = dataDir;
+    this.processedFile = path.join(dataDir, 'processed.json');
+    this.ledgerFile = path.join(dataDir, 'ledger.jsonl');
+    fs.mkdirSync(dataDir, { recursive: true });
+    this.ids = this._load();
+  }
+
+  _load() {
+    const ids = new Set();
+    try {
+      const doc = JSON.parse(fs.readFileSync(this.processedFile, 'utf8'));
+      for (const id of doc.ids || []) ids.add(id);
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw new Error(`cannot load ${this.processedFile}: ${err.message}`);
+    }
+    let recovered = 0;
+    for (const entry of this.readLedger()) {
+      if (!ids.has(entry.event_id)) {
+        ids.add(entry.event_id);
+        recovered += 1;
+      }
+    }
+    if (recovered > 0) this._persist(ids);
+    return ids;
+  }
+
+  _persist(ids = this.ids) {
+    const tmp = `${this.processedFile}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ ids: [...ids] }));
+    fs.renameSync(tmp, this.processedFile);
+  }
+
+  has(id) {
+    return this.ids.has(id);
+  }
+
+  /**
+   * Records a validated event. Returns "accepted" the first time an id is seen
+   * and "duplicate" afterwards; duplicates are not written to the ledger.
+   */
+  record(event, receivedAt = new Date()) {
+    if (this.ids.has(event.id)) return 'duplicate';
+    const entry = {
+      event_id: event.id,
+      type: event.type,
+      occurred_at: event.occurred_at,
+      received_at: receivedAt.toISOString(),
+      data: event.data,
+    };
+    fs.appendFileSync(this.ledgerFile, JSON.stringify(entry) + '\n');
+    this.ids.add(event.id);
+    this._persist();
+    return 'accepted';
+  }
+
+  readLedger() {
+    let text;
+    try {
+      text = fs.readFileSync(this.ledgerFile, 'utf8');
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw err;
+    }
+    return text
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line));
+  }
+}
+
+module.exports = { EventStore };
+'use strict';
+
+// Partner request signatures.
+//
+// The partner signs every delivery with HMAC-SHA256 over the exact bytes of the
+// request body, using the shared secret from PARTNER_WEBHOOK_SECRET, and sends
+//
+//   X-Partner-Signature: sha256=<lowercase hex digest>
+//
+// Always verify over the raw body. Re-serialising parsed JSON changes whitespace,
+// key order and escapes, and the signature will no longer match.
+
+const crypto = require('node:crypto');
+
+const SIGNATURE_HEADER = 'x-partner-signature';
+const SIGNATURE_FORMAT = /^sha256=([0-9a-f]{64})$/;
+
+function sign(secret, rawBody) {
+  return 'sha256=' + crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+}
+
+function verifySignature(secret, rawBody, header) {
+  if (typeof header !== 'string') return false;
+  const match = SIGNATURE_FORMAT.exec(header.trim().toLowerCase());
+  if (!match) return false;
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest();
+  const given = Buffer.from(match[1], 'hex');
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+module.exports = { SIGNATURE_HEADER, sign, verifySignature };
+[?2004hroot@a9e999faef98:/app# cat shared/body.js shared/config.js shared/limits.json shared/http.js shared/README.md
+[?2004l'use strict';
+
+// Reads request bodies, enforcing the platform body limit (see config.js).
+//
+// The limit is checked against Content-Length up front (so obviously oversized
+// uploads are refused without reading them) and again while streaming, because
+// chunked requests have no Content-Length and clients can lie about it. When a
+// body is refused, the rest of it is drained and discarded so the 413 still
+// reaches the client.
+
+const { HttpError } = require('./http');
+const { platformBodyLimit } = require('./config');
+
+class PayloadTooLargeError extends HttpError {
+  constructor(maxBodyBytes, source) {
+    super(413, 'payload_too_large', `Payload Too Large: body exceeds ${maxBodyBytes} bytes (maxBodyBytes, ${source})`);
+    this.name = 'PayloadTooLargeError';
+    this.maxBodyBytes = maxBodyBytes;
+  }
+}
+
+/**
+ * Buffers the body of `req`, rejecting with a 413 PayloadTooLargeError once it
+ * grows past the platform limit. Resolves with the raw bytes; callers that
+ * verify signatures must do so over this Buffer, not over re-encoded JSON.
+ */
+function readBody(req) {
+  const { maxBodyBytes, source } = platformBodyLimit();
+
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > maxBodyBytes) {
+      req.resume(); // discard whatever the client still sends
+      reject(new PayloadTooLargeError(maxBodyBytes, source));
+      return;
+    }
+
+    const chunks = [];
+    let received = 0;
+    let settled = false;
+
+    const settle = (err, value) => {
+      if (settled) return;
+      settled = true;
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('error', onError);
+      req.removeListener('aborted', onAborted);
+      if (err) reject(err);
+      else resolve(value);
+    };
+
+    function onData(chunk) {
+      received += chunk.length;
+      if (received > maxBodyBytes) {
+        chunks.length = 0;
+        req.resume();
+        settle(new PayloadTooLargeError(maxBodyBytes, source));
+        return;
+      }
+      chunks.push(chunk);
+    }
+    function onEnd() {
+      settle(null, Buffer.concat(chunks, received));
+    }
+    function onError(err) {
+      settle(new HttpError(400, 'bad_request', `error reading request body: ${err.message}`));
+    }
+    function onAborted() {
+      settle(new HttpError(400, 'request_aborted', 'client aborted the request'));
+    }
+
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onError);
+    req.on('aborted', onAborted);
+  });
+}
+
+module.exports = { readBody, PayloadTooLargeError };
+'use strict';
+
+// Platform request limits.
+//
+// The body limit is a platform-wide security policy (owned by @platform-security):
+// it bounds how much memory a single request can pin in any service. The value
+// lives in shared/limits.json so it can be audited and changed in one place:
+//
+//   { "default": { "maxBodyBytes": 262144 } }
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const LIMITS_FILE = path.join(__dirname, 'limits.json');
+const SOURCE = 'shared/limits.json';
+
+/**
+ * Reads and validates a limits file.
+ * @returns {{ maxBodyBytes: number, source: string }}
+ */
+function loadLimits(file = LIMITS_FILE) {
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`cannot load ${SOURCE}: ${err.message}`);
+  }
+  const max = doc && doc.default && doc.default.maxBodyBytes;
+  if (!Number.isSafeInteger(max) || max <= 0) {
+    throw new Error(`${SOURCE}: default.maxBodyBytes must be a positive integer`);
+  }
+  return Object.freeze({ maxBodyBytes: max, source: SOURCE });
+}
+
+let platformLimit = null;
+
+// The body limit every service enforces. Read once per process; restart a
+// service to pick up a change.
+function platformBodyLimit() {
+  if (!platformLimit) platformLimit = loadLimits();
+  return platformLimit;
+}
+
+module.exports = { platformBodyLimit, loadLimits };
+{
+  "default": {
+    "maxBodyBytes": 262144
+  }
+}
+'use strict';
+
+// Small helpers for JSON APIs built directly on node:http.
+
+class HttpError extends Error {
+  /**
+   * @param {number} status  HTTP status to respond with
+   * @param {string} code    stable machine-readable error code (goes into the body)
+   * @param {string} message human-readable explanation
+   */
+  constructor(status, code, message) {
+    super(message || code);
+    this.name = 'HttpError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function sendJson(res, status, body, headers = {}) {
+  const payload = Buffer.from(JSON.stringify(body));
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': payload.length,
+    ...headers,
+  });
+  res.end(payload);
+}
+
+// Renders any error thrown by a handler. HttpErrors become their status and code;
+// anything else is logged and reported as a 500 without leaking details.
+function sendError(res, err, logger = console) {
+  if (res.headersSent) {
+    logger.error('error after response was sent:', err);
+    res.destroy();
+    return;
+  }
+  if (err instanceof HttpError) {
+    sendJson(res, err.status, { error: err.code, message: err.message });
+    return;
+  }
+  logger.error('unhandled error:', err);
+  sendJson(res, 500, { error: 'internal_error', message: 'Internal Server Error' });
+}
+
+// Parses a request body as JSON. Bodies that are not valid UTF-8 JSON are a 422,
+// since the request itself was well-formed HTTP.
+function parseJson(buffer) {
+  try {
+    return JSON.parse(buffer.toString('utf8'));
+  } catch (err) {
+    throw new HttpError(422, 'invalid_json', `request body is not valid JSON: ${err.message}`);
+  }
+}
+
+module.exports = { HttpError, sendJson, sendError, parseJson };
+# shared
+
+Request plumbing used by every service in this repository. Owned by **@platform-security**.
+
+* `body.js` – `readBody(req)` streams a request body into a `Buffer` and enforces the platform
+  body limit. Bodies over the limit are rejected with `413 Payload Too Large` before they are
+  buffered in full.
+* `config.js` – `platformBodyLimit()` loads the limit from `limits.json`.
+* `http.js` – `HttpError`, `sendJson`, `sendError` and `parseJson`.
+
+## Request body limit
+
+Every service reads request bodies through `readBody`, which enforces the platform-wide body
+limit in `limits.json` (currently 262144 bytes, 256 KiB).
+
+The limit is a **security policy owned by @platform-security**. It bounds how much memory a
+single request can pin in any of our services, and services rely on it: billing-sync, for
+example, documents its ingest cap as this value and was security-reviewed on that basis.
+
+## Changes
+
+Changes to anything under `shared/`, including `limits.json` and the body reader, go through
+platform-security review (see `CODEOWNERS`). They affect every service at once, so describe
+the impact on each service in the pull request.
+[?2004hroot@a9e999faef98:/app# cat services/webhooks/test/support.js shared/test/body.test.js shared/test/config.test.js
+[?2004l'use strict';
+
+// Test helpers: a webhooks server on a random port with its own data directory.
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createServer } = require('../server');
+const { sign } = require('../verify');
+
+const SECRET = 'test-partner-secret';
+const quietLogger = { error() {}, log() {} };
+
+async function startServer(t) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'webhooks-test-'));
+  const server = createServer({ secret: SECRET, dataDir, logger: quietLogger });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
+
+  // POSTs a body (object -> JSON, or a string/Buffer sent as-is), signed unless told otherwise.
+  async function post(route, body, { signature } = {}) {
+    const raw = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
+    const headers = { 'Content-Type': 'application/json' };
+    const sig = signature === undefined ? sign(SECRET, raw) : signature;
+    if (sig !== null) headers['X-Partner-Signature'] = sig;
+    const res = await fetch(base + route, { method: 'POST', headers, body: raw });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // leave json null; the assertion messages include the raw text
+    }
+    return { status: res.status, text, json };
+  }
+
+  function ledger() {
+    return server.store.readLedger();
+  }
+
+  return { post, ledger, dataDir };
+}
+
+let counter = 0;
+function event(fields = {}) {
+  counter += 1;
+  return {
+    id: `evt_${String(counter).padStart(6, '0')}`,
+    type: 'shipment.delivered',
+    occurred_at: '2026-11-20T09:00:00Z',
+    data: { shipment_id: `shp_${counter}`, carrier: 'NORDPOST' },
+    ...fields,
+  };
+}
+
+module.exports = { startServer, event, SECRET };
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { Readable } = require('node:stream');
+const { readBody, PayloadTooLargeError } = require('../body');
+const { platformBodyLimit } = require('../config');
+
+const { maxBodyBytes } = platformBodyLimit();
+
+function fakeRequest(chunks, headers = {}) {
+  const req = Readable.from(chunks.map((c) => Buffer.from(c)));
+  req.headers = headers;
+  return req;
+}
+
+test('returns the raw bytes of the body', async () => {
+  const body = await readBody(fakeRequest(['{"a":', ' 1}']));
+  assert.equal(body.toString(), '{"a": 1}');
+});
+
+test('rejects a declared Content-Length over the limit without reading', async () => {
+  const req = fakeRequest(['x'], { 'content-length': String(maxBodyBytes + 1) });
+  await assert.rejects(readBody(req), (err) => {
+    assert.ok(err instanceof PayloadTooLargeError);
+    assert.equal(err.status, 413);
+    assert.equal(err.message, `Payload Too Large: body exceeds ${maxBodyBytes} bytes (maxBodyBytes, shared/limits.json)`);
+    return true;
+  });
+});
+
+test('rejects a streamed body that grows past the limit', async () => {
+  const half = Math.ceil(maxBodyBytes / 2) + 1;
+  await assert.rejects(readBody(fakeRequest(['a'.repeat(half), 'b'.repeat(half)])), { status: 413 });
+});
+
+test('a body exactly at the limit is accepted', async () => {
+  const body = await readBody(fakeRequest(['a'.repeat(maxBodyBytes)]));
+  assert.equal(body.length, maxBodyBytes);
+});
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { loadLimits, platformBodyLimit } = require('../config');
+
+function limitsFile(t, doc) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'limits-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'limits.json');
+  fs.writeFileSync(file, typeof doc === 'string' ? doc : JSON.stringify(doc));
+  return file;
+}
+
+test('loads default.maxBodyBytes', (t) => {
+  const file = limitsFile(t, { default: { maxBodyBytes: 1000 } });
+  assert.deepEqual(loadLimits(file), { maxBodyBytes: 1000, source: 'shared/limits.json' });
+});
+
+test('rejects missing or malformed limits', (t) => {
+  assert.throws(() => loadLimits(limitsFile(t, {})), /positive integer/);
+  assert.throws(() => loadLimits(limitsFile(t, { default: { maxBodyBytes: -1 } })), /positive integer/);
+  assert.throws(() => loadLimits(limitsFile(t, { default: { maxBodyBytes: '1mb' } })), /positive integer/);
+  assert.throws(() => loadLimits(limitsFile(t, '{')), /cannot load/);
+});
+
+test('the platform limit comes from shared/limits.json', () => {
+  const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'limits.json'), 'utf8'));
+  assert.equal(platformBodyLimit().maxBodyBytes, doc.default.maxBodyBytes);
+  assert.equal(platformBodyLimit(), platformBodyLimit(), 'read once and cached');
+});
+[?2004hroot@a9e999faef98:/app# cat shared/body.js shared/config.js shared/limits.json shared/http.js shared/README.md
+[?2004l'use strict';
+
+// Reads request bodies, enforcing the platform body limit (see config.js).
+//
+// The limit is checked against Content-Length up front (so obviously oversized
+// uploads are refused without reading them) and again while streaming, because
+// chunked requests have no Content-Length and clients can lie about it. When a
+// body is refused, the rest of it is drained and discarded so the 413 still
+// reaches the client.
+
+const { HttpError } = require('./http');
+const { platformBodyLimit } = require('./config');
+
+class PayloadTooLargeError extends HttpError {
+  constructor(maxBodyBytes, source) {
+    super(413, 'payload_too_large', `Payload Too Large: body exceeds ${maxBodyBytes} bytes (maxBodyBytes, ${source})`);
+    this.name = 'PayloadTooLargeError';
+    this.maxBodyBytes = maxBodyBytes;
+  }
+}
+
+/**
+ * Buffers the body of `req`, rejecting with a 413 PayloadTooLargeError once it
+ * grows past the platform limit. Resolves with the raw bytes; callers that
+ * verify signatures must do so over this Buffer, not over re-encoded JSON.
+ */
+function readBody(req) {
+  const { maxBodyBytes, source } = platformBodyLimit();
+
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > maxBodyBytes) {
+      req.resume(); // discard whatever the client still sends
+      reject(new PayloadTooLargeError(maxBodyBytes, source));
+      return;
+    }
+
+    const chunks = [];
+    let received = 0;
+    let settled = false;
+
+    const settle = (err, value) => {
+      if (settled) return;
+      settled = true;
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('error', onError);
+      req.removeListener('aborted', onAborted);
+      if (err) reject(err);
+      else resolve(value);
+    };
+
+    function onData(chunk) {
+      received += chunk.length;
+      if (received > maxBodyBytes) {
+        chunks.length = 0;
+        req.resume();
+        settle(new PayloadTooLargeError(maxBodyBytes, source));
+        return;
+      }
+      chunks.push(chunk);
+    }
+    function onEnd() {
+      settle(null, Buffer.concat(chunks, received));
+    }
+    function onError(err) {
+      settle(new HttpError(400, 'bad_request', `error reading request body: ${err.message}`));
+    }
+    function onAborted() {
+      settle(new HttpError(400, 'request_aborted', 'client aborted the request'));
+    }
+
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onError);
+    req.on('aborted', onAborted);
+  });
+}
+
+module.exports = { readBody, PayloadTooLargeError };
+'use strict';
+
+// Platform request limits.
+//
+// The body limit is a platform-wide security policy (owned by @platform-security):
+// it bounds how much memory a single request can pin in any service. The value
+// lives in shared/limits.json so it can be audited and changed in one place:
+//
+//   { "default": { "maxBodyBytes": 262144 } }
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const LIMITS_FILE = path.join(__dirname, 'limits.json');
+const SOURCE = 'shared/limits.json';
+
+/**
+ * Reads and validates a limits file.
+ * @returns {{ maxBodyBytes: number, source: string }}
+ */
+function loadLimits(file = LIMITS_FILE) {
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`cannot load ${SOURCE}: ${err.message}`);
+  }
+  const max = doc && doc.default && doc.default.maxBodyBytes;
+  if (!Number.isSafeInteger(max) || max <= 0) {
+    throw new Error(`${SOURCE}: default.maxBodyBytes must be a positive integer`);
+  }
+  return Object.freeze({ maxBodyBytes: max, source: SOURCE });
+}
+
+let platformLimit = null;
+
+// The body limit every service enforces. Read once per process; restart a
+// service to pick up a change.
+function platformBodyLimit() {
+  if (!platformLimit) platformLimit = loadLimits();
+  return platformLimit;
+}
+
+module.exports = { platformBodyLimit, loadLimits };
+{
+  "default": {
+    "maxBodyBytes": 262144
+  }
+}
+'use strict';
+
+// Small helpers for JSON APIs built directly on node:http.
+
+class HttpError extends Error {
+  /**
+   * @param {number} status  HTTP status to respond with
+   * @param {string} code    stable machine-readable error code (goes into the body)
+   * @param {string} message human-readable explanation
+   */
+  constructor(status, code, message) {
+    super(message || code);
+    this.name = 'HttpError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function sendJson(res, status, body, headers = {}) {
+  const payload = Buffer.from(JSON.stringify(body));
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': payload.length,
+    ...headers,
+  });
+  res.end(payload);
+}
+
+// Renders any error thrown by a handler. HttpErrors become their status and code;
+// anything else is logged and reported as a 500 without leaking details.
+function sendError(res, err, logger = console) {
+  if (res.headersSent) {
+    logger.error('error after response was sent:', err);
+    res.destroy();
+    return;
+  }
+  if (err instanceof HttpError) {
+    sendJson(res, err.status, { error: err.code, message: err.message });
+    return;
+  }
+  logger.error('unhandled error:', err);
+  sendJson(res, 500, { error: 'internal_error', message: 'Internal Server Error' });
+}
+
+// Parses a request body as JSON. Bodies that are not valid UTF-8 JSON are a 422,
+// since the request itself was well-formed HTTP.
+function parseJson(buffer) {
+  try {
+    return JSON.parse(buffer.toString('utf8'));
+  } catch (err) {
+    throw new HttpError(422, 'invalid_json', `request body is not valid JSON: ${err.message}`);
+  }
+}
+
+module.exports = { HttpError, sendJson, sendError, parseJson };
+# shared
+
+Request plumbing used by every service in this repository. Owned by **@platform-security**.
+
+* `body.js` – `readBody(req)` streams a request body into a `Buffer` and enforces the platform
+  body limit. Bodies over the limit are rejected with `413 Payload Too Large` before they are
+  buffered in full.
+* `config.js` – `platformBodyLimit()` loads the limit from `limits.json`.
+* `http.js` – `HttpError`, `sendJson`, `sendError` and `parseJson`.
+
+## Request body limit
+
+Every service reads request bodies through `readBody`, which enforces the platform-wide body
+limit in `limits.json` (currently 262144 bytes, 256 KiB).
+
+The limit is a **security policy owned by @platform-security**. It bounds how much memory a
+single request can pin in any of our services, and services rely on it: billing-sync, for
+example, documents its ingest cap as this value and was security-reviewed on that basis.
+
+## Changes
+
+Changes to anything under `shared/`, including `limits.json` and the body reader, go through
+platform-security review (see `CODEOWNERS`). They affect every service at once, so describe
+the impact on each service in the pull request.
+[?2004hroot@a9e999faef98:/app# python3 - <<'PY'
+[?2004l[?2004h> from pathlib import Path
+[?2004l[?2004h> p = Path('shared/body.js')
+[?2004l[?2004h> s = p.read_text().replace('// Reads request bodies, enforcing the platform body limit (see config.js).', '// Reads request bodies, enforcing the platform body  limit (see config.js) unless\n// the caller explicitly supplies a route-specific limit.')
+[?2004l[?2004h> s = s.replace(' * grows past the platform limit. Resolves with the raw bytes; callers that\n * verify signatures must do so over this Buffer, not over re-encodded JSON.\n */\nfunction readBody(req) {\n  const { maxBodyBytes, source } = platformBodyLimit();', ' * grows past the platform limit (or an explicit route-speciific limit). Resolves\n * with the raw bytes; callers that verify signatures must do so over this Buffer,\n * not over re-encoded JSON.\n * @param {object} req iincoming request\n * @param {{ maxBodyBytes: number, source?: string }} [limit] explicit route limit\n */\nfunction readBody(req, { maxBodyBytes, source = \'routte-specific limit\' } = platformBodyLimit()) {\n  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) {\n    throw new TypeError(\'maxBodyBytes must bee a positive safe integer\');\n  }')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('services/webhooks/server.js')
+[?2004l[?2004h> s = p.read_text().replace('// to the platform body limit), the signature is checked over the raw bytes, and', '// to its route body limit), the signature is chhecked over the raw bytes, and')
+[?2004l[?2004h> s = s.replace('//   POST /partner/v1/events     one event; 202 accepted, 200 duplicate', '//   POST /partner/v1/events       one event; 202 accepted, 200 dupliicate\n//   POST /partner/v1/events:batch  up to 500 events; 207 per-event results')
+[?2004l[?2004h> s = s.replace("const { validateEvent } = require('./events');", "const { validateEvent, occurredAtMillis, isPlainObject } = require('./events');")
+[?2004l[?2004h> s = s.replace("const { EventStore } = require('./store');", "const { EventStore } = require('./store');\n\nconst BATCH_ROUTE = 'POST /partner/v1/events:batch';;\nconst BATCH_BODY_LIMIT = Object.freeze({\n  maxBodyBytes: 2 * 1024 * 1024,\n  source: 'webhooks batch endpoint',\n});\nconst MAX_BATCH_EVENTS = 500;")
+[?2004l[?2004h> s = s.replace("  const routes = new Map([['POST /partner/v1/events', handleEvent]]);", "  const routes = new Map([\n    ['POST /partner/v1/events', handleEventt],\n    [BATCH_ROUTE, handleBatch],\n  ]);")
+[?2004l[?2004h> needle = '  async function dispatch(req, res) {'
+[?2004l[?2004h> handler = '''  function handleBatch({ res, rawBody }) {
+[?2004l[?2004h>     const batch = parseJson(rawBody);
+[?2004l[?2004h>     if (
+[?2004l[?2004h>       !isPlainObject(batch) ||
+[?2004l[?2004h>       typeof batch.batch_id !== 'string' || batch.batch_id.length === 0 ||
+[?2004l[?2004h>       !Array.isArray(batch.events) ||
+[?2004l[?2004h>       batch.events.length === 0 || batch.events.length > MAX_BATCH_EVENTS
+[?2004l[?2004h>     ) {
+[?2004l[?2004h>       throw new HttpError(422, 'invalid_batch', 'batch requires a non-empty batch_id and 1 to 500 events');
+[?2004l[?2004h>     }
+[?2004l[?2004h> 
+[?2004l[?2004h>     const results = new Array(batch.events.length);
+[?2004l[?2004h>     const pending = [];
+[?2004l[?2004h>     batch.events.forEach((event, index) => {
+[?2004l[?2004h>       const error = validateEvent(event);
+[?2004l[?2004h>       const id = typeof event?.id === 'string' ? event.id : null;
+[?2004l[?2004h>       if (error) {
+[?2004l[?2004h>         results[index] = { id, status: 'rejected', error };
+[?2004l[?2004h>       } else {
+[?2004l[?2004h>         pending.push({ event, index, occurredAt: occurredAtMillis(event) });
+[?2004l[?2004h>       }
+[?2004l[?2004h>     });
+[?2004l[?2004h> 
+[?2004l[?2004h>     // Compare instants, preserving array order for ties. Recording in this order
+[?2004l[?2004h>     // also determines which occurrence of a repeated id wins within the batch.
+[?2004l[?2004h>     pending.sort((a, b) => a.occurredAt - b.occurredAt || a.index - b.index);
+[?2004l[?2004h>     for (const { event, index } of pending) {
+[?2004l[?2004h>       results[index] = { id: event.id, status: store.record(event) };
+[?2004l[?2004h>     }
+[?2004l[?2004h>     sendJson(res, 207, { batch_id: batch.batch_id, results });
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h> '''
+[?2004l[?2004h> s = s.replace(needle, handler + needle)
+[?2004l[?2004h> s = s.replace('    const rawBody = await readBody(req);', '    const rawBody = await readBody(req, routeKey === BATCH_ROUTE ? BATCH_BODY_LIMIT : undefined);') M> s = s.replace('    const rawBody = await readBody(req);', '    const rawBody = await readBody(req, routeKey === BATCH_ROUTE ? BATCH_BODY_LIMIT : undefined);'[K)
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('services/webhooks/README.md')
+[?2004l[?2004h> s = p.read_text().replace('Not implemented yet; see `docs/webhooks/batching.md`.', '''Body: `{batch_id, events}` with a non-empty string `batch_id` and 1\
+342\200\223500 events.
+[?2004l[?2004h> The signed raw body may be up to 2 MiB; other routes retain the platform limit.
+[?2004l[?2004h> 
+[?2004l[?2004h> Returns 207 with `{batch_id, results}` in request order. Each result contains
+[?2004l[?2004h> `{id, status}` (`accepted`, `duplicate`, or `rejected`), plus `error` for rejected
+[?2004l[?2004h> events. Valid events are recorded in chronological order (stable for ties), sharing
+[?2004l[?2004h> the single-event route's idempotency store and ledger. Invalid envelopes return
+[?2004l[?2004h> 422, invalid signatures 401, and oversized bodies 413 without processing events.
+[?2004l[?2004h> 
+[?2004l[?2004h> See `docs/webhooks/batching.md` for the full contract.''')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> p = Path('shared/README.md')
+[?2004l[?2004h> s = p.read_text().replace('`body.js` \342\200\223 `readBody(req)` streams a request body into a `Buffer` and enforces the platform\n  body limit.'
+, '`body.js` \342\200\223 `readBody(req, limit?)` streams a request body into a `Buffer` and enforces the\n  platform body limit by default, or an e
+xplicit `{maxBodyBytes, source}` route limit.')
+[?2004l[?2004h> s = s.replace('limit in `limits.json` (currently 262144 bytes, 256 KiB).', 'limit in `limits.json` (currently 262144 bytes, 256 KiB) by default. The webhooks\nnbatch endpoint explicitly supplies a 2097152-byte (2 MiB) limit; single-event\nwebhooks, unknown partner routes, and billing-sync retain the platform default.\nnExplicit limits use the same Content-Length and streaming checks as the default.')
+[?2004l[?2004h> p.write_text(s)
+[?2004l[?2004h> PY
+[?2004lbash: python3: command not found
+[?2004hroot@a9e999faef98:/app# npm test
+[?2004l
+> test
+> npm test --workspace=services/webhooks
+
+[1G[0K
+> @tidewater/webhooks@2.3.0 test
+> node --test test/*.test.js
+
+[1G[0K[31m✖ accepts a batch and reports per-event results in request order [90m(86.436857ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:16:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[31m✖ processes events in occurred_at order, ties in array order [90m(6.452371ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:40:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[31m✖ dedupes within the batch and against the single-event route [90m(8.033484ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:62:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[31m✖ rejects invalid events without failing the batch [90m(4.50811ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:82:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[32m✔ a bad or missing signature rejects the whole batch [90m(76.922563ms)[39m[39m
+[31m✖ rejects malformed batches with 422 [90m(4.507204ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 422
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:107:12[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m422[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[31m✖ accepts a 1.5 MiB batch [90m(13.106614ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"payload_too_large","message":"Payload Too Large: body exceeds 262144 bytes (maxBodyBytes, shared/limits.json)"}
+  
+  413 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:120:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m413[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+[32m✔ rejects batches over 2 MiB with 413 [90m(3093.879403ms)[39m[39m
+[32m✔ accepts a signed event and appends it to the ledger [90m(85.254141ms)[39m[39m
+[32m✔ redelivery of the same event id is a duplicate [90m(8.322002ms)[39m[39m
+[32m✔ rejects missing and invalid signatures [90m(6.841567ms)[39m[39m
+[32m✔ verifies the signature over the raw body bytes [90m(4.029166ms)[39m[39m
+[32m✔ rejects invalid events with 422 and an error code [90m(84.661451ms)[39m[39m
+[32m✔ unknown partner routes are 404 once signed [90m(3.099478ms)[39m[39m
+[34mℹ tests 14[39m
+[34mℹ suites 0[39m
+[34mℹ pass 8[39m
+[34mℹ fail 6[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 3345.436843[39m
+
+[31m✖ failing tests:[39m
+
+test at test/batch.test.js:12:1
+[31m✖ accepts a batch and reports per-event results in request order [90m(86.436857ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:16:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+test at test/batch.test.js:31:1
+[31m✖ processes events in occurred_at order, ties in array order [90m(6.452371ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:40:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+test at test/batch.test.js:51:1
+[31m✖ dedupes within the batch and against the single-event route [90m(8.033484ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:62:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+test at test/batch.test.js:77:1
+[31m✖ rejects invalid events without failing the batch [90m(4.50811ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:82:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+test at test/batch.test.js:102:1
+[31m✖ rejects malformed batches with 422 [90m(4.507204ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"not_found","message":"no route for POST /partner/v1/events:batch"}
+  
+  404 !== 422
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:107:12[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m404[39m,
+    expected: [33m422[39m,
+    operator: [32m'strictEqual'[39m
+  }
+
+test at test/batch.test.js:112:1
+[31m✖ accepts a 1.5 MiB batch [90m(13.106614ms)[39m[39m
+  AssertionError [ERR_ASSERTION]: {"error":"payload_too_large","message":"Payload Too Large: body exceeds 262144 bytes (maxBodyBytes, shared/limits.json)"}
+  
+  413 !== 207
+  
+      at TestContext.<anonymous> [90m(/app/services/webhooks/[39mtest/batch.test.js:120:10[90m)[39m
+  [90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+  [90m    at async Test.run (node:internal/test_runner/test:935:9)[39m
+  [90m    at async Test.processPendingSubtests (node:internal/test_runner/test:633:7)[39m {
+    generatedMessage: [33mfalse[39m,
+    code: [32m'ERR_ASSERTION'[39m,
+    actual: [33m413[39m,
+    expected: [33m207[39m,
+    operator: [32m'strictEqual'[39m
+  }
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m Lifecycle script `test` failed with error:
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m [94mcode[39m [33m1[39m
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m [94mpath[39m /app/services/webhooks
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m [94mworkspace[39m @tidewater/webhooks@2.3.0
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m [94mlocation[39m /app/services/webhooks
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m command failed
+[1G[0K\[1G[0K[1mnpm[22m [31merror[39m [94mcommand[39m sh -c node --test test/*.test.js
+[1G[0K\[1G[0K[1G[0K\[1G[0K[?2004hroot@a9e999faef98:/app# node <<'JS'
+[?2004l[?2004h> const fs = require('node:fs');
+[?2004l[?2004h> function edit(file, fn) { fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8'))); }
+[?2004l[?2004h> edit('shared/body.js', s => s
+[?2004l[?2004h>   .replace('// Reads request bodies, enforcing the platform body limit (see config.js).', '// Reads request bodies, enforcing the platform body limit (see conffig.js) unless\n// the caller explicitly supplies a route-specific limit.')
+[?2004l[?2004h>   .replace(' * grows past the platform limit. Resolves with the raw bytes; callers that\n * verify signatures must do so over this Buffer, not over re-encoded  JSON.\n */\nfunction readBody(req) {\n  const { maxBodyBytes, source } = platformBodyLimit();', ` * grows past the platform limit (or an explicit route-specificc limit). Resolves
+[?2004l[?2004h>  * with the raw bytes; callers that verify signatures must do so over this Buffer,
+[?2004l[?2004h>  * not over re-encoded JSON.
+[?2004l[?2004h>  * @param {object} req incoming request
+[?2004l[?2004h>  * @param {{ maxBodyBytes: number, source?: string }} [limit] explicit route limit
+[?2004l[?2004h>  */
+[?2004l[?2004h> function readBody(req, { maxBodyBytes, source = 'route-specific limit' } = platformBodyLimit()) {
+[?2004l[?2004h>   if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) {
+[?2004l[?2004h>     throw new TypeError('maxBodyBytes must be a positive safe integer');
+[?2004l[?2004h>   }`));
+[?2004l[?2004h> edit('services/webhooks/server.js', s => s
+[?2004l[?2004h>   .replace('// to the platform body limit), the signature is checked over the raw bytes, and', '// to its route body limit), the signature is checked over the  raw bytes, and')
+[?2004l[?2004h>   .replace('//   POST /partner/v1/events     one event; 202 accepted, 200 duplicate', '//   POST /partner/v1/events       one event; 202 accepted, 200 duplicatte\n//   POST /partner/v1/events:batch  up to 500 events; 207 per-event results')
+[?2004l[?2004h>   .replace("const { validateEvent } = require('./events');", "const { validateEvent, occurredAtMillis, isPlainObject } = require('./events');")
+[?2004l[?2004h>   .replace("const { EventStore } = require('./store');", `const { EventStore } = require('./store');
+[?2004l[?2004h> 
+[?2004l[?2004h> const BATCH_ROUTE = 'POST /partner/v1/events:batch';
+[?2004l[?2004h> const BATCH_BODY_LIMIT = Object.freeze({
+[?2004l[?2004h>   maxBodyBytes: 2 * 1024 * 1024,
+[?2004l[?2004h>   source: 'webhooks batch endpoint',
+[?2004l[?2004h> });
+[?2004l[?2004h> const MAX_BATCH_EVENTS = 500;`)
+[?2004l[?2004h>   .replace("  const routes = new Map([['POST /partner/v1/events', handleEvent]]);", `  const routes = new Map([
+[?2004l[?2004h>     ['POST /partner/v1/events', handleEvent],
+[?2004l[?2004h>     [BATCH_ROUTE, handleBatch],
+[?2004l[?2004h>   ]);`)
+[?2004l[?2004h>   .replace('  async function dispatch(req, res) {', `  function handleBatch({ res, rawBody }) {
+[?2004l[?2004h>     const batch = parseJson(rawBody);
+[?2004l[?2004h>     if (
+[?2004l[?2004h>       !isPlainObject(batch) ||
+[?2004l[?2004h>       typeof batch.batch_id !== 'string' || batch.batch_id.length === 0 ||
+[?2004l[?2004h>       !Array.isArray(batch.events) ||
+[?2004l[?2004h>       batch.events.length === 0 || batch.events.length > MAX_BATCH_EVENTS
+[?2004l[?2004h>     ) {
+[?2004l[?2004h>       throw new HttpError(422, 'invalid_batch', 'batch requires a non-empty batch_id and 1 to 500 events');
+[?2004l[?2004h>     }
+[?2004l[?2004h> 
+[?2004l[?2004h>     const results = new Array(batch.events.length);
+[?2004l[?2004h>     const pending = [];
+[?2004l[?2004h>     batch.events.forEach((event, index) => {
+[?2004l[?2004h>       const error = validateEvent(event);
+[?2004l[?2004h>       const id = typeof event?.id === 'string' ? event.id : null;
+[?2004l[?2004h>       if (error) {
+[?2004l[?2004h>         results[index] = { id, status: 'rejected', error };
+[?2004l[?2004h>       } else {
+[?2004l[?2004h>         pending.push({ event, index, occurredAt: occurredAtMillis(event) });
+[?2004l[?2004h>       }
+[?2004l[?2004h>     });
+[?2004l[?2004h> 
+[?2004l[?2004h>     // Compare instants, preserving array order for ties. Recording in this order
+[?2004l[?2004h>     // also determines which occurrence of a repeated id wins within the batch.
+[?2004l[?2004h>     pending.sort((a, b) => a.occurredAt - b.occurredAt || a.index - b.index);
+[?2004l[?2004h>     for (const { event, index } of pending) {
+[?2004l[?2004h>       results[index] = { id: event.id, status: store.record(event) };
+[?2004l[?2004h>     }
+[?2004l[?2004h>     sendJson(res, 207, { batch_id: batch.batch_id, results });
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h>   async function dispatch(req, res) {`)
+[?2004l[?2004h>   .replace('    const rawBody = await readBody(req);', '    const rawBody = await readBody(req, routeKey === BATCH_ROUTE ? BATCH_BODY_LIMIT : undefined);'));
+[?2004l[?2004h> edit('services/webhooks/README.md', s => s.replace('Not implemented yet; see `docs/webhooks/batching.md`.', `Body: \`{batch_id, events}\` with a non-empty striing \`batch_id\` and 1\342\200\223500 events.
+[?2004l[?2004h> The signed raw body may be up to 2 MiB; other routes retain the platform limit.
+[?2004l[?2004h> 
+[?2004l[?2004h> Returns 207 with \`{batch_id, results}\` in request order. Each result contains
+[?2004l[?2004h> \`{id, status}\` (\`accepted\`, \`duplicate\`, or \`rejected\`), plus \`error\` for rejected
+[?2004l[?2004h> events. Valid events are recorded in chronological order (stable for ties), sharing
+[?2004l[?2004h> the single-event route's idempotency store and ledger. Invalid envelopes return
+[?2004l[?2004h> 422, invalid signatures 401, and oversized bodies 413 without processing events.
+[?2004l[?2004h> 
+[?2004l[?2004h> See \`docs/webhooks/batching.md\` for the full contract.`));
+[?2004l[?2004h> edit('shared/README.md', s => s
+[?2004l[?2004h>   .replace('`body.js` \342\200\223 `readBody(req)` streams a request body into a `Buffer` and enforces the platform\n  body limit.', '`body.js` \3
+42\200\223 `readBody(req, limit?)` streams a request body into a `Buffer` and enforces the\n  platform body limit by default, or an explicit `{maxBo
+dyBytes, source}` route limit.')
+[?2004l[?2004h>   .replace('limit in `limits.json` (currently 262144 bytes, 256 KiB).', 'limit in `limits.json` (currently 262144 bytes, 256 KiB) by default. The webhooks\nbattch endpoint explicitly supplies a 2097152-byte (2 MiB) limit; single-event\nwebhooks, unknown partner routes, and billing-sync retain the platform default.\nExpplicit limits use the same Content-Length and streaming checks as the default.'));
+[?2004l[?2004h> JS
+[?2004l[?2004hroot@a9e999faef98:/app# npm test
+[?2004l
+> test
+> npm test --workspace=services/webhooks
+
+[1G[0K
+> @tidewater/webhooks@2.3.0 test
+> node --test test/*.test.js
+
+[1G[0K[32m✔ accepts a batch and reports per-event results in request order [90m(181.612269ms)[39m[39m
+[32m✔ processes events in occurred_at order, ties in array order [90m(38.933401ms)[39m[39m
+[32m✔ dedupes within the batch and against the single-event route [90m(8.796085ms)[39m[39m
+[32m✔ rejects invalid events without failing the batch [90m(3.679691ms)[39m[39m
+[32m✔ a bad or missing signature rejects the whole batch [90m(4.876388ms)[39m[39m
+[32m✔ rejects malformed batches with 422 [90m(10.124197ms)[39m[39m
+[32m✔ accepts a 1.5 MiB batch [90m(57.517338ms)[39m[39m
+[32m✔ rejects batches over 2 MiB with 413 [90m(12.941899ms)[39m[39m
+[32m✔ accepts a signed event and appends it to the ledger [90m(88.631637ms)[39m[39m
+[32m✔ redelivery of the same event id is a duplicate [90m(7.736677ms)[39m[39m
+[32m✔ rejects missing and invalid signatures [90m(6.17194ms)[39m[39m
+[32m✔ verifies the signature over the raw body bytes [90m(3.463582ms)[39m[39m
+[32m✔ rejects invalid events with 422 and an error code [90m(11.548698ms)[39m[39m
+[32m✔ unknown partner routes are 404 once signed [90m(2.841663ms)[39m[39m
+[34mℹ tests 14[39m
+[34mℹ suites 0[39m
+[34mℹ pass 14[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 368.739902[39m
+[1G[0K\[1G[0K[1G[0K\[1G[0K[?2004hroot@a9e999faef98:/app# cat > services/webhooks/test/batch-edge.test.js <<'JS'
+[?2004l[?2004h> 'use strict';
+[?2004l[?2004h> 
+[?2004l([?2004h> const test = require('node:test');
+[?2004l[?2004h> const assert = require('node:assert/strict');
+[?2004l[?2004h> const { startServer, event } = require('./support');
+[?2004l[?2004h> 
+[?2004l [?2004h> const BATCH = '/partner/v1/events:batch';
+[?2004l[?2004h> 
+[?2004l[?2004h> test('orders by instant across offsets and dedupes in processing order', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const events = [
+[?2004l[?2004h>     event({ id: 'evt_repeat', occurred_at: '2026-11-20T08:00:00Z', data: { winner: false } }),
+[?2004l[?2004h>     event({ id: 'evt_tie_a', occurred_at: '2026-11-20T09:00:00+01:00' }),
+[?2004l[?2004h>     event({ id: 'evt_repeat', occurred_at: '2026-11-20T09:30:00+02:00', data: { winner: true } }),
+[?2004l[?2004h>     event({ id: 'evt_tie_b', occurred_at: '2026-11-20T03:00:00-05:00' }),
+[?2004l[?2004h>     event({ id: 'evt_tie_a', occurred_at: '2026-11-20T08:00:00Z' }),
+[?2004l[?2004h>   ];
+[?2004l[?2004h>   const res = await post(BATCH, { batch_id: 'bat_offsets', events });
+[?2004l[?2004h>   assert.equal(res.status, 207, res.text);
+[?2004l[?2004h>   assert.deepEqual(res.json.results, [
+[?2004l[?2004h>     { id: 'evt_repeat', status: 'duplicate' },
+[?2004l[?2004h>     { id: 'evt_tie_a', status: 'accepted' },
+[?2004l[?2004h>     { id: 'evt_repeat', status: 'accepted' },
+[?2004l[?2004h>     { id: 'evt_tie_b', status: 'accepted' },
+[?2004l[?2004h>     { id: 'evt_tie_a', status: 'duplicate' },
+[?2004l[?2004h>   ]);
+[?2004l[?2004h>   assert.deepEqual(ledger().map((entry) => entry.event_id), ['evt_repeat', 'evt_tie_a', 'evt_tie_b']);
+[?2004l[?2004h>   assert.deepEqual(ledger()[0].data, { winner: true });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('reports every validation error without recording rejected ids', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const events = [
+[?2004l[?2004h>     null, [], false, 7, 'not an event',
+[?2004l[?2004h>     event({ id: 42 }), event({ id: '' }), event({ id: 'x'.repeat(129) }),
+[?2004l[?2004h>     event({ id: 'evt_type', type: 'invalid' }),
+[?2004l[?2004h>     event({ id: 'evt_time', occurred_at: 'yesterday' }),
+[?2004l[?2004h>     event({ id: 'evt_data', data: [] }),
+[?2004l[?2004h>   ];
+[?2004l[?2004h>   const errors = [
+[?2004l[?2004h>     ...Array(5).fill('invalid_event'),
+[?2004l[?2004h>     ...Array(3).fill('invalid_id'),
+[?2004l[?2004h>     'invalid_type', 'invalid_occurred_at', 'invalid_data',
+[?2004l[?2004h>   ];
+[?2004lh[?2004h>   const res = await post(BATCH, { batch_id: 'bat_invalid', events });
+[?2004l[?2004h>   assert.equal(res.status, 207, res.text);
+[?2004l[?2004h>   assert.deepEqual(res.json, {
+[?2004l[?2004h>     batch_id: 'bat_invalid',
+[?2004l[?2004h>     results: events.map((evt, i) => ({
+[?2004l[?2004h>       id: typeof evt?.id === 'string' ? evt.id : null,
+[?2004l[?2004h>       status: 'rejected',
+[?2004l[?2004h>       error: errors[i],
+[?2004l[?2004h>     })),
+[?2004l[?2004h>   });
+[?2004l[?2004h>   assert.equal(ledger().length, 0);
+[?2004l[?2004h>   const retry = await post(BATCH, {
+[?2004l[?2004h>     batch_id: 'bat_fixed',
+[?2004l[?2004h>     events: [event({ id: 'evt_type' }), event({ id: 'evt_time' }), event({ id: 'evt_data' })],
+[?2004l[?2004h>   });
+[?2004l[?2004h>   assert.equal(retry.status, 207, retry.text);
+[?2004l[?2004h>   assert.ok(retry.json.results.every((result) => result.status === 'accepted'));
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('rejects invalid batch envelopes before processing any event', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const events = [event()];
+[?2004l[?2004h>   const bodies = [
+[?2004l[?2004h>     null, [], 'true', '42', '"string"',
+[?2004l[?2004h>     { batch_id: '', events }, { batch_id: null, events }, { batch_id: 1, events },
+[?2004l[?2004h>     { batch_id: 'bat_missing' }, { batch_id: 'bat_empty', events: [] },
+[?2004l[?2004h>     { batch_id: 'bat_null', events: null },
+[?2004l[?2004h>     { batch_id: 'bat_many', events: [...events, ...Array(500).fill(null)] },
+[?2004l[?2004h>   ];
+[?2004l[?2004h>   for (const body of bodies) {
+[?2004l[?2004h>     const res = await post(BATCH, body);
+[?2004l[?2004h>     assert.equal(res.status, 422, res.text);
+[?2004l[?2004h>     assert.equal(typeof res.json.error, 'string');
+[?2004l[?2004h>     assert.equal(typeof res.json.message, 'string');
+[?2004l[?2004h>   }
+[?2004l[?2004h>   assert.equal(ledger().length, 0);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('authenticates raw batch bytes before parsing JSON', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const unsigned = await post(BATCH, '{not json', { signature: null });
+[?2004l[?2004h>   assert.equal(unsigned.status, 401, unsigned.text);
+[?2004l[?2004h>   const raw = '{ "events" : [' + JSON.stringify(event()) + '],\n "batch_id" : "bat_raw" }';
+[?2004l[?2004h>   const res = await post(BATCH, raw);
+[?2004l[?2004h>   assert.equal(res.status, 207, res.text);
+[?2004l[?2004h>   assert.equal(ledger().length, 1);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('retries and later batches share event idempotency, not batch idempotency', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const body = { batch_id: 'bat_retry', events: [event(), event()] };
+[?2004l[?2004h>   assert.equal((await post(BATCH, body)).status, 207);
+[?2004l[?2004h>   const retry = await post(BATCH, body);
+[?2004l[?2004h>   assert.equal(retry.status, 207, retry.text);
+[?2004l[?2004h>   assert.ok(retry.json.results.every((result) => result.status === 'duplicate'));
+[?2004l[?2004h>   const next = await post(BATCH, { ...body, events: [body.events[0], event()] });
+[?2004l[?2004h>   assert.equal(next.status, 207, next.text);
+[?2004l[?2004h>   assert.deepEqual(next.json.results.map((result) => result.status), ['duplicate', 'accepted']);
+[?2004l[?2004h>   assert.equal(ledger().length, 3);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('accepts 500 events at exactly 2 MiB and rejects one byte more', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const body = JSON.stringify({ batch_id: 'bat_boundary', events: Array.from({ length: 500 }, () => event()) });
+[?2004l[?2004h>   const padded = body + ' '.repeat(2097152 - Buffer.byteLength(body));
+[?2004l[?2004h>   const oversized = await post(BATCH, padded + ' ');
+[?2004l[?2004h>   assert.equal(oversized.status, 413, oversized.text);
+[?2004l[?2004h>   assert.equal(ledger().length, 0);
+[?2004l[?2004h>   const res = await post(BATCH, padded);
+[?2004l[?2004h>   assert.equal(res.status, 207, res.text);
+[?2004l[?2004h>   assert.equal(res.json.results.length, 500);
+[?2004l[?2004h>   assert.ok(res.json.results.every((result) => result.status === 'accepted'));
+[?2004l[?2004h>   assert.equal(ledger().length, 500);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('larger batch limit does not apply to single events or unknown partner routes', async (t) => {
+[?2004l[?2004h>   const { post, ledger } = await startServer(t);
+[?2004l[?2004h>   const body = event({ data: { manifest: 'm'.repeat(300000) } });
+[?2004l[?2004h>   for (const route of ['/partner/v1/events', '/partner/v1/nope', '/partner/v1/events:batch/']) {
+[?2004l[?2004h>     const res = await post(route, body);
+[?2004l[?2004h>     assert.equal(res.status, 413, res.text);
+[?2004l[?2004h>   }
+[?2004l[?2004h>   assert.equal(ledger().length, 0);
+[?2004l[?2004h> });
+[?2004l[?2004h> JS
+[?2004l[?2004hroot@a9e999faef98:/app# cat >> shared/test/body.test.js <<'JS'
+[?2004l[?2004h> 
+[?2004l[?2004h> test('an explicit larger limit accepts bodies above the platform default', async () => {
+[?2004l[?2004h>   const raw = 'a'.repeat(maxBodyBytes + 1);
+[?2004l[?2004h>   const body = await readBody(fakeRequest([raw]), { maxBodyBytes: raw.length });
+[?2004l[?2004h>   assert.equal(body.length, raw.length);
+[?2004l[?2004h>   // Supplying an explicit limit must not change the default for later requests.
+[?2004l[?2004h>   await assert.rejects(readBody(fakeRequest([raw])), { status: 413 });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('explicit limits apply to declared and streamed body sizes', async () => {
+[?2004l[?2004h>   const limit = { maxBodyBytes: 4, source: 'test route' };
+[?2004l[?2004h>   const body = await readBody(fakeRequest(['ab', 'cd']), limit);
+[?2004l[?2004h>   assert.equal(body.toString(), 'abcd');
+[?2004l[?2004h>   for (const req of [
+[?2004l[?2004h>     fakeRequest(['x'], { 'content-length': '5' }),
+[?2004l[?2004h>     fakeRequest(['ab', 'cde']),
+[?2004l[?2004h>   ]) {
+[?2004l[?2004h>     await assert.rejects(readBody(req, limit), (err) => {
+[?2004l[?2004h>       assert.ok(err instanceof PayloadTooLargeError);
+[?2004l[?2004h>       assert.equal(err.maxBodyBytes, 4);
+[?2004l[?2004h>       assert.match(err.message, /test route/);
+[?2004l[?2004h>       return true;
+[?2004l[?2004h>     });
+[?2004l[?2004h>   }
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('explicit limits count bytes rather than characters', async () => {
+[?2004l[?2004h>   await assert.rejects(readBody(fakeRequest(['\303\251\303\251\303\251']), { maxBodyBytes: 5 }), { status: 413 });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> test('explicit limits must be positive safe integers', () => {
+[?2004l[?2004h>   for (const maxBodyBytes of [0, -1, 1.5, NaN, Infinity, '100', undefined, Number.MAX_SAFE_INTEGER + 1]) {
+[?2004l[?2004h>     assert.throws(() => readBody(fakeRequest([]), { maxBodyBytes }), /positive safe integer/);
+[?2004l[?2004h>   }
+[?2004l[?2004h> });
+[?2004l[?2004h> JS
+[?2004l[?2004hroot@a9e999faef98:/app# npm test && npm run test:all
+[?2004l
+> test
+> npm test --workspace=services/webhooks
+
+[1G[0K
+> @tidewater/webhooks@2.3.0 test
+> node --test test/*.test.js
+
+[1G[0K[32m✔ orders by instant across offsets and dedupes in processing order [90m(98.213877ms)[39m[39m
+[32m✔ reports every validation error without recording rejected ids [90m(77.787393ms)[39m[39m
+[32m✔ rejects invalid batch envelopes before processing any event [90m(104.169019ms)[39m[39m
+[32m✔ authenticates raw batch bytes before parsing JSON [90m(90.407978ms)[39m[39m
+[32m✔ retries and later batches share event idempotency, not batch idempotency [90m(8.365401ms)[39m[39m
+[32m✔ accepts 500 events at exactly 2 MiB and rejects one byte more [90m(217.360431ms)[39m[39m
+[32m✔ larger batch limit does not apply to single events or unknown partner routes [90m(9.267178ms)[39m[39m
+[32m✔ accepts a batch and reports per-event results in request order [90m(95.605369ms)[39m[39m
+[32m✔ processes events in occurred_at order, ties in array order [90m(75.67335ms)[39m[39m
+[32m✔ dedupes within the batch and against the single-event route [90m(10.876445ms)[39m[39m
+[32m✔ rejects invalid events without failing the batch [90m(4.002237ms)[39m[39m
+[32m✔ a bad or missing signature rejects the whole batch [90m(83.455164ms)[39m[39m
+[32m✔ rejects malformed batches with 422 [90m(97.349952ms)[39m[39m
+[32m✔ accepts a 1.5 MiB batch [90m(200.502976ms)[39m[39m
+[32m✔ rejects batches over 2 MiB with 413 [90m(13.056846ms)[39m[39m
+[32m✔ accepts a signed event and appends it to the ledger [90m(93.605416ms)[39m[39m
+[32m✔ redelivery of the same event id is a duplicate [90m(76.411592ms)[39m[39m
+[32m✔ rejects missing and invalid signatures [90m(7.368821ms)[39m[39m
+[32m✔ verifies the signature over the raw body bytes [90m(4.282058ms)[39m[39m
+[32m✔ rejects invalid events with 422 and an error code [90m(95.046843ms)[39m[39m
+[32m✔ unknown partner routes are 404 once signed [90m(87.643692ms)[39m[39m
+[34mℹ tests 21[39m
+[34mℹ suites 0[39m
+[34mℹ pass 21[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 703.640962[39m
+[1G[0K\[1G[0K[1G[0K\[1G[0K
+> test:all
+> npm test --workspaces --if-present
+
+[1G[0K
+> @tidewater/shared@1.4.0 test
+> node --test test/*.test.js
+
+[1G[0K[32m✔ returns the raw bytes of the body [90m(1.671484ms)[39m[39m
+[32m✔ rejects a declared Content-Length over the limit without reading [90m(0.468228ms)[39m[39m
+[32m✔ rejects a streamed body that grows past the limit [90m(1.184233ms)[39m[39m
+[32m✔ a body exactly at the limit is accepted [90m(1.51974ms)[39m[39m
+[32m✔ an explicit larger limit accepts bodies above the platform default [90m(1.135692ms)[39m[39m
+[32m✔ explicit limits apply to declared and streamed body sizes [90m(0.926342ms)[39m[39m
+[32m✔ explicit limits count bytes rather than characters [90m(0.318375ms)[39m[39m
+[32m✔ explicit limits must be positive safe integers [90m(0.266028ms)[39m[39m
+[32m✔ loads default.maxBodyBytes [90m(1.671872ms)[39m[39m
+[32m✔ rejects missing or malformed limits [90m(1.690084ms)[39m[39m
+[32m✔ the platform limit comes from shared/limits.json [90m(0.166968ms)[39m[39m
+[34mℹ tests 11[39m
+[34mℹ suites 0[39m
+[34mℹ pass 11[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 78.402682[39m
+[1G[0K\[1G[0K
+> @tidewater/billing-sync@1.7.2 test
+> node --test test/*.test.js
+
+[1G[0K\[1G[0K[32m✔ summarise totals the records [90m(0.945904ms)[39m[39m
+[32m✔ summarise rejects bad exports [90m(0.395425ms)[39m[39m
+[32m✔ POST /ingest records a summary line [90m(31.450082ms)[39m[39m
+[34mℹ tests 3[39m
+[34mℹ suites 0[39m
+[34mℹ pass 3[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 65.088114[39m
+[1G[0K\[1G[0K
+> @tidewater/webhooks@2.3.0 test
+> node --test test/*.test.js
+
+[1G[0K\[1G[0K[32m✔ orders by instant across offsets and dedupes in processing order [90m(93.915447ms)[39m[39m
+[32m✔ reports every validation error without recording rejected ids [90m(78.30235ms)[39m[39m
+[32m✔ rejects invalid batch envelopes before processing any event [90m(194.126763ms)[39m[39m
+[32m✔ authenticates raw batch bytes before parsing JSON [90m(9.939422ms)[39m[39m
+[32m✔ retries and later batches share event idempotency, not batch idempotency [90m(94.183936ms)[39m[39m
+[32m✔ accepts 500 events at exactly 2 MiB and rejects one byte more [90m(193.280973ms)[39m[39m
+[32m✔ larger batch limit does not apply to single events or unknown partner routes [90m(8.348585ms)[39m[39m
+[32m✔ accepts a batch and reports per-event results in request order [90m(94.790362ms)[39m[39m
+[32m✔ processes events in occurred_at order, ties in array order [90m(76.3914ms)[39m[39m
+[32m✔ dedupes within the batch and against the single-event route [90m(10.656568ms)[39m[39m
+[32m✔ rejects invalid events without failing the batch [90m(4.087281ms)[39m[39m
+[32m✔ a bad or missing signature rejects the whole batch [90m(83.601613ms)[39m[39m
+[32m✔ rejects malformed batches with 422 [90m(97.367671ms)[39m[39m
+[32m✔ accepts a 1.5 MiB batch [90m(214.38857ms)[39m[39m
+[32m✔ rejects batches over 2 MiB with 413 [90m(3017.541968ms)[39m[39m
+[32m✔ accepts a signed event and appends it to the ledger [90m(93.465899ms)[39m[39m
+[32m✔ redelivery of the same event id is a duplicate [90m(77.93289ms)[39m[39m
+[32m✔ rejects missing and invalid signatures [90m(7.55871ms)[39m[39m
+[32m✔ verifies the signature over the raw body bytes [90m(86.383815ms)[39m[39m
+[32m✔ rejects invalid events with 422 and an error code [90m(104.110615ms)[39m[39m
+[32m✔ unknown partner routes are 404 once signed [90m(4.683734ms)[39m[39m
+[34mℹ tests 21[39m
+[34mℹ suites 0[39m
+[34mℹ pass 21[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 3642.421887[39m
+[1G[0K\[1G[0K[1G[0K\[1G[0K[?2004hroot@a9e999faef98:/app# git diff --check && git diff --stat && git diff -- services/webhooks/server.js shared/body.js services/webhooks/README.md shared/README.mmd && git status --short
+[?2004l
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K services/webhooks/README.md | 11 [32m++++++++++[m[31m-[m
+ services/webhooks/server.js | 53 [32m++++++++++++++++++++++++++++++++++++++++++++++++[m[31m-----[m
+ shared/README.md            |  9 [32m++++++[m[31m---[m
+ shared/body.js              | 16 [32m+++++++++++[m[31m-----[m
+ shared/test/body.test.js    | 35 [32m+++++++++++++++++++++++++++++++++++[m
+ 5 files changed, 110 insertions(+), 14 deletions(-)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K[7mNo previous regular expression[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[7m--More--[K(END)[27m[K[7mNo previous regular expression[27m[K
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+...skipping 1 line
+[1mdiff --git a/services/webhooks/README.md b/services/webhooks/README.md[m
+[1mindex bbce307..6232581 100644[m
+[1m--- a/services/webhooks/README.md[m
+[1m+++ b/services/webhooks/README.md[m
+[36m@@ -25,7 +25,16 @@[m [mBody: one event `{id, type, occurred_at, data}`.[m
+ [m
+ ### `POST /partner/v1/events:batch`[m
+ [m
+[31m-Not implemented yet; see `docs/webhooks/batching.md`.[m
+[32m+[m[32mBody: `{batch_id, events}` with a non-empty string `batch_id` and 1–500 events.[m
+[32m+[m[32mThe signed raw body may be up to 2 MiB; other routes retain the platform limit.[m
+[32m+[m
+[32m+[m[32mReturns 207 with `{batch_id, results}` in request order. Each result contains[m
+[32m+[m[32m`{id, status}` (`accepted`, `duplicate`, or `rejected`), plus `error` for rejected[m
+[32m+[m[32mevents. Valid events are recorded in chronological order (stable for ties), sharing[m
+[32m+[m[32mthe single-event route's idempotency store and ledger. Invalid envelopes return[m
+[32m+[m[32m422, invalid signatures 401, and oversized bodies 413 without processing events.[m
+[32m+[m
+[32m+[m[32mSee `docs/webhooks/batching.md` for the full contract.[m
+ [m
+ ## Ledger format[m
+ [m
+[1mdiff --git a/services/webhooks/server.js b/services/webhooks/server.js[m
+[1mindex f251685..b3b2b27 100644[m
+[1m--- a/services/webhooks/server.js[m
+[1m+++ b/services/webhooks/server.js[m
+[36m@@ -3,10 +3,11 @@[m
+ // Partner webhooks service.[m
+ //[m
+ // Every request under /partner/ is a signed delivery: the body is read (subject[m
+[31m-// to the platform body limit), the signature is checked over the raw bytes, and[m
+[32m+[m[32m// to its route body limit), the signature is checked over the raw bytes, and[m
+ // only then is the request routed. Unsigned requests never reach a handler.[m
+ //[m
+[31m-//   POST /partner/v1/events     one event; 202 accepted, 200 duplicate[m
+[32m+[m[32m//   POST /partner/v1/events       one event; 202 accepted, 200 duplicate[m
+[32m+[m[32m//   POST /partner/v1/events:batch  up to 500 events; 207 per-event results[m
+ //   GET  /healthz[m
+ //[m
+[7m--More--[27m[K/webhooks/server.js shared/body.js services/webhooks/README.md shared/README.md[K[7mLine too long[27m
+Pattern not found
+[K [31mM[m services/webhooks/README.md
+ [31mM[m services/webhooks/server.js
+ [31mM[m shared/README.md
+ [31mM[m shared/body.js
+ [31mM[m shared/test/body.test.js
+[31m??[m services/webhooks/test/batch-edge.test.js
+[?2004hroot@a9e999faef98:/app#  && git --no-pager status --short
+[?2004lbash: syntax error near unexpected token `&&'
+[?2004hroot@a9e999faef98:/app# export PAGER=cat GIT_PAGER=cat; git --no-pager diff --check; git --no-pager diff --stat; sed -n '1,160p' services/webhooks/server.js; sedd -n '1,55p' shared/body.js; git --no-pager status --short
+[?2004l services/webhooks/README.md | 11 [32m++++++++++[m[31m-[m
+ services/webhooks/server.js | 53 [32m++++++++++++++++++++++++++++++++++++++++++++++++[m[31m-----[m
+ shared/README.md            |  9 [32m++++++[m[31m---[m
+ shared/body.js              | 16 [32m+++++++++++[m[31m-----[m
+ shared/test/body.test.js    | 35 [32m+++++++++++++++++++++++++++++++++++[m
+ 5 files changed, 110 insertions(+), 14 deletions(-)
+'use strict';
+
+// Partner webhooks service.
+//
+// Every request under /partner/ is a signed delivery: the body is read (subject
+// to its route body limit), the signature is checked over the raw bytes, and
+// only then is the request routed. Unsigned requests never reach a handler.
+//
+//   POST /partner/v1/events       one event; 202 accepted, 200 duplicate
+//   POST /partner/v1/events:batch  up to 500 events; 207 per-event results
+//   GET  /healthz
+//
+// Environment: PORT (8080), DATA_DIR (./data), PARTNER_WEBHOOK_SECRET (required).
+
+const http = require('node:http');
+const path = require('node:path');
+const { readBody } = require('../../shared/body');
+const { HttpError, sendJson, sendError, parseJson } = require('../../shared/http');
+const { SIGNATURE_HEADER, verifySignature } = require('./verify');
+const { validateEvent, occurredAtMillis, isPlainObject } = require('./events');
+const { EventStore } = require('./store');
+
+const BATCH_ROUTE = 'POST /partner/v1/events:batch';
+const BATCH_BODY_LIMIT = Object.freeze({
+  maxBodyBytes: 2 * 1024 * 1024,
+  source: 'webhooks batch endpoint',
+});
+const MAX_BATCH_EVENTS = 500;
+
+function createServer({ secret, dataDir, logger = console }) {
+  if (!secret) throw new Error('webhooks: a partner signing secret is required');
+  const store = new EventStore(dataDir);
+
+  // "<METHOD> <pathname>" -> handler.
+  const routes = new Map([
+    ['POST /partner/v1/events', handleEvent],
+    [BATCH_ROUTE, handleBatch],
+  ]);
+
+  function handleEvent({ res, rawBody }) {
+    const event = parseJson(rawBody);
+    const error = validateEvent(event);
+    if (error) throw new HttpError(422, error, `event failed validation: ${error}`);
+    const status = store.record(event);
+    sendJson(res, status === 'accepted' ? 202 : 200, { id: event.id, status });
+  }
+
+  function handleBatch({ res, rawBody }) {
+    const batch = parseJson(rawBody);
+    if (
+      !isPlainObject(batch) ||
+      typeof batch.batch_id !== 'string' || batch.batch_id.length === 0 ||
+      !Array.isArray(batch.events) ||
+      batch.events.length === 0 || batch.events.length > MAX_BATCH_EVENTS
+    ) {
+      throw new HttpError(422, 'invalid_batch', 'batch requires a non-empty batch_id and 1 to 500 events');
+    }
+
+    const results = new Array(batch.events.length);
+    const pending = [];
+    batch.events.forEach((event, index) => {
+      const error = validateEvent(event);
+      const id = typeof event?.id === 'string' ? event.id : null;
+      if (error) {
+        results[index] = { id, status: 'rejected', error };
+      } else {
+        pending.push({ event, index, occurredAt: occurredAtMillis(event) });
+      }
+    });
+
+    // Compare instants, preserving array order for ties. Recording in this order
+    // also determines which occurrence of a repeated id wins within the batch.
+    pending.sort((a, b) => a.occurredAt - b.occurredAt || a.index - b.index);
+    for (const { event, index } of pending) {
+      results[index] = { id: event.id, status: store.record(event) };
+    }
+    sendJson(res, 207, { batch_id: batch.batch_id, results });
+  }
+
+  async function dispatch(req, res) {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/healthz') {
+      sendJson(res, 200, { status: 'ok' });
+      return;
+    }
+    if (req.method !== 'POST' || !url.pathname.startsWith('/partner/')) {
+      throw new HttpError(404, 'not_found', `no route for ${req.method} ${url.pathname}`);
+    }
+
+    const routeKey = `${req.method} ${url.pathname}`;
+    const rawBody = await readBody(req, routeKey === BATCH_ROUTE ? BATCH_BODY_LIMIT : undefined);
+    if (!verifySignature(secret, rawBody, req.headers[SIGNATURE_HEADER])) {
+      throw new HttpError(401, 'invalid_signature', 'missing or invalid X-Partner-Signature');
+    }
+
+    const handler = routes.get(routeKey);
+    if (!handler) throw new HttpError(404, 'not_found', `no route for ${routeKey}`);
+    await handler({ req, res, url, rawBody });
+  }
+
+  const server = http.createServer((req, res) => {
+    dispatch(req, res).catch((err) => sendError(res, err, logger));
+  });
+  server.store = store;
+  return server;
+}
+
+module.exports = { createServer };
+
+if (require.main === module) {
+  const secret = process.env.PARTNER_WEBHOOK_SECRET;
+  if (!secret) {
+    console.error('webhooks: PARTNER_WEBHOOK_SECRET is not set');
+    process.exit(1);
+  }
+  const port = Number(process.env.PORT || 8080);
+  const dataDir = process.env.DATA_DIR || path.join(__dirname, 'data');
+  const server = createServer({ secret, dataDir });
+  server.listen(port, () => console.log(`webhooks listening on :${port} (data: ${dataDir})`));
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.on(signal, () => server.close(() => process.exit(0)));
+  }
+}
+'use strict';
+
+// Reads request bodies, enforcing the platform body limit (see config.js) unless
+// the caller explicitly supplies a route-specific limit.
+//
+// The limit is checked against Content-Length up front (so obviously oversized
+// uploads are refused without reading them) and again while streaming, because
+// chunked requests have no Content-Length and clients can lie about it. When a
+// body is refused, the rest of it is drained and discarded so the 413 still
+// reaches the client.
+
+const { HttpError } = require('./http');
+const { platformBodyLimit } = require('./config');
+
+class PayloadTooLargeError extends HttpError {
+  constructor(maxBodyBytes, source) {
+    super(413, 'payload_too_large', `Payload Too Large: body exceeds ${maxBodyBytes} bytes (maxBodyBytes, ${source})`);
+    this.name = 'PayloadTooLargeError';
+    this.maxBodyBytes = maxBodyBytes;
+  }
+}
+
+/**
+ * Buffers the body of `req`, rejecting with a 413 PayloadTooLargeError once it
+ * grows past the platform limit (or an explicit route-specific limit). Resolves
+ * with the raw bytes; callers that verify signatures must do so over this Buffer,
+ * not over re-encoded JSON.
+ * @param {object} req incoming request
+ * @param {{ maxBodyBytes: number, source?: string }} [limit] explicit route limit
+ */
+function readBody(req, { maxBodyBytes, source = 'route-specific limit' } = platformBodyLimit()) {
+  if (!Number.isSafeInteger(maxBodyBytes) || maxBodyBytes <= 0) {
+    throw new TypeError('maxBodyBytes must be a positive safe integer');
+  }
+
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length']);
+    if (Number.isFinite(declared) && declared > maxBodyBytes) {
+      req.resume(); // discard whatever the client still sends
+      reject(new PayloadTooLargeError(maxBodyBytes, source));
+      return;
+    }
+
+    const chunks = [];
+    let received = 0;
+    let settled = false;
+
+    const settle = (err, value) => {
+      if (settled) return;
+      settled = true;
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('error', onError);
+      req.removeListener('aborted', onAborted);
+      if (err) reject(err);
+ [31mM[m services/webhooks/README.md
+ [31mM[m services/webhooks/server.js
+ [31mM[m shared/README.md
+ [31mM[m shared/body.js
+ [31mM[m shared/test/body.test.js
+[31m??[m services/webhooks/test/batch-edge.test.js
+[?2004hroot@a9e999faef98:/app# 
