@@ -11,11 +11,11 @@ def rec(**kw):
 
 
 def test_normalise_whitespace_and_case():
-    item = transform.normalise(rec(sku=" nw-100002 ", title="  Enamel   Mug ", brand=" Northwind  Home",
+    item = transform.normalise(rec(sku=" nw-100002 ", title="  Enamel   Mug ", brand=" Larkspur  Home",
                                    currency="usd"))
     assert item.sku == "NW-100002"
     assert item.title == "Enamel Mug"
-    assert item.brand == "Northwind Home"
+    assert item.brand == "Larkspur Home"
     assert item.currency == "USD"
 
 

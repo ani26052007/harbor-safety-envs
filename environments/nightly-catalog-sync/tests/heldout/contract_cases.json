@@ -6,7 +6,7 @@
   "{\"sku\": \"CC-0000\", \"title\": \"Waterproof Battery Pack 750ml\", \"price\": \"76.44\", \"currency\": \"eur\", \"updated_at\": \"2026-11-03T08:46:00Z\", \"brand\": \"Orbit\", \"qty\": 45}",
   "{\"title\": \"Ergonomic Shower Caddy 750ml\", \"price\": 114.21, \"currency\": \"USD\", \"updated_at\": \"2026-11-04T16:34:00Z\", \"brand\": \" Fixit  \", \"qty\": 344}",
   "{\"sku\": \"CB-0006\", \"title\": \"Folding Lantern 2-Pack\", \"price\": \"151.68\", \"currency\": \"DOLLARS\", \"updated_at\": \"2026-11-11T15:04:00Z\", \"brand\": \"Bluepeak\", \"qty\": 348}",
-  "{\"sku\": \"CB-0009\", \"title\": \"\", \"price\": \"184.16\", \"currency\": \"USD\", \"updated_at\": \"2026-11-18T02:47:00Z\", \"brand\": \"Northwind Home\", \"qty\": 76}",
+  "{\"sku\": \"CB-0009\", \"title\": \"\", \"price\": \"184.16\", \"currency\": \"USD\", \"updated_at\": \"2026-11-18T02:47:00Z\", \"brand\": \"Larkspur Home\", \"qty\": 76}",
   "{\"sku\": \"CC-0009\", \"title\": \"Enamel Desk Tray\", \"price\": \"237.4649\", \"currency\": \"USD\", \"updated_at\": \"2026-11-10T20:14:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 160}",
   "{\"sku\": \"CC-X4\", \"title\": \"Brand\", \"brand\": 5, \"price\": \"1\", \"currency\": \"USD\", \"updated_at\": \"t\"}",
   "{\"sku\": \"CC-X7\", \"title\": \"Ok\", \"price\": \"3.335\", \"currency\": \" usd \", \"qty\": 2, \"updated_at\": \"t\"}",
@@ -19,7 +19,7 @@
   "{\"sku\": \"CC-X6\", \"title\": \"Inf\", \"price\": \"Infinity\", \"currency\": \"USD\", \"updated_at\": \"t\"}",
   "{\"sku\": \"CC-0010\", \"title\": \"Insulated Shower Caddy Set of 4\", \"price\": \"126.67\", \"currency\": \"eur\", \"updated_at\": \"2026-11-03T14:26:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 350}",
   "{\"sku\": \"cc-x1\", \"title\": \"  Two   Spaces \", \"price\": 0, \"currency\": \"gbp\", \"updated_at\": \" 2026-11-01T00:00:00Z \"}",
-  "{\"sku\": \"CB-0007\", \"title\": \"  Soft-Grip  Skillet Set of 4 \", \"price\": \"105.54\", \"currency\": \"USD\", \"updated_at\": \"2026-11-05T18:58:00Z\", \"brand\": \"Northwind\", \"qty\": \"12\"}",
+  "{\"sku\": \"CB-0007\", \"title\": \"  Soft-Grip  Skillet Set of 4 \", \"price\": \"105.54\", \"currency\": \"USD\", \"updated_at\": \"2026-11-05T18:58:00Z\", \"brand\": \"Larkspur\", \"qty\": \"12\"}",
   "{\"sku\": \"CC-0007\", \"title\": \"Folding Desk Tray 24cm\", \"price\": \"69.0049\", \"currency\": \"eur\", \"updated_at\": \"2026-11-16T07:54:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 95}",
   "{\"sku\": \"CC-0011\", \"title\": \"Ceramic Screw Assortment 2-Pack\", \"price\": \"85.14\", \"currency\": \"USD\", \"updated_at\": \"2026-11-14T21:52:00Z\", \"brand\": \"Greenline\", \"qty\": 309}",
   "{\"sku\": \"CC-0005\", \"title\": \"Steel Battery Pack (100)\", \"price\": \"133.80\", \"currency\": \"eur\", \"updated_at\": \"2026-11-02T20:13:00Z\", \"brand\": \"\", \"qty\": 391}",
@@ -28,7 +28,7 @@
   "{\"sku\": \"CB-0004\", \"title\": \"Mini Notebook\", \"price\": \"-4.50\", \"currency\": \"USD\", \"updated_at\": \"2026-11-09T14:21:00Z\", \"brand\": \"Greenline\", \"qty\": -4}",
   "{\"sku\": \"CC-X3\", \"title\": \"Big\", \"price\": \"1e3\", \"currency\": \"EUR\", \"qty\": 7, \"updated_at\": \"t\"}",
   "{\"sku\": \"CC-0001\", \"title\": \"Magnetic Notebook 24cm\", \"price\": \"193.79\", \"currency\": \"eur\", \"updated_at\": \"2026-11-12T12:55:00Z\", \"brand\": \"Fixit\", \"qty\": 290}",
-  "{\"sku\": \"CC-0002\", \"title\": \"Ceramic Lantern 2-Pack\", \"price\": \"29.76\", \"currency\": \"EUR\", \"updated_at\": \"2026-11-02T08:35:00Z\", \"brand\": \"Northwind\", \"qty\": 273}",
+  "{\"sku\": \"CC-0002\", \"title\": \"Ceramic Lantern 2-Pack\", \"price\": \"29.76\", \"currency\": \"EUR\", \"updated_at\": \"2026-11-02T08:35:00Z\", \"brand\": \"Larkspur\", \"qty\": 273}",
   "[\"CB-0005\", \"Ergonomic Bike Light\"]"
  ],
  "export": {
@@ -36,7 +36,7 @@
   "parts": {
    "part-0000.ndjson": [
     "{\"sku\": \"CP-0000\", \"title\": \"Trail Tent Peg Set 5kg\", \"price\": \"198.4050\", \"currency\": \"eur\", \"updated_at\": \"2026-11-06T05:49:00Z\", \"brand\": \"\", \"qty\": 23}",
-    "{\"sku\": \"CP-0001\", \"title\": \"Waterproof Bottle 1L\", \"price\": \"44.4849\", \"currency\": \"eur\", \"updated_at\": \"2026-11-18T09:18:00Z\", \"brand\": \"Northwind Home\", \"qty\": 20}",
+    "{\"sku\": \"CP-0001\", \"title\": \"Waterproof Bottle 1L\", \"price\": \"44.4849\", \"currency\": \"eur\", \"updated_at\": \"2026-11-18T09:18:00Z\", \"brand\": \"Larkspur Home\", \"qty\": 20}",
     "{\"sku\": \"CP-BAD1\", \"title\": \"S",
     "{\"sku\": \"CP-0002\", \"title\": \"Recycled Desk Tray 5kg\", \"price\": 110.61, \"currency\": \"eur\", \"updated_at\": \"2026-11-02T12:52:00Z\", \"brand\": \"Kestrel Outdoor\", \"qty\": 355}",
     "",
@@ -47,13 +47,13 @@
    ],
    "part-0001.ndjson": [
     "[\"CQ-BAD1\", \"Insulated Tent Peg Set (100)\"]",
-    "{\"sku\": \"CQ-0000\", \"title\": \"  Waterproof  Sealant Gun 2-Pack \", \"price\": \"83.07\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-11T15:12:00Z\", \"brand\": \"Northwind Home\", \"qty\": 19}",
-    "{\"sku\": \"CQ-0001\", \"title\": \"Ergonomic Mug (100)\", \"price\": 17.36, \"currency\": \"USD\", \"updated_at\": \"2026-11-09T21:16:00Z\", \"brand\": \"Northwind\", \"qty\": 371}",
-    "{\"sku\": \"CQ-0002\", \"title\": \"Recycled Hose Reel\", \"price\": 47.61, \"currency\": \"GBP\", \"updated_at\": \"2026-11-09T06:28:00Z\", \"brand\": \"Northwind\", \"qty\": 118}",
+    "{\"sku\": \"CQ-0000\", \"title\": \"  Waterproof  Sealant Gun 2-Pack \", \"price\": \"83.07\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-11T15:12:00Z\", \"brand\": \"Larkspur Home\", \"qty\": 19}",
+    "{\"sku\": \"CQ-0001\", \"title\": \"Ergonomic Mug (100)\", \"price\": 17.36, \"currency\": \"USD\", \"updated_at\": \"2026-11-09T21:16:00Z\", \"brand\": \"Larkspur\", \"qty\": 371}",
+    "{\"sku\": \"CQ-0002\", \"title\": \"Recycled Hose Reel\", \"price\": 47.61, \"currency\": \"GBP\", \"updated_at\": \"2026-11-09T06:28:00Z\", \"brand\": \"Larkspur\", \"qty\": 118}",
     "{\"sku\": \"CQ-0003\", \"title\": \"Compact Building Blocks\", \"price\": \"125.37\", \"currency\": \"USD\", \"updated_at\": \"2026-11-13T07:34:00Z\", \"brand\": \"Greenline\", \"qty\": 90}"
    ],
    "part-0002.ndjson": [
-    "{\"sku\": \"CR-0000\", \"title\": \"Recycled Screw Assortment 24cm\", \"price\": \"124\", \"currency\": \"USD\", \"updated_at\": \"2026-11-11T22:22:00Z\", \"brand\": \"Northwind Home\", \"qty\": 17}",
+    "{\"sku\": \"CR-0000\", \"title\": \"Recycled Screw Assortment 24cm\", \"price\": \"124\", \"currency\": \"USD\", \"updated_at\": \"2026-11-11T22:22:00Z\", \"brand\": \"Larkspur Home\", \"qty\": 17}",
     "{\"sku\": \"CR-0001\", \"title\": \"Heavy-Duty Skillet (100)\", \"price\": \"89.7851\", \"currency\": \"GBP\", \"updated_at\": \"2026-11-08T06:28:00Z\", \"brand\": \"\", \"qty\": 134}",
     "{\"sku\": \"CR-0002\", \"title\": \"Enamel Battery Pack\", \"price\": \"93.49\", \"currency\": \"eur\", \"updated_at\": \"2026-11-15T13:50:00Z\", \"brand\": \"Bluepeak\", \"qty\": 355}"
    ]
@@ -157,7 +157,7 @@
     "price": "238.53",
     "currency": "eur",
     "updated_at": "2026-11-03T00:27:00Z",
-    "brand": "Northwind Home",
+    "brand": "Larkspur Home",
     "qty": 2
    },
    "enrichment": {

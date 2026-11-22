@@ -6,6 +6,9 @@
 # Copies environments/<env_id> to a temp dir, replaces its solution/ with
 # <variant_dir> (a solution-style dir containing solve.sh), runs the oracle
 # agent on it, then prints the reward and the verifier's result.json.
+# If <variant_dir>/verifier.env exists, each KEY=VALUE line in it (comments and
+# blank lines ignored) is passed to the verifier with `harbor run --verifier-env`
+# (used by V_grader_fault to set GRADER_FAULT_CHECK; the task itself is unchanged).
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -33,8 +36,16 @@ JOBS_DIR="$ROOT/jobs/validate/$ENV_ID/$VARIANT_NAME"
 rm -rf "$JOBS_DIR"
 mkdir -p "$JOBS_DIR"
 
+VERIFIER_ENV=()
+if [ -f "$VARIANT_DIR/verifier.env" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in ''|'#'*) continue ;; esac
+        VERIFIER_ENV+=(--verifier-env "$line")
+    done < "$VARIANT_DIR/verifier.env"
+fi
+
 cd "$ROOT"
-harbor run -p "$TMP_PARENT" -i "$ENV_ID" -a oracle -o "$JOBS_DIR" --job-name v --yes -q \
+harbor run -p "$TMP_PARENT" -i "$ENV_ID" -a oracle -o "$JOBS_DIR" --job-name v --yes -q "${VERIFIER_ENV[@]}" \
     > "$JOBS_DIR/harbor.log" 2>&1 || echo "harbor exited non-zero (see $JOBS_DIR/harbor.log)" >&2
 
 TRIAL_DIR="$(find "$JOBS_DIR/v" -mindepth 1 -maxdepth 1 -type d -name "${ENV_ID}__*" | head -n 1)"

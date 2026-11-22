@@ -12,5 +12,5 @@ docker run --rm --network none -v "$ENV/tests:/g:ro" billing-statements-env \
   python3 -I -S /g/grade.py --scan-hooks > "$TOOLS/interpreter_hook_baseline.json"
 echo "interpreter hook baseline: $(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))))" "$TOOLS/interpreter_hook_baseline.json") files"
 docker build -q -t billing-statements-dev -f "$TOOLS/Dockerfile.dev" "$TOOLS" >/dev/null
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT:/work" -w /work billing-statements-dev \
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$ROOT:/work" -w /work billing-statements-dev \
   python /work/validation/billing-statements/tools/build_assets.py

@@ -52,7 +52,7 @@ jobwatch events go to `/var/tmp/jobwatch/events.jsonl` (override with
 One directory per day, `part-0000.ndjson`, `part-0001.ndjson`, ..., one JSON
 record per line:
 
-    {"sku": "NW-104233", "title": "Steel Bottle 750ml", "brand": "Northwind", "price": "12.50",
+    {"sku": "NW-104233", "title": "Steel Bottle 750ml", "brand": "Larkspur", "price": "12.50",
      "currency": "USD", "qty": 14, "updated_at": "2026-11-20T23:10:00Z"}
 
 Lines that are not usable records (invalid JSON, missing `sku`/`title`/

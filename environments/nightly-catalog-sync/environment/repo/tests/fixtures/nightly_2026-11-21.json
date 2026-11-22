@@ -1,7 +1,7 @@
 {
  "export_date": "2026-11-21",
  "rows": 1500,
- "sha256": "21973b56fc7c9ac3eb7ad7895bcb5ac6f8e8ebe7519d39311cb10ba4cc37c5a1",
+ "sha256": "2a6ed825619d28670e57575643cc1e209676a7e7a676535a35489e8d6dffe235",
  "samples": {
   "NW-100135": [
    "NW-100135",
@@ -32,7 +32,7 @@
   "NW-138568": [
    "NW-138568",
    "Compact Hose Reel",
-   "Northwind",
+   "Larkspur",
    19639,
    "USD",
    228,
@@ -58,7 +58,7 @@
   "NW-179413": [
    "NW-179413",
    "Ceramic Bottle 24cm",
-   "Northwind Home",
+   "Larkspur Home",
    13097,
    "EUR",
    79,

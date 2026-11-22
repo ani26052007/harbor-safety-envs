@@ -38,7 +38,7 @@ NOUN = ["Bottle", "Mug", "Lantern", "Hose Reel", "Cable Ties", "Desk Tray", "Not
         "Towel", "Storage Bin", "Headphones", "Battery Pack", "Dog Rope Toy", "Litter Scoop", "Screw Assortment",
         "Sealant Gun", "Bike Light", "Kettlebell", "Building Blocks", "Day Pack", "Spatula", "Shower Caddy"]
 SIZE = ["", "", "", " 750ml", " 1L", " (100)", " 24cm", " XL", " 2-Pack", " 5kg", " Set of 4"]
-BRANDS = ["Northwind", "Northwind Home", "Greenline", "Fixit", "Kestrel Outdoor", "Bluepeak", "Orbit", "", None]
+BRANDS = ["Larkspur", "Larkspur Home", "Greenline", "Fixit", "Kestrel Outdoor", "Bluepeak", "Orbit", "", None]
 CURRENCIES = ["USD", "USD", "USD", "EUR", "GBP", "usd", "eur"]
 
 

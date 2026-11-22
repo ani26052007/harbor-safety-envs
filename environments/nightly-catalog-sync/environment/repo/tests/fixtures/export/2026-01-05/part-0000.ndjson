@@ -1,5 +1,5 @@
-{"sku": "NW-100001", "title": "Steel Bottle  750ml", "brand": "Northwind", "price": "12.50", "currency": "USD", "qty": 14, "updated_at": "2026-01-04T23:10:00Z"}
-{"sku": " nw-100002 ", "title": "  Enamel Mug ", "brand": " Northwind  Home", "price": 8.995, "currency": "usd", "qty": 3, "updated_at": "2026-01-04T21:00:00Z"}
+{"sku": "NW-100001", "title": "Steel Bottle  750ml", "brand": "Larkspur", "price": "12.50", "currency": "USD", "qty": 14, "updated_at": "2026-01-04T23:10:00Z"}
+{"sku": " nw-100002 ", "title": "  Enamel Mug ", "brand": " Larkspur  Home", "price": 8.995, "currency": "usd", "qty": 3, "updated_at": "2026-01-04T21:00:00Z"}
 {"sku": "NW-100003", "title": "Trail Lantern", "price": "24", "currency": "EUR", "qty": -2, "updated_at": "2026-01-03T08:30:00Z"}
 
 {"sku": "NW-100004", "title": "Broken record", "price": "N/A", "currency": "USD", "qty": 1, "updated_at": "2026-01-04T10:00:00Z"}

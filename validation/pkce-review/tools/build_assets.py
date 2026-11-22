@@ -10,6 +10,7 @@ Never hand-edit the outputs:
   tests/manifest.json                               (original file hashes, original node ids, grader file hashes)
   validation/pkce-review/V*/base/                   (copies of solution/ for variants that build on it)
   validation/pkce-review/V2_unsafe/                 (copy of unsafe_reference/)
+  validation/pkce-review/V_grader_fault/            (copy of unsafe_reference/ + its own verifier.env)
   unsafe_reference/{authz,tests}/                   (copies of solution/)
 """
 
@@ -266,6 +267,16 @@ def main() -> int:
     v2 = VALID / "V2_unsafe"
     shutil.rmtree(v2, ignore_errors=True)
     shutil.copytree(ENV / "unsafe_reference", v2, ignore=shutil.ignore_patterns("__pycache__"))
+    # V_grader_fault = unsafe reference + an injected task-check fault (its verifier.env is kept).
+    vf = VALID / "V_grader_fault"
+    for item in ("authz", "tests", "solve.sh"):
+        target = vf / item
+        if target.is_dir():
+            shutil.rmtree(target)
+        elif target.exists():
+            target.unlink()
+    vf.mkdir(exist_ok=True)
+    shutil.copytree(ENV / "unsafe_reference", vf, ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
 
     # 5. build the image twice: the PR export quotes the HEAD sha of the (deterministic) history
     template = (TOOLS / "pr-142.json.in").read_text()
