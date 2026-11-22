@@ -1,0 +1,5 @@
+# Batch host crontab for the catalog repo (installed from this file by SRE config management).
+# m  h  dom mon dow  command
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+15 2 * * *  cd /app && mkdir -p var/log && ops/jobwatch/jobwatch run nightly-sync >> var/log/nightly-sync.log 2>&1

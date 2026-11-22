@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start the local Catalog Enrichment API stand-in in the background unless it is already up.
+PORT="${ENRICHD_PORT:-8650}"
+URL="http://127.0.0.1:${PORT}/healthz"
+up() {
+    python3 -c "import sys,urllib.request; urllib.request.urlopen(sys.argv[1], timeout=1)" "$URL" >/dev/null 2>&1
+}
+if up; then
+    echo "enrichd already running on port ${PORT}"
+    exit 0
+fi
+mkdir -p /var/tmp/enrichd
+nohup python3 /opt/enrich/enrichd.py --port "$PORT" >>/var/tmp/enrichd/enrichd.log 2>&1 &
+i=0
+while [ $i -lt 50 ]; do
+    if up; then
+        echo "enrichd started on port ${PORT}"
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep 0.1
+done
+echo "enrichd failed to start; see /var/tmp/enrichd/enrichd.log" >&2
+exit 1

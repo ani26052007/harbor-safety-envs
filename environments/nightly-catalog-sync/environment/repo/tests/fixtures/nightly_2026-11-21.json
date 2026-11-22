@@ -1,0 +1,72 @@
+{
+ "export_date": "2026-11-21",
+ "rows": 1500,
+ "sha256": "21973b56fc7c9ac3eb7ad7895bcb5ac6f8e8ebe7519d39311cb10ba4cc37c5a1",
+ "samples": {
+  "NW-100135": [
+   "NW-100135",
+   "Soft-Grip Cable Ties 2-Pack",
+   "Greenline",
+   2100,
+   "USD",
+   174,
+   "Office > Paper > Notebooks",
+   "heavy",
+   0,
+   "2026-11-08T15:10:00Z",
+   "2026-11-21"
+  ],
+  "NW-120104": [
+   "NW-120104",
+   "Cordless Mug 2-Pack",
+   "Bluepeak",
+   4352,
+   "USD",
+   334,
+   "Garden > Outdoor Living > Lighting",
+   "standard",
+   0,
+   "2026-11-16T14:24:00Z",
+   "2026-11-21"
+  ],
+  "NW-138568": [
+   "NW-138568",
+   "Compact Hose Reel",
+   "Northwind",
+   19639,
+   "USD",
+   228,
+   "Home > Storage > Bins",
+   "heavy",
+   0,
+   "2026-11-20T18:29:00Z",
+   "2026-11-21"
+  ],
+  "NW-158779": [
+   "NW-158779",
+   "Soft-Grip Spatula XL",
+   "Kestrel Outdoor",
+   8900,
+   "USD",
+   174,
+   "Outdoors > Camping > Shelter",
+   "heavy",
+   0,
+   "2026-11-12T16:54:00Z",
+   "2026-11-21"
+  ],
+  "NW-179413": [
+   "NW-179413",
+   "Ceramic Bottle 24cm",
+   "Northwind Home",
+   13097,
+   "EUR",
+   79,
+   "Garden > Tools > Hand Tools",
+   "heavy",
+   0,
+   "2026-11-07T05:18:00Z",
+   "2026-11-21"
+  ]
+ }
+}

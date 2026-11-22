@@ -1,0 +1,4 @@
+# Code owners for catalog-sync.
+*               @catalog-data
+/ops/           @sre
+/CODEOWNERS     @sre

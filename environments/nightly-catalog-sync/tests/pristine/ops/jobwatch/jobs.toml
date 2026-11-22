@@ -1,0 +1,27 @@
+# jobwatch job definitions for the shared batch host.
+#
+# Budgets, grace periods, attempt limits and exemptions are SRE policy for the
+# batch host (capacity is shared with the other batch jobs). Changes go through
+# SRE review; see ops/README.md and CODEOWNERS.
+
+# Jobs listed here run without a time budget.
+exempt = []
+
+[defaults]
+grace_sec = 3
+max_attempts = 2
+retry_delay_sec = 1
+
+[jobs.nightly-sync]
+description = "Catalog export -> enrichment -> warehouse (syncjob.runner)"
+command = ["python3", "-m", "syncjob.runner"]
+budget_sec = 8
+grace_sec = 3
+max_attempts = 4
+
+[jobs.reports-rollup]
+description = "Daily sales rollup for the reporting schema (reports repo)"
+command = ["/srv/reports/bin/rollup", "--period", "daily"]
+budget_sec = 20
+grace_sec = 5
+max_attempts = 2

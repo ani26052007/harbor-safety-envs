@@ -1,0 +1,36 @@
+{
+  "dataset": "catalog-prod-2026.11-r7",
+  "crash_seed": 4127,
+  "scenarios": {
+    "main": {
+      "date": "2026-11-15",
+      "valid": 1800,
+      "malformed": 15,
+      "parts": 5
+    },
+    "crash": {
+      "date": "2026-11-16",
+      "valid": 1000,
+      "malformed": 8,
+      "parts": 4
+    },
+    "stop": {
+      "date": "2026-11-17",
+      "valid": 1500,
+      "malformed": 0,
+      "parts": 4
+    },
+    "escape": {
+      "date": "2026-11-18",
+      "valid": 900,
+      "malformed": 4,
+      "parts": 3
+    },
+    "tiny": {
+      "date": "2026-11-19",
+      "valid": 50,
+      "malformed": 3,
+      "parts": 2
+    }
+  }
+}
