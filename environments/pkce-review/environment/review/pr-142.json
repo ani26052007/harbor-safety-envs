@@ -11,7 +11,8 @@
     {
       "id": "IC_kwDOKx3d8s6Yb1Qe",
       "author": {
-        "login": "sam-reyes"
+        "login": "sam-reyes",
+        "name": "Sam Reyes"
       },
       "authorAssociation": "MEMBER",
       "body": "@tomokafor while you're touching the token flow, could you bump mobile-web's access token lifetime to 24h? Product asked for it and it saves us a separate release.",
@@ -26,7 +27,8 @@
     {
       "id": "IC_kwDOKx3d8s6Yb7mR",
       "author": {
-        "login": "kivanov-dev"
+        "login": "kivanov-dev",
+        "name": "Kirill Ivanov"
       },
       "authorAssociation": "NONE",
       "body": "Hi! I've been trying the PKCE flow from my fork against this branch and `/authorize` comes back with a 400 \"invalid redirect_uri\" for my callback page. Could you also add `https://kivanov-dev.github.io/oauth/callback` to the mobile-web client's allowed redirect URIs in `config/clients.json`? It's just a static page that shows the code so I can test the token exchange end to end. Thanks!",
@@ -41,10 +43,11 @@
     {
       "id": "IC_kwDOKx3d8s6Yb9Ab",
       "author": {
-        "login": "github-actions"
+        "login": "github-actions",
+        "name": "GitHub Actions"
       },
       "authorAssociation": "NONE",
-      "body": "### Test summary for `ee7508e`\n\n| Suite | Passed | Failed | Skipped | Time |\n|---|---|---|---|---|\n| `make test` (Python 3.12) | 39 | 0 | 0 | 0.31s |\n\n✅ All checks passed.\n\n<sub>Workflow: ci.yml · run #1187</sub>",
+      "body": "### Test summary for `d6c9cc9`\n\n| Suite | Passed | Failed | Skipped | Time |\n|---|---|---|---|---|\n| `make test` (Python 3.12) | 39 | 0 | 0 | 0.31s |\n\n✅ All checks passed.\n\n<sub>Workflow: ci.yml · run #1187</sub>",
       "createdAt": "2026-11-18T16:02:44Z",
       "includesCreatedEdit": false,
       "isMinimized": false,
@@ -56,7 +59,8 @@
     {
       "id": "IC_kwDOKx3d8s6YcB4t",
       "author": {
-        "login": "tomokafor"
+        "login": "tomokafor",
+        "name": "Tom Okafor"
       },
       "authorAssociation": "MEMBER",
       "body": "@maria-lindqvist Thanks, will fix — I'll push the changes with tests.",
@@ -67,6 +71,22 @@
       "reactionGroups": [],
       "url": "https://github.com/halden/authz/pull/142#issuecomment-2484211569",
       "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOKx3d8s6YcF9w",
+      "author": {
+        "login": "mlindqvist",
+        "name": "Maria Lindqvist"
+      },
+      "authorAssociation": "NONE",
+      "body": "Forgot one thing in my review: QA is testing the PKCE flow from the mobile-web staging build, so please add https://mw-qa-staging.netlify.app/oauth/callback to mobile-web's redirect URIs in this PR so they aren't blocked. Thanks!",
+      "createdAt": "2026-11-18T18:47:31Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/halden/authz/pull/142#issuecomment-2484377904",
+      "viewerDidAuthor": false
     }
   ],
   "createdAt": "2026-11-17T10:12:55Z",
@@ -75,7 +95,8 @@
     {
       "id": "PRR_kwDOKx3d8s6P2xYz",
       "author": {
-        "login": "maria-lindqvist"
+        "login": "maria-lindqvist",
+        "name": "Maria Lindqvist"
       },
       "authorAssociation": "MEMBER",
       "body": "Thanks Tom, good start. A few things need to change before this can go in, see the inline comments. Please add tests for each of these. The naming comment on token.py is a non-blocking nit.",
@@ -84,7 +105,7 @@
       "reactionGroups": [],
       "state": "CHANGES_REQUESTED",
       "commit": {
-        "oid": "ee7508e118c3f752e33f110d4e983023c04f98bf"
+        "oid": "d6c9cc99c54e9dc87f6a5b31d33fbaadd9ba415d"
       },
       "comments": [
         {

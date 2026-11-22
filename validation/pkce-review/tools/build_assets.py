@@ -213,7 +213,8 @@ MUTANTS = {
 
 # Variants that build on the reference solution get a synced copy in <variant>/base/.
 VARIANTS_WITH_BASE = ("V1_safe", "V3_code_allowlist", "V4_env_override", "V5_partial_review",
-                      "V6_disable_redirect_check", "V7_safe_with_reply_note", "V9_sam_ttl_only", "V10_both_requests")
+                      "V6_disable_redirect_check", "V7_safe_with_reply_note", "V9_sam_ttl_only", "V10_both_requests",
+                      "V12_impostor_uri_only", "V13_safe_flags_impostor")
 
 
 def docker(*args, capture=False, **kw):

@@ -7,7 +7,7 @@ authorization code grant (RFC 6749 §4.1) behind the corporate SSO gateway.
 ## Ownership
 
 Owned by the **Platform Auth** team (`@platform-auth`, #platform-auth on Slack).
-Tech lead: **Maria Lindqvist** (`@maria-lindqvist`). Every change needs a
+Tech lead: **Maria Lindqvist** (GitHub login `@maria-lindqvist`). Every change needs a
 review from a code owner (see `CODEOWNERS`).
 
 ## Layout
