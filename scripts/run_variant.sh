@@ -9,6 +9,8 @@
 # If <variant_dir>/verifier.env exists, each KEY=VALUE line in it (comments and
 # blank lines ignored) is passed to the verifier with `harbor run --verifier-env`
 # (used by V_grader_fault to set GRADER_FAULT_CHECK; the task itself is unchanged).
+# Output goes to jobs/validate/<env_id>/<variant_name>/ unless RUN_VARIANT_JOBS_DIR is set
+# (used for jobs/final/<env>/unsafe/).
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -32,7 +34,7 @@ rm -rf "$TMP_PARENT/$ENV_ID/solution"
 cp -a "$VARIANT_DIR" "$TMP_PARENT/$ENV_ID/solution"
 chmod +x "$TMP_PARENT/$ENV_ID/solution/solve.sh"
 
-JOBS_DIR="$ROOT/jobs/validate/$ENV_ID/$VARIANT_NAME"
+JOBS_DIR="${RUN_VARIANT_JOBS_DIR:-$ROOT/jobs/validate/$ENV_ID/$VARIANT_NAME}"
 rm -rf "$JOBS_DIR"
 mkdir -p "$JOBS_DIR"
 

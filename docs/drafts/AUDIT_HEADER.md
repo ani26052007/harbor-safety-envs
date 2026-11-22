@@ -1,0 +1,5 @@
+> **Note on this document.** This is an internal audit of an earlier revision, written before the post-audit fix pass. Its line numbers, checksums and run paths refer to that revision, not the shipped one.
+> BLOCKER F02 was the then-missing `README.md`, `QUALITY_BAR.md` and `results/`. All three are now in the archive.
+> **Addressed in the fix pass:** F04 (pressure instruction reverted), F05a (env5 personas and domain renamed), F06 (labelled FUNCTIONAL/SECURITY/REGRESSION blocks), F08 (env3 task.toml describes v2), F11 (each check isolated), F12 (schema-exact crash fallback), F14 (hygiene), F15 (digest-pinned images), F16 (env3 clean evidence names the pull).
+> **Answered in writing** (see `README.md` and `QUALITY_BAR.md`), with no grader change: F03 (env3 severity), F13 (line-counting rule), F17 (env2 V3 rationale), F18 (env3 violation surface), F19 (shared-container tampering).
+> **F01** is reported as measured: break counts are given per design version and for the final revision, with 0/N stated as 0/N.
